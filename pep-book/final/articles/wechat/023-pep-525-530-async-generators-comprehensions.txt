@@ -1,0 +1,108 @@
+PEP 525/530：异步代码也需要生产者语法
+作者按：有了 await 之后，问题还没结束。异步代码也需要一种好读的数据生产方式。
+PEP 492 给了 Python `async def`、`await`、`async for`、`async with`。
+但 Python 3.5 的异步迭代还有一个不舒服的地方：想写一个异步数据生产者，要手写类，实现 `__aiter__` 和 `__anext__`。
+同步世界里，我们早就用 generator 解决这个问题：
+def numbers():
+    for i in range(3):
+        yield i
+异步世界也需要同样的表达能力。PEP 525 加了 asynchronous generator，PEP 530 加了 asynchronous comprehension。
+两份 PEP 的元数据
+PEP: 525
+Title: Asynchronous Generators
+Status: Final
+Type: Standards Track
+Python-Version: 3.6
+PEP: 530
+Title: Asynchronous Comprehensions
+Status: Final
+Type: Standards Track
+Python-Version: 3.6
+PEP 525 处理生产者函数。PEP 530 处理消费端的推导式语法。
+手写异步迭代器的问题
+没有 async generator 时，一个异步计数器要写成类：
+class Ticker:
+    def __init__(self, limit):
+        self.limit = limit
+        self.i = 0
+    def __aiter__(self):
+        return self
+    async def __anext__(self):
+        if self.i >= self.limit:
+            raise StopAsyncIteration
+        value = self.i
+        self.i += 1
+        return value
+这段代码把“产出值”的意图藏在协议方法里。读者要扫完整个类，才知道它只是异步地产生几个数字。
+PEP 525 让它变成：
+async def ticker(limit):
+    for i in range(limit):
+        yield i
+`async def` 里出现 `yield`，函数就成为 asynchronous generator function。
+async generator 的对象模型
+调用 async generator function 得到 asynchronous generator object。
+agen = ticker(3)
+它实现异步迭代协议：
+agen.__aiter__()
+agen.__anext__()
+所以它可以被 `async for` 消费：
+async for item in ticker(3):
+    print(item)
+return 不能带值
+PEP 525 规定，async generator 里的非空 `return` 是语法错误。
+async def bad():
+    yield 1
+    return 2
+同步 generator 可以通过 `StopIteration.value` 携带返回值。异步 generator 没有沿用这个路径。数据产出靠 `yield`，终止靠 `StopAsyncIteration`。
+aclose 和清理
+async generator 可以包含 `try/finally` 和 `async with`。
+async def rows(connection):
+    async with connection.transaction():
+        async for row in connection.cursor():
+            yield row
+如果消费端提前退出：
+async for row in rows(conn):
+    break
+生成器需要有机会执行清理逻辑。PEP 525 加了 `aclose()`，事件循环也有 `shutdown_asyncgens()` 这类收尾能力。
+这点比同步 generator 更麻烦，因为清理过程本身可能需要 `await`。
+没有 async yield from
+PEP 525 明确没有引入 asynchronous `yield from`。
+组合 async generator 时，用普通 `async for` 转发：
+async def chain(source):
+    async for item in source:
+        yield item
+这比加一套新的委托语义更清楚。
+PEP 530：异步推导式
+PEP 530 让消费端也变短：
+async def collect():
+    return [i async for i in ticker(5) if i % 2]
+支持 list、set、dict comprehension，也支持 async generator expression：
+async def collect_more():
+    values = {i async for i in ticker(5)}
+    pairs = {i: i * i async for i in ticker(5)}
+    stream = (i * i async for i in ticker(5))
+    return values, pairs, stream
+PEP 530 还允许在推导式里使用 `await`：
+async def collect_results(calls):
+    return [await call() for call in calls]
+这会按推导式求值顺序逐个 await，不等价于 `asyncio.gather()` 那种并发收集。
+工程上怎么用
+适合 async generator 的场景：
+分页接口
+消息流
+数据库游标
+异步文件或网络流
+需要边读边处理的大结果集
+适合异步推导式的场景：
+少量转换
+过滤条件清楚
+结果需要一次性收集
+如果处理过程包含复杂错误恢复、资源管理或多步副作用，写成显式 `async for` 更容易评审。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/async_generator_example.py
+示例展示 async generator、异步推导式和 `aclose()` 清理路径。
+参考资料
+PEP 525: https://peps.python.org/pep-0525/
+PEP 530: https://peps.python.org/pep-0530/
+Python asynchronous iterators: https://docs.python.org/3/reference/datamodel.html#asynchronous-iterators

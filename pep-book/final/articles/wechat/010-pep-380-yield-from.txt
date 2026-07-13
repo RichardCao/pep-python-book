@@ -1,0 +1,113 @@
+PEP 380：`yield from` 解决的是生成器重构
+作者按：`yield from` 最容易被低估成循环缩写。它处理的是生成器拆分后的行为保持。
+很多人第一次学 `yield from`，会把它理解成：
+for x in iterable:
+    yield x
+这个理解只对了一小半。
+PEP 380 的标题是 `Syntax for Delegating to a Subgenerator`。它要解决的是生成器代码怎么拆函数，不只是少写两行循环。
+如果子生成器只是产值，`for/yield` 能顶上。可一旦涉及 `send()`、`throw()`、`close()`，手写转发会变得很容易错。PEP 380 用 `yield from` 把这个委托协议交给语言。
+PEP 380 的元数据
+PEP: 380
+Title: Syntax for Delegating to a Subgenerator
+Status: Final
+Type: Standards Track
+Python-Version: 3.3
+它接在 PEP 255 和 PEP 342 后面。
+PEP 255 给了 `yield`。
+PEP 342 让生成器支持 `send()`、`throw()`、`close()`。
+PEP 380 处理这些能力带来的一个新问题：生成器逻辑怎么拆成子函数，还尽量保持原来的行为。
+只有产值时，循环能工作
+最简单的委托：
+def outer():
+    for value in inner():
+        yield value
+如果 `inner()` 只是普通 iterable，这没问题。
+PEP 380 的最简单写法：
+def outer():
+    yield from inner()
+这时它确实像语法糖。
+`send/throw/close` 让事情变复杂
+PEP 342 后，生成器不只会产值。
+外部可能对 delegating generator 调用：
+next()
+send(value)
+throw(exc)
+close()
+如果 `outer()` 正在替 `inner()` 转发值，那么这些操作该落到谁身上？
+`send(value)` 应送进 `inner()` 的暂停点。
+`throw(exc)` 应打进 `inner()`。
+`close()` 应关闭 `inner()`。
+`inner()` 正常结束时，`outer()` 应继续跑。
+手写完整协议会很长。PEP 380 正是把这堆边界收进 `yield from`。
+`yield from` 的语义
+核心规则可以压成几条：
+子迭代器 yield 的值，直接传给 caller。
+若子迭代器支持 `send()`，caller send 进来的值会传给子迭代器；否则非 `None` 的 send 会报错。
+若子迭代器支持 `throw()`，caller throw 进来的异常会优先传给子迭代器；否则异常会继续抛出。
+关闭 delegating generator 时，子迭代器同样会被关闭。
+子生成器 return 的值，成为 yield from 表达式的值。
+这就不只是少写循环。
+`yield from` 让外部 caller 和 subgenerator 之间建立一条通道。外层生成器暂时像透明管道。
+子生成器可以 return 值
+PEP 380 还让生成器里的 `return value` 有了意义。
+def section():
+    yield "a"
+    yield "b"
+    return 2
+def outer():
+    count = yield from section()
+    yield f"count={count}"
+运行：
+print(list(outer()))
+输出：
+['a', 'b', 'count=2']
+`section()` 的返回值不是产出的第三个值。它会进入 `yield from` 表达式。
+底层机制是 `StopIteration.value`。
+refactoring principle
+PEP 380 的 Rationale 里有一个关键原则：生成器代码应能像普通代码一样被重构。
+你原来写：
+def parse():
+    yield "header"
+    yield "body"
+    yield "footer"
+想拆成：
+def body():
+    yield "body"
+def parse():
+    yield "header"
+    yield from body()
+    yield "footer"
+如果只是 `next()`，这很简单。
+如果外部会 `send()`、`throw()`、`close()`，拆函数后行为仍应尽量像没拆之前。PEP 380 的大部分复杂语义都服务这个目标。
+`yield from` 的 geek 点在这里：它不是语法甜点，它是重构语义。
+性能也在考虑里
+PEP 380 还提到优化机会。
+递归遍历这类代码可能形成长生成器链。如果每一层都手写 `for v in g: yield v`，值要一层层传上来，开销会被放大。
+有了专门语法，解释器可以优化长链委托。
+今天写代码时，不一定要为了性能用 `yield from`。但这个动机说明，语言语法有时会为实现留优化入口。
+和 async/await 的关系
+`yield from` 后来在 `asyncio` 早期代码里很重要。`await` 出现前，基于生成器的 coroutine 会用 `yield from` 等待 Future 或子协程。
+今天你大概率写：
+result = await coro()
+而不是：
+result = yield from coro()
+但理解 `yield from`，有助于理解 Python 的 async 历史：`await` 不是凭空落下来的，它踩在生成器协议上。
+什么时候用
+现在还会直接用 `yield from` 的场景：
+展开一个 iterable。
+递归生成器。
+把生成器逻辑拆成子生成器。
+保留子生成器 return 值。
+维护旧式 generator-based coroutine 代码。
+如果只是列表拼接，可能用普通循环或 `itertools` 更清楚。
+如果已经进入现代异步代码，优先看 `async/await`。
+今天不常直接写旧式 generator coroutine，但 `yield from` 仍然值得学：它说明 `await` 的一部分直觉来自哪里，也说明语言为什么要为“重构后行为仍一致”付出复杂度。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/yield_from_example.py
+它会展示两件事：子生成器产出的值会穿透到 caller，子生成器 `return` 的值会回到外层生成器。
+参考资料
+PEP 380: https://peps.python.org/pep-0380/
+PEP 255: https://peps.python.org/pep-0255/
+PEP 342: https://peps.python.org/pep-0342/
+PEP 492: https://peps.python.org/pep-0492/

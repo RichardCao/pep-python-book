@@ -1,0 +1,94 @@
+PEP 572：海象运算符解决的是表达式里的复用
+作者按：海象运算符不是省行数工具。敏感点在名字绑定进入表达式以后，读者还跟不跟得上。
+PEP 572 是 Python 里争议很大的 PEP 之一。
+它引入了 assignment expression，也就是 `:=`。很多人叫它海象运算符。
+争议不难理解。赋值一旦进入表达式，代码很容易滑向“聪明但难读”。Python 一直偏向可读性，为什么要给表达式加赋值？
+PEP 572 的核心理由是：真实代码里，程序员已经在为缺少这项能力付代价。
+PEP 572 的元数据
+PEP: 572
+Title: Assignment Expressions
+Status: Final
+Type: Standards Track
+Python-Version: 3.8
+语法：
+NAME := expr
+它返回 `expr` 的值，同时把这个值绑定到 `NAME`。
+真实代码比玩具例子重要
+PEP 572 特意讨论了真实代码。
+玩具例子容易被反驳：我不会这么写。
+过度复杂例子也容易被反驳：这太混乱。
+PEP 572 的论证里有一个观察：开发者有时会重复计算子表达式，只为了少写一行或少一层缩进。
+典型例子：
+group = pattern.search(data).group(1) if pattern.search(data) else None
+这里 `pattern.search(data)` 调了两次。
+用普通语句可以写清楚：
+match = pattern.search(data)
+group = match.group(1) if match else None
+但当这个判断嵌在 `if`、`while`、comprehension 里时，中间变量有时会把结构拆散。
+`:=` 给了一个局部复用点：
+if (match := pattern.search(data)) is not None:
+    group = match.group(1)
+它不是普通赋值的替代品
+PEP 572 很克制地限制了很多位置。
+比如顶层表达式语句不能直接写：
+y := f(x)
+要写只能加括号：
+(y := f(x))
+但这也不推荐。因为普通赋值语句更清楚：
+y = f(x)
+这条限制很有意思。PEP 572 并不是想让所有赋值都变成表达式。它只服务那些“表达式内部要复用值”的位置。
+常见场景：while 读取
+传统写法：
+while True:
+    chunk = file.read(8192)
+    if not chunk:
+        break
+    process(chunk)
+使用 assignment expression：
+while chunk := file.read(8192):
+    process(chunk)
+这里 `chunk` 的生命周期和循环条件贴在一起。代码短了，也没有重复读取。
+这个场景比较适合 `:=`。
+常见场景：comprehension 过滤
+filtered = [
+    value
+    for item in items
+    if (value := normalize(item)) is not None
+]
+这里 `normalize(item)` 的结果既用于过滤，也用于输出。
+没有 `:=` 时，要么重复调用，要么把 comprehension 改成普通循环。
+普通循环可能更清楚：
+filtered = []
+for item in items:
+    value = normalize(item)
+    if value is not None:
+        filtered.append(value)
+所以这个场景不是自动选择。判断点是：comprehension 是否仍然简单。
+f-string 里要加括号
+PEP 572 还专门处理了 f-string。
+f"{(x := 10)}"
+这是 assignment expression。
+但：
+f"{x:=10}"
+这里的 `:=10` 会被当成格式说明的一部分，不是赋值。
+为了兼容 f-string 的格式语法，assignment expression 在 f-string 里必须加括号。
+这类边界说明，语法不是随便塞进去的。它要和已有语法和平共处。
+作用域
+assignment expression 不创建新作用域。大多数情况下，它绑定到当前作用域。
+这也带来一个读法要求：看到 `:=`，要问这个名字后面还会不会被用到，是否污染了外层作用域。
+在 comprehension 中尤其要谨慎。写得太巧，会让读者追踪变量泄露和绑定位置。
+什么时候不用
+几个低风险判断：
+普通赋值语句能清楚表达时，不用。
+表达式已经很长时，不用。
+名字只用一次时，不用。
+为了省一行牺牲读者理解时，不用。
+`:=` 适合“计算一次，立刻在同一个表达式附近复用”。
+它不适合把多步逻辑压进一个条件。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/assignment_expression_example.py
+示例用 `:=` 在列表推导式的过滤条件里保存 regex match，避免重复匹配。
+海象运算符最好的用法，不是把三行压成一行。它应该把“算一次、紧接着复用”的关系放在读者眼前。
+参考资料
+PEP 572: https://peps.python.org/pep-0572/

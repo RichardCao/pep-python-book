@@ -1,0 +1,83 @@
+PEP 585：list[str] 让类型语法回到内置集合
+作者按：List[str] 到 list[str] 看似只是大小写变化，背后是类型语法和运行时对象重新对齐。
+早期类型提示里，容器类型要从 `typing` 导入：
+from typing import List, Dict
+names: List[str]
+index: Dict[str, int]
+这和 Python 用户熟悉的内置类型有割裂感。明明运行时用的是 `list`、`dict`，类型里却要写 `List`、`Dict`。
+PEP 585 让标准集合本身支持泛型参数：
+names: list[str]
+index: dict[str, int]
+PEP 585 的元数据
+PEP: 585
+Title: Type Hinting Generics In Standard Collections
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.9
+它进入 Python 3.9。核心机制是给标准集合加 `__class_getitem__()`。
+为什么要改
+`typing.List` 这类名字有几个问题：
+初学者要同时记 list 和 List
+类型语法和运行时类型割裂
+大量导入只为类型提示
+标准集合已经是自然的类型名字
+PEP 585 把泛型能力放回标准集合类型上。
+GenericAlias
+在 Python 3.9+：
+list[str]
+dict[str, int]
+tuple[int, ...]
+这些表达式在运行时也能求值，结果是 `types.GenericAlias`。
+from types import GenericAlias
+assert isinstance(list[str], GenericAlias)
+这让类型表达式不只存在于静态工具里，也能被运行时 introspection 看到。
+不能用于 isinstance
+虽然 `list[str]` 能在运行时存在，但它不能用于参数化的 `isinstance()`：
+isinstance(["a"], list[str])
+这会抛 `TypeError`。
+运行时仍然只能检查：
+isinstance(["a"], list)
+元素类型检查交给静态工具或专门校验逻辑。
+哪些类型支持
+PEP 585 覆盖了常见标准集合和 ABC：
+list
+dict
+tuple
+set
+frozenset
+type
+collections.deque
+collections.defaultdict
+collections.abc.Iterable
+collections.abc.Mapping
+collections.abc.Callable
+...
+这让大多数日常类型标注可以少依赖 `typing` 里的旧别名。
+typing 旧别名的迁移
+PEP 585 说，从 `typing` 导入这些集合别名会被 deprecated。
+但它不发运行时 `DeprecationWarning`，因为 typing 要尽量减少运行时影响。
+类型检查器可以在目标版本是 Python 3.9+ 时给出提醒。
+deprecated 不等于今天不能用。库代码仍要看最低 Python 版本、类型检查器目标版本和用户兼容性。
+和 future annotations
+Python 3.7 起有：
+from __future__ import annotations
+在旧版本中，这能让注解延迟成字符串，写出一些较新的类型形式。
+但 PEP 585 的运行时泛型能力从 Python 3.9 开始。代码是否能执行、类型工具是否理解、运行时是否需要 introspection，这三件事要分开判断。
+工程上怎么用
+Python 3.9+ 项目：
+def normalize(items: list[str]) -> dict[str, int]:
+    ...
+更老版本项目：
+from typing import Dict, List
+库代码要看最低支持版本。不要为了语法新，把用户的 Python 版本边界打破。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/builtin_generics_example.py
+示例展示 `list[str]` 的运行时对象、`__origin__`、`__args__` 和 `isinstance()` 边界。
+PEP 585 是历史设计文档。今天查运行时细节，应看 Python 文档里的 `types.GenericAlias` 和 `__class_getitem__()` 相关说明。
+参考资料
+PEP 585: https://peps.python.org/pep-0585/
+Python typing docs: https://docs.python.org/3/library/typing.html
+Python types docs: https://docs.python.org/3/library/types.html#types.GenericAlias
+Typing historical generics spec: https://typing.python.org/en/latest/spec/historical.html#generics-in-standard-collections

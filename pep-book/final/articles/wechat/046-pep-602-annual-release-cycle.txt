@@ -1,0 +1,56 @@
+PEP 602：Python 为什么改成年更
+作者按：版本节奏听起来像发布经理的日历问题，但它会落到每个项目的 CI、兼容声明和最低 Python 版本选择上。
+Python 3.8 之前，feature release 节奏大约是 18 个月。PEP 602 把它改成年度发布周期。
+这类 PEP 很容易被低估。它不新增语法，不改标准库 API，却影响每个用户什么时候拿到新功能、维护者什么时候冻结功能、发行版什么时候跟进。
+先确认它的位置
+PEP: 602
+Title: Annual Release Cycle for Python
+Status: Active
+Type: Process
+PEP 602 是 Active。它描述 Python 当前的年度 feature release 节奏。
+截至 2026-07-13，官方 PEP 页面还说明：从 Python 3.13 开始，每个 feature release 有 2 年 full support，之后还有 3 年 security fixes。
+如果你维护还覆盖 Python 3.9 到 3.12 的项目，要注意这些版本使用的是 1.5 年 full support 加 3.5 年 security fixes 的旧支持节奏。按 2026-07-13 的 Developer's Guide，3.9 已经 EOL，3.10、3.11、3.12 处在 security 阶段。
+年度周期是什么
+PEP 602 设定每年一个 Python feature release。
+大致节奏：
+alpha 阶段更长
+beta 1 之后进入功能冻结
+正式版本通常在 10 月发布
+这让核心开发者、第三方库维护者、Linux 发行版、企业用户都有更稳定的日历预期。
+为什么要缩短周期
+PEP 602 列出的收益很具体。
+发布更小。资源没有翻倍时，提高频率会让每个版本包含的变化变少。
+用户更快拿到功能和 bug fix。等待 18 个月的压力降低。
+升级路径更平缓。单个版本变化面变小，迁移风险也更容易控制。
+发布日历更可预测。10 月正式发布、5 月下旬进入 beta，这对核心冲刺、PyCon US 之后的开发节奏和发行版协作都更友好。
+对库作者的影响
+年度发布让库作者更频繁面对新 Python。
+这有压力，也有好处。压力是 CI 矩阵更新更勤，弃用兼容代码的计划要更清晰。好处是新语法和新标准库能力能更快进入生产环境。
+例如本书前面读到的很多 PEP：
+PEP 604：Python 3.10
+PEP 673：Python 3.11
+PEP 695：Python 3.12
+年度节奏让这些能力按更可预测的节拍进入生态。
+对 PEP 阅读的影响
+读一个 Standards Track PEP 时，要看它的目标版本。年度发布后，“这个功能什么时候能用”更容易估算。
+但能用不等于项目马上能写。项目还要看：
+最低支持 Python 版本
+用户部署环境
+发行版跟进速度
+类型检查器和工具链支持
+PEP 602 给的是上游节奏，项目自己的兼容策略仍要单独制定。
+发布经理
+PEP 602 也讨论 Release Manager 任期。传统上，一个 Release Manager 负责两个 feature release，这个政策在年度周期下继续保留，并允许在 Steering Council 和发布经理群体同意后扩展。
+这说明发布节奏不是日历表那么简单。它背后有具体的人和维护负担。
+今天怎么用
+项目维护时，可以把 Python 年度发布当作节拍器：
+每年评估一次新增 Python 支持
+每年评估一次旧 Python 下线
+在 beta 阶段提前跑 CI
+正式版发布后更新文档和打包声明
+如果项目使用新语法，`requires-python` 要同步更新。否则用户会在旧解释器上遇到语法错误，而不是友好的安装约束。
+回到项目节奏
+PEP 602 把 Python feature release 改成年度节奏。它让发布更小、反馈更快、日历更可预测。对项目作者来说，这份 PEP 提醒我们：语言演进不是孤立事件，版本支持策略也应该有明确节奏。
+参考资料
+PEP 602: https://peps.python.org/pep-0602/
+Python Developer's Guide - Status of Python versions: https://devguide.python.org/versions/

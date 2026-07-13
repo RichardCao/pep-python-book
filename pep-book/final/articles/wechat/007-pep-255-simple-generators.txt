@@ -1,0 +1,128 @@
+PEP 255：生成器先解决的是状态保存问题
+作者按：生成器不是把循环写短一点。它先解决的是：谁来保存生产过程中的状态，谁来控制下一步。
+今天写 Python，`yield` 已经普通到有点透明。
+def numbers():
+    yield 1
+    yield 2
+    yield 3
+但 PEP 255 出现时，它要解决的不是“写法更短”这种小问题。它处理的是 producer 和 consumer 之间的状态分配。
+一个函数要连续吐出很多值，中间还要记住自己走到哪里。没有生成器时，选择都不太舒服：要么一次性构造列表，要么把回调函数传进去，要么手写 iterator 对象，要么上线程，要么依赖 Stackless 那类更激进的模型。
+PEP 255 给了 Python 一个更小的切口：函数可以暂停，把一个值交出去，下次从暂停点继续。
+PEP 255 的元数据
+PEP: 255
+Title: Simple Generators
+Status: Final
+Type: Standards Track
+Python-Version: 2.2
+Requires: PEP 234
+`Requires: PEP 234` 很重要。PEP 234 是 iterator 相关基础。生成器不是孤立特性，它直接接到 iterator protocol 上。
+调用生成器函数时，函数体不会立刻执行。你拿到的是 generator iterator。每次 `next()`，它才跑到下一个 `yield`。
+回调为什么难受
+PEP 255 的 Motivation 里提到 `tokenize.py` 和 `tabnanny.py` 这类例子。
+生产者逐个发现 token。消费者要根据前后 token 维护自己的状态。用回调写，生产者代码可能还算自然，消费者这边就要把状态散落到闭包、对象字段或全局变量里。
+伪代码大概长这样：
+def producer(callback):
+    for item in source:
+        callback(item)
+问题在 consumer：
+seen = []
+def callback(item):
+    seen.append(item)
+    # 还要记住上一个 item、当前缩进、是否已经遇到目标 token
+调用栈被生产者控制，消费者只能把状态塞到外面。
+生成器把控制权换回来：
+for item in producer():
+    ...
+消费者重新拿到普通的 `for`、`break`、局部变量和异常处理。
+一次性列表也不行
+另一个方案是生产者把所有结果先构造出来。
+tokens = tokenize_all(source)
+for token in tokens:
+    ...
+这个写法对 consumer 友好，但对 producer 和内存不友好。
+输入可能很大。消费者也可能只想看前几个结果。为了一个早停判断把全量结果算出来，浪费很明显。
+生成器让 producer 懒执行。consumer 想停就停：
+for token in tokenize(source):
+    if token == "target":
+        break
+这不是性能小技巧。它改变了两边的控制关系。
+手写 iterator 太啰嗦
+没有 `yield`，也可以手写 iterator。
+class Counter:
+    def __init__(self):
+        self.current = 0
+    def __iter__(self):
+        return self
+    def __next__(self):
+        self.current += 1
+        return self.current
+这能工作。但一旦逻辑有递归、分支、嵌套循环，状态机会很快膨胀。
+树遍历是经典例子。递归写法天然：
+def inorder(node):
+    if node is None:
+        return
+    yield from inorder(node.left)
+    yield node.label
+    yield from inorder(node.right)
+PEP 255 当年还没有 `yield from`，但它已经展示了递归生成器的好处：遍历状态留在调用栈和局部变量里，不必手动搬进对象字段。
+`yield` 改变了函数的调用语义
+PEP 255 做了一个很有争议的选择：继续使用 `def`。
+一个函数体里只要出现 `yield`，调用它时就不执行函数体，而是返回 generator iterator。
+def fib():
+    a, b = 0, 1
+    while True:
+        yield b
+        a, b = b, a + b
+`fib()` 返回的是可恢复对象，不是第一个 Fibonacci 数。
+这确实会让 `def` 的语义变复杂。PEP 255 的 Q&A 和 BDFL pronouncement 里讨论过是否引入新关键字。结果是保留 `def`，用 `yield` 标记暂停点。
+这个决定留下一个今天仍然重要的读法：看函数时，只要发现 `yield`，就要切换心智模型。它不再是普通函数。
+暂停点保留了什么
+PEP 255 对“冻结状态”说得很具体。
+生成器暂停时，局部变量、指令位置、内部求值栈都会保留。下次恢复时，它像刚从一次外部调用返回一样继续。
+这个模型解释了很多行为：
+def demo():
+    x = 1
+    yield x
+    x += 1
+    yield x
+g = demo()
+print(next(g))  # 1
+print(next(g))  # 2
+`x` 没有丢。函数帧被挂起了。
+结束靠 StopIteration
+生成器结束时会抛出 `StopIteration`。`for` 循环会捕获它并停止。
+def once():
+    yield "one"
+g = once()
+print(next(g))
+print(next(g))  # StopIteration
+PEP 255 当时不允许生成器里的 `return` 带表达式。`return` 只表示“结束”。后来 PEP 380 才让 `return value` 在生成器委托里有了新含义。
+这条历史线很重要：生成器先是 iterator，再慢慢长出 coroutine 和 delegation 的能力。
+资源管理的早期限制
+PEP 255 不允许 `yield` 出现在 `try/finally` 的 `try` 子句里。
+原因很直接：生成器暂停后，不保证一定会被恢复。如果 `finally` 依赖恢复才执行，资源清理就不可靠。
+这个限制后来由 PEP 342 处理。`close()`、`GeneratorExit` 和垃圾回收时关闭生成器，让 `yield` 可以进入 `try/finally`。
+所以 PEP 255 不是完整协程系统。它是第一块地基。
+今天怎么用它理解代码
+读到一个生成器函数时，先问几个问题：
+它是纯 producer，还是在偷偷管理资源？
+consumer 会不会提前 break？
+如果提前停止，有没有资源要释放？
+状态是自然留在局部变量里，还是应该抽成对象？
+这个生成器是否需要接收 send/throw/close？
+如果只是生产一串值，PEP 255 的模型就够。
+如果要接收外部值，进入 PEP 342。
+如果要把生成器拆成子生成器，进入 PEP 380。
+如果要管理资源，通常转向 `with` 或 `contextlib.contextmanager`。
+下一篇 PEP 342 就从这里接上：单向 producer 很好，但一旦外部需要把值、异常和关闭信号送回来，生成器协议就得继续长大。
+示例
+本项目有一个树遍历示例：
+.venv-3.11/bin/python pep-book/examples/simple_generator_example.py
+它会输出：
+A B C D E
+这个示例很小，但足够说明生成器的重点：递归遍历可以保持自然形状，不必手写状态机。
+参考资料
+PEP 255: https://peps.python.org/pep-0255/
+PEP 234: https://peps.python.org/pep-0234/
+PEP 342: https://peps.python.org/pep-0342/
+PEP 380: https://peps.python.org/pep-0380/

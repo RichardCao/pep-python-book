@@ -1,0 +1,65 @@
+PEP 405：venv 为什么值得进标准库
+作者按：虚拟环境看起来像日常命令，值得读的是解释器如何识别“我属于哪个项目”。
+Python 项目里最容易脏掉的地方，通常出现在解释器环境。
+一个项目需要 `requests==2.31`，另一个项目还卡在旧版本。系统 Python 里装了一堆包，过几个月没人记得哪个项目依赖它们。脚本在自己机器能跑，上 CI 或服务器就开始报 `ModuleNotFoundError`。
+PEP 405 解决的是这类工程卫生问题：把虚拟环境作为 Python 标准库能力固定下来。
+PEP 405 的元数据
+PEP: 405
+Title: Python Virtual Environments
+Status: Final
+Type: Standards Track
+Python-Version: 3.3
+它带来的用户入口是：
+python -m venv .venv
+这个命令今天已经非常普通，但它背后有一套清晰的解释器定位规则。
+虚拟环境不是复制一整个 Python
+PEP 405 的核心文件是 `pyvenv.cfg`。解释器启动时会检查可执行文件旁边或上一级目录是否存在这个文件。
+如果文件里有 `home` 字段，解释器就知道：当前可执行文件属于一个虚拟环境，`home` 指向基础 Python 安装。
+这会产生两个很有用的值：
+import sys
+print(sys.prefix)
+print(sys.base_prefix)
+`sys.prefix` 指向虚拟环境，`sys.base_prefix` 指向创建它的基础解释器。只要两者不同，当前进程大概率就在 venv 里。
+site-packages 放在虚拟环境
+PEP 405 的拆分方式很实用：
+标准库：来自基础 Python
+头文件：来自基础 Python
+site-packages：来自虚拟环境
+venv 不必复制完整标准库。它只需要自己的可执行入口、`pyvenv.cfg`、独立的 `site-packages`，再加上一些激活脚本。
+这也是 venv 创建速度很快、磁盘占用可控的原因。
+激活脚本只是 PATH 辅助
+很多人把 venv 理解成“必须 source activate 之后才存在”。PEP 405 的模型更简单：虚拟环境由解释器路径和 `pyvenv.cfg` 决定。
+下面两种调用都可以用同一个环境：
+source .venv/bin/activate
+python script.py
+.venv/bin/python script.py
+激活脚本做的主要事情是把 venv 的 `bin` 或 `Scripts` 目录放到 `PATH` 前面，顺手改一下 shell 提示符。自动化脚本里直接写 `.venv/bin/python` 往往更稳。
+是否看到系统包
+venv 默认隔离系统 `site-packages`。如果 `pyvenv.cfg` 里写：
+include-system-site-packages = true
+解释器会把系统包路径也加进来，但优先级排在虚拟环境包之后。
+默认隔离适合大多数项目。只有在明确要复用系统级科学计算包、平台供应商包或受控运行环境时，才建议打开这个开关。
+今天怎么用
+本书配套示例使用 `.venv-3.11`。想在当前目录创建指定版本环境，可以写：
+python3.11 -m venv .venv-3.11
+.venv-3.11/bin/python -m pip install -U pip
+如果要并存多个版本：
+python3.12 -m venv .venv-3.12
+python3.11 -m venv .venv-3.11
+切换时不要靠记忆，直接指定解释器路径：
+.venv-3.12/bin/python -V
+.venv-3.11/bin/python -V
+这和本计划里的 PEP 示例很契合：PEP 695 需要 Python 3.12，而多数其他示例可以继续跑在 3.11。
+示例
+示例文件：
+pep-book/examples/venv_layout_example.py
+运行：
+.venv-3.11/bin/python pep-book/examples/venv_layout_example.py
+它会读取当前解释器的 `sys.prefix`、`sys.base_prefix` 和 `pyvenv.cfg`，不创建、不删除任何环境。
+回到解释器身份
+PEP 405 把 Python 环境管理里最常用的一层固化为标准库能力。它没有替代 pip、构建后端或依赖解析器，而是给项目隔离提供稳定底座。理解 `sys.prefix`、`sys.base_prefix` 和 `pyvenv.cfg` 后，venv 就不再是一个 shell 魔法，而是可检查、可脚本化的解释器布局。
+PEP 405 是标准库 venv 的设计来源；当前互操作细节应同时看 Python `venv` 文档和 PyPA 的 Python Virtual Environments 规范。
+参考资料
+PEP 405: https://peps.python.org/pep-0405/
+Python venv docs: https://docs.python.org/3/library/venv.html
+PyPA Python Virtual Environments: https://packaging.python.org/en/latest/specifications/virtual-environments/

@@ -1,0 +1,104 @@
+PEP 257：docstring 是运行时接口的一部分
+作者按：docstring 不是注释风格问题。它会进入 Python 对象模型，被 help()、IDE 和文档工具读取。
+很多项目把 docstring 当注释写。
+这会错过一个 Python 特有的点：docstring 不只是给人看的文本，它会进入对象的 `__doc__` 属性。解释器、`help()`、文档生成器、IDE、测试工具，都可能读它。
+PEP 257 处理的就是这件事。
+它是 Active 状态的 Informational PEP，标题是 `Docstring Conventions`。它不规定某种 markup 语法，不管你用 reStructuredText、Google style、NumPy style，还是别的格式。它管更上层的东西：docstring 放在哪里，长什么结构，第一句承担什么作用。
+docstring 和 comment 不是一类东西
+看这个类：
+class PepCard:
+    """Store a compact reading card for one PEP."""
+    def label(self) -> str:
+        """Return the display label used in article drafts."""
+        return "PEP 257: Docstring Conventions"
+这两段字符串能被运行时拿到：
+print(PepCard.__doc__)
+print(PepCard.label.__doc__)
+普通注释做不到这一点。
+docstring 和 comment 的分界在这里。comment 留在源码里。docstring 进入对象模型。
+所以 PEP 257 不是文案规范。它影响工具怎么理解你的公共接口。
+什么位置会成为 docstring
+PEP 257 给了定义：模块、函数、类、方法定义里的第一条语句，如果是字符串字面量，就成为该对象的 `__doc__`。
+这条规则很机械，也很有用。
+def read_card(path):
+    """Read a PEP card from disk."""
+    ...
+这个字符串归函数所有。
+但如果字符串放在别的位置，它不一定进入 `__doc__`。PEP 257 还提到 attribute docstring 和 additional docstring，这些可以被工具提取，但不是字节码编译器识别的运行时 `__doc__`。
+读到这里，你会发现 docstring 不是“注释写在哪里更好看”。它和 Python 对象布局挂在一起。
+一行 docstring 为什么要用命令式
+PEP 257 建议一行 docstring 写成短语，以命令式描述效果。
+比如：
+def normalize(name: str) -> str:
+    """Return a normalized user name."""
+    return name.strip().lower()
+它不推荐写成：
+def normalize(name: str) -> str:
+    """Returns a normalized user name."""
+    return name.strip().lower()
+这不是英语洁癖。
+`help()`、自动索引、API 文档里，docstring 第一句经常被抽出来单独显示。命令式短句更像 API 条目，少一层“这个函数会……”的废话。
+docstring 不是函数自我介绍。它是给调用者看的操作说明。
+不要把签名抄进 docstring
+PEP 257 反对这种写法：
+def function(a, b):
+    """function(a, b) -> list"""
+Python 能通过 introspection 拿到签名。重复签名会制造漂移风险：参数改了，docstring 忘了改，文档就撒谎。
+C 扩展或内建函数有时例外，因为 introspection 不一定能拿到完整签名。普通 Python 代码不该这么写。
+docstring 该补的是签名拿不到的东西：副作用、异常、调用限制、返回值语义、可选参数含义。
+多行 docstring 的第一行很贵
+多行 docstring 的结构是：摘要行、空行、详细说明。
+def load_index(path):
+    """Load a PEP index file.
+    The file must be UTF-8 encoded JSON produced by the local fetch script.
+    """
+第一行要能独立存在。很多自动索引工具只拿这一行。
+空行也不是装饰。它把摘要和详细说明拆开，工具才能更稳地切分。
+如果你把全部说明塞在第一段，工具和读者都要多费劲。
+public API 才是重点
+PEP 257 要求公共模块、函数、类、方法有 docstring。非公共对象不一定要 docstring。
+这和 PEP 8 的公共接口观念连在一起。
+一旦对象暴露给用户，docstring 就是接口的一部分。用户会从这里读用途，工具会从这里生成文档，未来维护者会从这里判断行为边界。
+内部小函数可以靠局部代码解释自己。公共函数不行。
+docstring 应该写什么
+函数或方法的 docstring，不只写“做什么”。PEP 257 提到参数、返回值、副作用、异常、调用限制等都可能需要记录。
+比如：
+def parse_pep_number(value: str) -> int:
+    """Parse a PEP number.
+    Raise ValueError if the input is empty or contains non-digit characters.
+    """
+    if not value.isdigit():
+        raise ValueError(value)
+    return int(value)
+这里最有价值的信息不是“parse”这个动作，函数名已经说了。异常边界才值得写进去。
+好的 docstring 不翻译函数名。它补调用者不知道的条件。
+docstring 和类型注解怎么分工
+现代 Python 有类型注解后，docstring 不该再重复类型信息。
+def read(path: Path) -> str:
+    """Read text from a UTF-8 file."""
+这里 `Path` 和 `str` 已经在签名里。docstring 该写编码、异常、缓存、权限、路径语义这些类型系统不表达的信息。
+如果 docstring 里写满 `path: Path`、`return: str`，它会变成另一份容易过期的签名。
+类型注解管形状。docstring 管行为。
+PEP 257 的工程后果
+PEP 257 看起来很小，但它把 Python 的文档习惯接到了对象模型和工具链上。
+你写一个库时，docstring 会影响：
+`help()` 输出。
+IDE hover 文档。
+Sphinx、pydoc 等文档生成。
+自动索引。
+新维护者对公共 API 的理解。
+如果 docstring 只是重复函数名，它会变成噪音。
+如果它记录了调用限制、异常和副作用，它就是 API 表面的一部分。
+一个检查清单
+写公共对象 docstring 时，可以只问几件事：
+第一句能单独出现在索引里吗？
+它有没有重复签名里已经有的信息？
+它有没有记录调用者要知道的边界？
+异常、副作用、可选参数、返回值语义有没有说清？
+类型注解已经表达的东西，有没有被重复写一遍？
+这比纠结具体 markup 风格更早。
+参考资料
+PEP 257: https://peps.python.org/pep-0257/
+PEP 8: https://peps.python.org/pep-0008/
+PEP 256: https://peps.python.org/pep-0256/（背景资料，Rejected）
+PEP 258: https://peps.python.org/pep-0258/（背景资料，Rejected）

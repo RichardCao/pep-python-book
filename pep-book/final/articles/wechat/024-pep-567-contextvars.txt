@@ -1,0 +1,88 @@
+PEP 567：async 代码里的“当前请求”不能靠线程局部变量
+作者按：这篇讨论一个很容易被低估的问题：当前请求到底应该跟着线程走，还是跟着任务走？
+很多工程代码都需要“当前上下文”。
+Web 请求里有 request id。日志里有 trace id。数据库事务里有当前连接。同步代码里，常见做法是 `threading.local()`。
+asyncio 把问题变复杂了：多个任务可以在同一个 OS 线程里交替执行。线程局部变量只能区分线程，区分不了同一线程里的不同 task。
+PEP 567 引入 `contextvars`，给 async task 提供上下文变量。
+PEP 567 的元数据
+PEP: 567
+Title: Context Variables
+Status: Final
+Type: Standards Track
+Python-Version: 3.7
+它进入 Python 3.7。官方 PEP 明确说，它主要解决 asynchronous tasks 的场景，并没有修改解释器内建类型。
+threading.local 在 async 里为什么漏
+想象两个请求在同一个 event loop 里交替执行：
+request A 设置 request_id = A
+request A await 数据库
+request B 设置 request_id = B
+request A 恢复执行
+如果 `request_id` 存在线程局部变量里，request A 恢复时可能读到 B 的值。
+线程没变，task 变了。
+最小化看，问题像这样：
+local = threading.local()
+async def handle(name):
+    local.request_id = name
+    await asyncio.sleep(0)
+    print(name, local.request_id)
+两个 task 在同一线程里交替执行，后设置的值可能覆盖先设置的值。
+`contextvars` 的目标就是让上下文跟随 task，而不是只跟随线程。
+ContextVar
+定义一个上下文变量：
+from contextvars import ContextVar
+request_id = ContextVar("request_id")
+设置值：
+token = request_id.set("req-1")
+读取值：
+request_id.get()
+恢复旧值：
+request_id.reset(token)
+`set()` 返回 token，这是回滚上下文的句柄。
+把上面的 `threading.local()` 换成 `ContextVar` 后，每个 task 会在自己的 context 里读写同一个变量名，值不会因为线程相同就互相覆盖。
+default 和缺失值
+可以给 `ContextVar` 设置默认值：
+locale = ContextVar("locale", default="zh-CN")
+也可以在 `get()` 时传默认值：
+locale.get("en-US")
+如果没有默认值，也没有在当前 context 中设置，`get()` 会抛 `LookupError`。
+这比悄悄返回 `None` 更适合调试上下文泄漏。
+Context
+`Context` 是一组 context variable 到值的映射。
+复制当前上下文：
+import contextvars
+ctx = contextvars.copy_context()
+在指定上下文中运行代码：
+ctx.run(function)
+这个 API 对框架和任务调度器很重要。业务代码通常只需要 `ContextVar`。
+asyncio 集成
+PEP 567 要求 asyncio task 支持 context。
+创建 task 时，当前 context 会被复制到新 task。不同 task 修改同一个 `ContextVar` 时，彼此不会覆盖。
+这让日志 trace id、认证信息、decimal context 这类数据可以安全地跟随异步调用链。
+Token 为什么重要
+写中间件时，常见模式是：
+token = request_id.set("req-42")
+try:
+    await handler()
+finally:
+    request_id.reset(token)
+`reset(token)` 可以恢复进入中间件前的状态。
+如果只提供 `unset()`，嵌套场景会难处理。token 记录了这次 set 之前的上下文状态。
+工程上怎么用
+适合放进 `ContextVar`：
+request id
+trace id
+当前用户或租户
+语言区域
+少量调试和审计上下文
+不适合：
+大型业务对象
+生命周期不清的连接池
+需要显式参数表达的核心依赖
+`contextvars` 是传递上下文的工具，不该变成隐藏参数系统。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/contextvars_example.py
+示例会并发执行两个 task，两个 task 使用同一个 `ContextVar`，但看到不同 request id。
+参考资料
+PEP 567: https://peps.python.org/pep-0567/
+Python contextvars docs: https://docs.python.org/3/library/contextvars.html

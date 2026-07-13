@@ -1,0 +1,95 @@
+PEP 695：类型参数终于搬到声明现场
+作者按：这篇的关键词是“现场”。类型参数如果属于函数或类，就应该尽量在声明处出现。
+Python 的类型系统一路补丁打到这里，泛型写法已经很强，但读起来常有一种“声明散落在外面”的感觉：
+from typing import TypeVar
+T = TypeVar("T")
+def first(items: list[T]) -> T:
+    return items[0]
+`T` 的生命从函数外开始，函数签名里再拿来用。代码量不大，可语义位置很怪：泛型参数明明属于 `first()`，却要先在外面造一个对象。
+PEP 695 把类型参数挪回声明本身：
+def first[T](items: list[T]) -> T:
+    return items[0]
+这一步进入 Python 3.12。它看起来像语法糖，实际改的是类型系统的可读性、作用域和别名模型。
+PEP 695 的元数据
+PEP: 695
+Title: Type Parameter Syntax
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.12
+PEP 页面也提示：它是历史文档，类型系统的现行规范以 typing spec 和 Python 文档为准。读 PEP 时要把它当成设计说明，不要把每个细节都当成以后不会变的使用手册。
+旧问题：TypeVar 不在现场
+PEP 695 的动机集中在几个老痛点。
+泛型类要先定义 TypeVar：
+from typing import Generic, TypeVar
+T = TypeVar("T")
+class Box(Generic[T]):
+    def __init__(self, value: T) -> None:
+        self.value = value
+类型别名也容易写出不够明确的形式：
+Json = dict[str, object]
+它到底是普通变量，还是类型别名？PEP 613 给了 `TypeAlias`，但大型项目里仍要在可读性和工具兼容之间来回折中。
+另一个问题是 TypeVar 的作用域和方差推断一直不够顺手。泛型参数越多，`T = TypeVar("T")` 这类声明就越像噪声。
+新语法：把 T 写进声明
+PEP 695 给函数、类、类型别名都加了类型参数列表。
+泛型函数：
+def choose[T](left: T, right: T) -> T:
+    return left
+泛型类：
+class Box[T]:
+    def __init__(self, value: T) -> None:
+        self.value = value
+类型别名：
+type ListOrSet[T] = list[T] | set[T]
+`type` 在这里是软关键字，只在类型别名语法位置生效，不会把普通变量名 `type` 全面禁掉。
+bound、constraints、ParamSpec 和 TypeVarTuple
+上界写在冒号后：
+class TextBox[T: str]:
+    def __init__(self, value: T) -> None:
+        self.value = value
+约束用元组：
+class AnyStrBox[T: (str, bytes)]:
+    def __init__(self, value: T) -> None:
+        self.value = value
+bound 是上界，表示 T 必须是某个类型的子类型；constraints 是若干候选中的一个，不是“任意子类型都可以”。
+可变类型参数和参数规格也有对应写法：
+from collections.abc import Callable
+class Array[*Shape]:
+    ...
+def add_logging[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
+    ...
+这让 PEP 612、PEP 646 里的高级类型构件在语法上进入同一套声明模型。
+不再手写 Generic[T]
+有了类型参数列表后，类已经是泛型：
+class Box[T]:
+    ...
+不要再写成：
+class Box[T](Generic[T]):
+    ...
+PEP 695 明确说这种混用会触发运行时错误。新语法的目标之一就是减少 `Generic[T]` 这类重复信息。
+type 语句和 TypeAliasType
+PEP 695 还引入了 `type` 语句：
+type Response[T] = dict[str, T] | list[T]
+这类别名在运行时对应 `typing.TypeAliasType`。它的值在访问 `__value__` 时惰性求值，这对前向引用和复杂类型别名很有帮助。
+旧写法：
+Response = dict[str, T] | list[T]
+新写法把“这是类型别名”写进语法里，工具链更容易判断，读者也不用猜。
+今天怎么用
+如果项目还跑在 Python 3.11 或更早版本，不能直接写 PEP 695 语法。可以继续用 `TypeVar`、`Generic`、`TypeAlias`，并让类型检查器配置与运行版本保持一致。
+如果项目已经上 Python 3.12，新的泛型函数、泛型类和 `type` 别名值得优先使用。它会让类型参数的归属更清楚，也能减少大段声明前置的样板代码。
+迁移时建议从新代码开始。旧代码里已经稳定工作的公开泛型 API 不能机械替换，尤其是旧式 `TypeVar(..., covariant=True)` 或 `contravariant=True` 依赖显式方差时；新语法会使用方差推断，必须跑类型检查器和下游兼容测试。
+示例
+示例文件：
+pep-book/examples/type_parameter_syntax_example.py
+运行：
+.venv-3.11/bin/python pep-book/examples/type_parameter_syntax_example.py
+当前项目虚拟环境是 Python 3.11，所以示例会展示 PEP 695 代码片段并跳过编译。换成 Python 3.12 运行时，它会额外检查语法能否通过。
+类型参数回到代码表面
+PEP 695 让 Python 泛型从“先造 TypeVar，再在声明里引用”改成“声明时直接列出类型参数”。Python 3.12+ 新代码可以优先考虑这种写法；多版本库、公开 API 和复杂方差场景要保留旧写法，或先放在 stub 和类型检查配置里验证。
+参考资料
+PEP 695: https://peps.python.org/pep-0695/
+Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
+Typing aliases spec: https://typing.python.org/en/latest/spec/aliases.html
+Python type parameter lists: https://docs.python.org/3/reference/compound_stmts.html#type-params
+Python type statement: https://docs.python.org/3/reference/simple_stmts.html#the-type-statement
+Python TypeAliasType docs: https://docs.python.org/3/library/typing.html#typing.TypeAliasType

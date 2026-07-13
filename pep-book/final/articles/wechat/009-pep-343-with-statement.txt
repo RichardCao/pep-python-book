@@ -1,0 +1,109 @@
+PEP 343：`with` 把资源管理做成协议
+作者按：我们常把 `with` 看成自动 close。PEP 343 做得更深：把进入、退出和异常处理变成协议。
+`with open(...) as f` 太常见了，容易忘掉它背后的设计。
+PEP 343 引入的是 `with` 语句。它不只服务文件关闭，而是把一类模式做成协议：进入某个运行时环境，执行一段代码，离开时清理或恢复。
+文件、锁、事务、临时目录、decimal 上下文、测试 patch，都能塞进这个模型。
+PEP 343 的元数据
+PEP: 343
+Title: The "with" Statement
+Status: Final
+Type: Standards Track
+Python-Version: 2.5
+Python 2.5 里需要：
+from __future__ import with_statement
+Python 2.6 起，`with` 和 `as` 成为常规关键字。
+今天不用管这个迁移细节，但它提醒我们：新语法进入语言时，同样要经过兼容性安排。
+`try/finally` 为什么不够
+没有 `with`，资源管理通常写成：
+f = open(path)
+try:
+    data = f.read()
+finally:
+    f.close()
+这能工作，也很明确。
+问题是它太容易重复。打开文件、加锁、开启事务、临时切换状态，都会写出同一种骨架。骨架重复后，有差异的资源协议反而藏在里面。
+`with` 把这套骨架移到语言层：
+with open(path) as f:
+    data = f.read()
+读者不用每次检查 `finally` 有没有写对。协议对象负责进入和退出。
+`as` 拿到的不是 EXPR 本身
+PEP 343 的一个关键点，是 `as VAR` 绑定的是 `__enter__()` 的返回值，不是 `EXPR` 本身。
+大致翻译：
+mgr = EXPR
+exit = type(mgr).__exit__
+value = type(mgr).__enter__(mgr)
+try:
+    VAR = value
+    BLOCK
+finally:
+    ...
+这解释了为什么 `with open(path) as f:` 里，`f` 是打开的文件对象；而对 `contextlib.contextmanager` 包装出来的对象来说，`as` 拿到的是生成器 `yield` 出来的值。
+这个设计让 context manager 对象可以是一个包装器，交给用户的东西可以是另一个对象。
+`__enter__` 和 `__exit__`
+上下文管理协议由两个方法组成：
+class Manager:
+    def __enter__(self):
+        ...
+        return value
+    def __exit__(self, exc_type, exc, traceback):
+        ...
+        return False
+`__enter__()` 负责进入环境，并返回 `as` 后面的值。
+`__exit__()` 负责离开环境。只要 `__enter__()` 已经成功返回，正常离开、异常离开、`break`、`continue`、`return` 都会经过它。
+异常进入 `__exit__()` 时，会传入异常类型、异常对象和 traceback。正常离开时，这三个参数都是 `None`。
+异常吞掉语义
+PEP 343 有个危险但必要的细节：如果 `__exit__()` 返回真值，异常会被吞掉。
+class Swallow:
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc, traceback):
+        return True
+with Swallow():
+    raise RuntimeError("hidden")
+print("still running")
+这段代码会继续执行。
+默认返回 `None`，也就是假值，所以异常会继续抛出。吞异常必须显式返回真值。
+这条设计让 `contextlib.suppress()` 这类工具成为可能，也让事务、日志、测试断言能检查异常。但它要求代码评审时格外注意 `__exit__` 的返回值。
+生成器 context manager
+PEP 343 另一个重要目标，是让生成器能写成资源管理模板。
+今天我们用标准库里的 `contextlib.contextmanager`：
+from contextlib import contextmanager
+@contextmanager
+def opened(path):
+    f = open(path)
+    try:
+        yield f
+    finally:
+        f.close()
+这段代码看起来简单，背后依赖 PEP 342。异常要能通过 `throw()` 打回生成器暂停点，清理要能通过 `close()` 和 `finally` 完成。
+PEP 343 和 PEP 342 在这里合流。
+`with` 不只是关闭文件
+`with` 管的是“运行时环境”。
+典型场景：
+打开和关闭文件
+获取和释放锁
+开启和回滚事务
+临时切换 decimal context
+临时 patch 环境变量
+临时创建并删除目录
+捕获或断言异常
+共同点不在于“有 close 方法”，而在于有进入和退出的成对动作。
+自己写 context manager 时问什么
+写 `__exit__()` 前，先回答几件事：
+异常发生时要不要吞掉？
+清理失败时该抛清理失败，还是保留原异常？
+as 后面暴露的是 manager 自己，还是内部资源？
+break/return 离开时应该和正常完成一样处理吗？
+这个对象能不能重复进入？
+PEP 343 对异常处理的细节很严格。`__exit__()` 不该重新抛传进来的原异常；如果它抛异常，含义应是清理本身失败。
+示例
+项目里有两个相关示例：
+.venv-3.11/bin/python pep-book/examples/context_manager_example.py
+.venv-3.11/bin/python pep-book/examples/contextlib_contextmanager_example.py
+第二个示例用 `contextlib.contextmanager`，展示生成器如何变成 context manager。
+这两个示例会在 `pep-book/examples/` 下写入演示输出文件。它们用于展示进入、退出和清理顺序；运行后可以删除 `context-output.txt` 和 `contextlib-output.txt`。
+再读到 `with` 时，不妨先看两处：`as` 暴露的到底是谁，`__exit__()` 有没有吞掉异常。
+参考资料
+PEP 343: https://peps.python.org/pep-0343/
+PEP 342: https://peps.python.org/pep-0342/
+PEP 310: https://peps.python.org/pep-0310/

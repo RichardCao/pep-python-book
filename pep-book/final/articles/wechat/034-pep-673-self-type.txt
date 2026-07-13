@@ -1,0 +1,90 @@
+PEP 673：Self 让 fluent API 不再绕 TypeVar
+作者按：链式调用的难点不在 return self，而在类型检查器能不能继续看见子类。
+很多方法会返回 `self`：
+shape.set_scale(2.0).set_color("red")
+如果方法标成返回基类：
+class Shape:
+    def set_scale(self, scale: float) -> "Shape":
+        return self
+子类调用时，类型检查器可能只看到 `Shape`，丢掉子类类型。
+PEP 673 引入 `Self`，让“返回当前类或子类自身类型”变得直接。
+PEP 673 的元数据
+PEP: 673
+Title: Self Type
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.11
+它进入 Python 3.11。
+旧写法：bound TypeVar
+PEP 673 之前，常见写法是：
+from typing import TypeVar
+SelfShape = TypeVar("SelfShape", bound="Shape")
+class Shape:
+    def set_scale(self: SelfShape, scale: float) -> SelfShape:
+        self.scale = scale
+        return self
+这能工作，但很啰嗦。
+`Self` 把它变成：
+from typing import Self
+class Shape:
+    def set_scale(self, scale: float) -> Self:
+        self.scale = scale
+        return self
+子类链式调用
+class Circle(Shape):
+    def set_radius(self, radius: float) -> Self:
+        self.radius = radius
+        return self
+类型检查器看到：
+Circle().set_scale(2.0).set_radius(4.0)
+`set_scale()` 后仍能保留 `Circle` 类型。
+fluent API 最需要的能力就在这里。
+classmethod
+`Self` 也适合 classmethod：
+class Shape:
+    def __init__(self, scale: float) -> None:
+        self.scale = scale
+    @classmethod
+    def from_config(cls, config: dict[str, float]) -> Self:
+        return cls(config["scale"])
+`Circle.from_config(...)` 的返回类型应是 `Circle`，不是 `Shape`。
+旧写法要给 `cls` 标 `type[SelfShape]`，可读性差很多。
+参数和属性中的 Self
+`Self` 可以用于参数：
+class Shape:
+    def same_scale(self, other: Self) -> bool:
+        return self.scale == other.scale
+也可以用于属性：
+class Node:
+    next: Self | None
+这类写法表达“这个位置必须保持接收者的同一具体类型”。如果方法只是接受任意 `Shape`，就不要写 `other: Self`；`Circle().same_scale(Shape(...))` 应该被类型检查器拒绝。
+不能在哪里用
+PEP 673 对 `Self` 的位置有限制。
+不能在类外随便写：
+def f(x: Self) -> Self:
+    ...
+`Self` 必须在类上下文中绑定到当前类。
+PEP 也拒绝了 `Self[int]` 这类下标写法。需要这种精细控制时，用显式类型或 TypeVar。
+工程上怎么用
+适合 `Self`：
+fluent API
+builder 模式
+返回 self 的 mutator
+classmethod 工厂
+链表、树节点这类自引用结构
+不适合：
+返回固定基类实例
+返回另一个类
+staticmethod
+复杂泛型变换
+判断标准很简单：返回值是否应和接收者保持同一具体类型。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/self_type_example.py
+示例展示 fluent API 和 classmethod 工厂在运行时保持子类实例。
+PEP 673 是历史设计文档。Self 的当前规范看 typing specs，运行时入口看 Python 的 `typing.Self` 文档。
+参考资料
+PEP 673: https://peps.python.org/pep-0673/
+Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
+Python Self docs: https://docs.python.org/3/library/typing.html#typing.Self

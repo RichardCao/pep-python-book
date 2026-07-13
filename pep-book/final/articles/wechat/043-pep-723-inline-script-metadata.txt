@@ -1,0 +1,55 @@
+PEP 723：单文件脚本也能带依赖声明
+作者按：有些脚本永远不会变成项目，但它们也需要把依赖说清楚。
+有些 Python 代码永远不会长成项目。
+它可能只是一个内部巡检脚本、一次性数据清洗脚本、发给同事的 gist，或者你自己 `~/bin` 里攒了很多年的工具。问题在于，脚本一旦依赖第三方包，就会多出一段口头说明：
+运行前先 pip install requests rich
+Python 版本最好 >= 3.11
+PEP 723 给单文件脚本定义了一种内联元数据格式。脚本仍是一个 `.py` 文件，但工具能从注释里读到依赖和 Python 版本要求。
+PEP 723 的标题是 `Inline script metadata`。它已经 Final；PEP 页面提示它是历史文档，现行规范在 PyPA 的 Inline script metadata 页面。
+script 块长什么样
+PEP 723 定义的块以 `# /// script` 开始，以 `# ///` 结束：
+    # /// script
+    # requires-python = ">=3.11"
+    # dependencies = [
+    #   "requests<3",
+    #   "rich",
+    # ]
+    # ///
+import requests
+from rich.pretty import pprint
+中间内容是 TOML。工具去掉每行开头的注释前缀后，用 TOML 解析器读取。
+支持哪些字段
+`script` 块允许两个顶层字段：
+dependencies = ["requests<3", "rich"]
+requires-python = ">=3.11"
+还允许 `[tool]` 表，给脚本 runner、linter、formatter 或其他工具放配置：
+[tool.ruff]
+line-length = 100
+依赖字符串使用 PyPA Dependency specifiers，Python 版本要求使用版本 specifier。前面读过 PEP 440/508 后，这里的语法不会陌生。
+为什么不用 import 推断依赖
+直觉上，工具似乎可以扫描 `import rich`，然后自动安装 `rich`。PEP 723 拒绝了这条路。
+原因很工程化：模块名和分发包名不总是相同。`import PIL` 对应 Pillow，`import yaml` 对应 PyYAML。条件导入也会制造麻烦：
+if sys.platform == "win32":
+    import win32api
+依赖应该写成包管理器能理解的 PEP 508 字符串，而不是从 Python 语法里猜。
+安全边界
+PEP 723 只定义元数据格式，不定义哪个工具必须安装依赖。
+如果某个 runner 看到脚本元数据后自动创建环境并安装依赖，那是 runner 的行为。运行陌生脚本时，风险来自“下载并安装依赖”这件事本身。该审代码时还是要审，尤其是来自聊天窗口、gist 或邮件的脚本。
+今天怎么用
+适合 PEP 723 的场景：
+单文件 CLI
+可复现 bug 脚本
+内部自动化脚本
+需要分享给他人直接运行的脚本
+不适合：
+正式发布到 PyPI 的包
+多模块项目
+需要复杂构建流程的应用
+单文件脚本长到需要包结构时，就迁移到 `pyproject.toml` 项目。
+配套示例可以用正则和 `tomllib` 解析 `# /// script` 块，输出依赖和 Python 版本要求。
+留给脚本的边界
+PEP 723 给单文件脚本补上了轻量级元数据。依赖和 Python 版本要求跟随脚本移动，工具也能用标准方式读取。它没有把脚本强行变成项目；关键判断是，脚本什么时候还只是脚本，什么时候已经应该升级成项目。
+参考资料
+PEP 723: https://peps.python.org/pep-0723/
+PyPA Inline script metadata: https://packaging.python.org/en/latest/specifications/inline-script-metadata/
+PyPA Dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/

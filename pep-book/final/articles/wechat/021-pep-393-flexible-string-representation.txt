@@ -1,0 +1,60 @@
+PEP 393：Python 字符串不再被一种宽度绑住
+作者按：这篇从一个朴素问题开始：同样叫字符串，为什么内部不该只有一种形状？
+Python 3 的 `str` 是 Unicode 字符串。
+这句话很简单。麻烦在实现层：一个字符串里的字符可能全是 ASCII，也可能包含中文、emoji、罕见字符。内部若统一用 4 字节存每个字符，简单但浪费；若统一用 2 字节，碰到更大的码点又不够。
+PEP 393 让 CPython 的字符串内部表示变成 flexible string representation。
+PEP 393 的元数据
+PEP: 393
+Title: Flexible String Representation
+Status: Final
+Type: Standards Track
+Python-Version: 3.3
+这是 CPython 运行时层面的 PEP。普通 Python 代码不直接操作这些结构，但它影响内存占用、C API 和性能直觉。
+旧问题：窄构建和宽构建
+早期 Python 有 narrow build 和 wide build。
+同样的 Python 代码，在不同构建下处理非 BMP 字符可能出现差异。扩展模块也可能依赖某种内部宽度。
+这对 Unicode 生态很糟糕：语言层说 `str` 是 Unicode，运行时内部却把实现细节暴露给用户和扩展。
+PEP 393 的目标是让 CPython 根据字符串内容选择合适表示。
+三类存储宽度
+PEP 393 的核心思路：
+U+0000 到 U+007F   -> 1 字节表示，ASCII compact 快路径
+U+0080 到 U+00FF   -> 1 字节表示，Latin-1 范围
+U+0100 到 U+FFFF   -> 2 字节表示
+U+10000 及以上     -> 4 字节表示
+同一个程序里，不同字符串可以有不同内部宽度。
+"pep"
+"类型"
+"🐍"
+它们在 Python 层都是 `str`，内部存储可以不同。
+compact object
+PEP 393 定义了几层结构：
+PyASCIIObject
+PyCompactUnicodeObject
+PyUnicodeObject
+创建时已知道长度和最大字符的字符串，可以做成 compact unicode object。字符数据跟在对象头后面，内存局部性更好。
+ASCII 字符串还有更短路径。很多代码里的标识符、模块名、JSON key、HTTP header 都能受益。
+UTF-8 缓存
+PEP 393 也考虑 C 扩展兼容。
+很多 C API 或外部库需要 UTF-8。字符串对象可以按需计算 UTF-8 表示并缓存。
+这避免所有字符串都提前保存多份表示，同时保留和 C 世界交互的成本控制。
+Python 层能观察什么
+Python 代码不能直接读取 `kind` 字段，但可以观察内存差异：
+import sys
+for text in ["abc", "é", "汉", "🐍"]:
+    print(text, len(text), sys.getsizeof(text))
+不同平台、版本的具体数字可能变，但趋势有意义：字符串内容会影响对象大小。
+不要把 `len(s)` 当内存成本。`len()` 数的是 code point 数，不是字节数。
+工程上怎么用
+普通代码层面：
+不要手写“一个字符等于一个字节”的假设。
+需要网络或文件边界时显式 encode/decode。
+关心内存时用实际数据测量，不要只看字符个数。
+写 C 扩展时使用现代 Unicode C API。
+PEP 393 的价值不在于让业务代码写得更复杂，而在于把复杂度收到运行时内部。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/unicode_representation_example.py
+示例会输出几类字符串的长度、最大码点和 `sys.getsizeof()`。
+参考资料
+PEP 393: https://peps.python.org/pep-0393/
+Python Unicode C API: https://docs.python.org/3/c-api/unicode.html

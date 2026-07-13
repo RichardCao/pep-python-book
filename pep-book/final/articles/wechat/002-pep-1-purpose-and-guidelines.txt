@@ -1,0 +1,122 @@
+PEP 1：Python 社区的设计流程长什么样
+作者按：先读流程不是背流程。我们要看清一个想法怎样变成可裁决、可追溯的公共设计。
+PEP 1 不讲语法。
+它也不讲标准库，不讲性能，不讲类型系统。它讲一件更底层的事：Python 社区怎么把一个想法变成可讨论、可拒绝、可接受、可归档的设计文档。
+如果把 Python 看成一门语言，PEP 1 有点像它的提案协议。
+这篇文档读起来不花哨，但很适合放在整个 PEP 学习计划的开头。因为后面所有 PEP，不管是 `async/await`、typing、wheel，还是 no-GIL，都要沿着这套机制进入公共讨论。
+一个想法什么时候配得上 PEP
+PEP 1 先划了范围。
+不是每个改动都要写 PEP。
+修一个 bug，补一段文档，给标准库加一个小参数，这类事通常走 issue、pull request、邮件列表或 Discourse 讨论。PEP 针对的是更重的变化：语言特性、标准库大行为、生态互操作规范、治理流程。
+这个边界很要紧。
+如果所有事都进 PEP，流程会堵住。反过来，如果重大变化只靠 issue 评论推进，历史很快散掉。几年后再回头看，没人知道当初为什么这么定，也没人能复原反对意见。
+PEP 1 给 Python 留了一条中间路：普通改动走普通流程，影响面大的设计留下正式记录。
+PEP 不是愿望清单
+PEP 1 对一篇 PEP 有个朴素要求：尽量只放一个关键提案或一个新想法。
+这句话适合贴在很多技术方案评审室里。
+范围太大的方案会把讨论拖死。比如一个提案同时想改语法、改标准库、改打包工具、改迁移策略。大家可能同意其中一块，反对另一块；争论很快会缠成一团。
+PEP 要求聚焦，是为了让社区能判断：
+问题是不是真的存在。
+影响面有多大。
+方案的规则能不能写清。
+兼容性代价能不能接受。
+有没有更小的替代做法。
+把这几件事拆开，讨论才有抓手。
+三种 PEP
+PEP 1 定义了三种类型。
+`Standards Track PEP` 描述语言特性、实现变化或互操作标准。语法、typing、packaging，大多属于这类。读它时要盯住 Specification 和 Backwards Compatibility。
+`Informational PEP` 提供背景或指导，不一定改规则。PEP 20 就是例子。读它时，别急着找强制条款，先看它在塑造哪种判断。
+`Process PEP` 描述流程。PEP 1 自己就是 Process PEP。PEP 387 也是 Process PEP，因为它管兼容性政策。
+这个分类能省很多力。
+你看到一篇 Process PEP，就别抱怨“怎么没代码”。它本来处理的就是权力、流程和状态。你看到一篇 Standards Track PEP，也别只看示例，规则细节才是它的硬货。
+一篇 PEP 应该长出哪些部件
+PEP 1 给出了一套结构。它不只是格式要求，也是一套技术思考顺序。
+先是 Abstract。它要把问题压到很短。
+然后是 Motivation。为什么现有东西不够？这里没讲清，提案就悬。
+接着是 Specification。规则到底是什么，不要只给愿景。
+然后是 Rationale。为什么这套规则比其他方案更合适。
+再往后是 Backwards Compatibility。旧代码怎么办，已有用户怎么办，工具链怎么办。
+还有 Reference Implementation、Security Implications、How to Teach This、Rejected Ideas 等部分。不是每篇都有完整展开，但这些位置本身已经说明 Python 社区关心什么。
+它关心的不只是“能不能实现”，还关心“谁会被影响”“怎么教给用户”“历史上讨论过什么”“有什么方案被排除”。
+这很工程。
+Rejected Ideas 是设计现场
+很多人读 PEP，会把 Rejected Ideas 当附录。
+我建议反过来：如果你已经懂大概规则，先去看这里。
+被拒方案通常暴露了设计现场的压力。某个拼法更短，但和已有语法冲突；某个协议更通用，但教学成本太高；某个字段更漂亮，但会让工具链迁移变复杂。
+这些内容不像教程，却很像真实工程。
+在团队里做 API 设计时也一样。上线的方案常常不是最理想的那版。它先被反复删、改、压范围，剩下能活下来的部分。PEP 把这个过程写了下来。
+谁在维护这套流程
+PEP 1 里有几个角色。
+Author 或 champion 负责推动提案。写文档只是开始，还要收集反馈、处理反对意见、修改文本。
+Sponsor 帮非核心开发者进入流程。这个角色降低了外部贡献者参与重大设计的门槛。
+PEP editors 管编号、格式、状态和仓库流程。他们不替社区判断方案好坏；他们先保证讨论对象是合格文档。
+Steering Council 是最高决策权威。某些 PEP 会交给 PEP-Delegate 决策。
+这套结构挺克制。它没有把门完全关上，也没有让任何想法无成本地进入语言。
+PEP editors 的边界很有意思
+PEP editors 会看标题、格式、结构、完整性，看它是不是一篇能进入讨论的 PEP。
+但他们不负责判断这个提案会不会被接受。
+这件事值得单独记下来。
+技术讨论里经常混着两个问题：
+这份方案写清楚了吗？
+这份方案应该被采用吗？
+PEP 流程把它们拆开。
+先让文档变成可讨论对象，再让决策者和社区判断设计本身。很多团队评审方案时卡住，就是因为这两层混在一起：有人在说“没写清”，有人在说“我不同意”，讨论到后面反而没人知道该改文档还是改方案。
+PEP 1 这块很值得借。
+状态不是装饰
+读 PEP，先看 Status。
+Draft 还在草案阶段，别当落地规则。
+Accepted 表示设计被接受，但还要看实现和版本。
+Provisional 表示已经接纳进参考实现，但还要等真实反馈，未来仍可能被拒绝或撤回。
+Final 表示相关实现已经进入主线，PEP 多半转成历史记录。
+Rejected 说明方案被拒，但拒绝理由值得读。
+Withdrawn 是作者撤回。
+Superseded 表示被后来的 PEP 替代。
+Deferred 表示暂时搁置，通常要看搁置原因和后续是否恢复。
+Active 多见于仍然有效的流程或信息文档。PEP 1 就是 Active。
+如果你只看标题，很容易拿过期材料当今天规则。尤其是 packaging 和 typing，后继 PEP 很多，状态和替代关系必须看。
+PEP 不是最新手册
+PEP 1 还有个细节：当一篇 Standards Track PEP 进入 Final，它通常不再承担用户手册的职责。
+今天怎么用一个语言特性，看 Python Language Reference。
+标准库怎么表现，看 Library Reference。
+打包规范怎么被工具消费，看 PyPA Specifications。
+PEP 更适合查设计过程。
+这个分工能避免一类误读：拿一篇旧 PEP 的历史文本去反驳今天的官方文档。PEP 解释“为什么走到这里”，官方文档定义“现在该怎么走”。
+给自己的项目借一套 PEP 骨架
+PEP 1 不只是 Python 核心开发者的规章。
+你在团队里写技术方案，也能偷这套骨架：
+Title
+Status
+Authors
+Abstract
+Motivation
+Specification
+Rationale
+Backwards Compatibility
+Rejected Ideas
+Migration Plan
+这比一上来写“我们准备采用 X 方案”稳得多。
+尤其是 Rejected Ideas。很多内部方案文档缺这部分，导致后来的人只知道结论，不知道哪些坑已经踩过。几个月后另一个人又把同一个方案提出来，讨论重新开始。
+PEP 1 其实在提醒：技术决策不只要有结果，还要留下反对意见和排除过程。
+一个小实验
+你可以用官方 PEP API 看看 PEP 世界长什么样：
+import json
+from collections import Counter
+from urllib.request import urlopen
+peps = json.load(urlopen("https://peps.python.org/api/peps.json"))
+for field in ["status", "type", "topic"]:
+    counter = Counter((pep.get(field) or "none") for pep in peps.values())
+    print(field)
+    for key, count in counter.most_common():
+        print(f"  {key}: {count}")
+跑完以后，你会看到 PEP 不是单纯的“语言特性列表”。里面有流程、有治理、有发布计划、有 typing、有 packaging，也有大量被拒绝或撤回的方案。
+这正是 PEP 系列值得系统读的原因。
+收尾
+PEP 1 给后面所有 PEP 加了一层底色。
+读 PEP 之前，先知道这套流程怎么运行：什么东西值得正式提案，提案应该包含哪些材料，谁能推动，谁能决策，状态怎么变化，历史记录怎么留下。
+之后再读 `with`、`async`、typing、packaging，就不会只盯着语法和配置。你会开始看每个设计背后的拉扯。
+那才是 PEP 最好玩的地方。
+参考资料
+PEP 1: https://peps.python.org/pep-0001/
+PEP 13: https://peps.python.org/pep-0013/
+PEP 387: https://peps.python.org/pep-0387/
+PEP API: https://peps.python.org/api/peps.json

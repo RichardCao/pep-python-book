@@ -1,0 +1,91 @@
+PEP 589：TypedDict 给 JSON-like 字典画边界
+作者按：很多 dict 其实有固定形状。TypedDict 关心类型工具能不能看见这条边界。
+Python 项目里经常有这种数据：
+movie = {
+    "name": "Blade Runner",
+    "year": 1982,
+}
+它是普通 `dict`，但结构很固定：有一组已知 key，每个 key 有自己的值类型。
+写成类太重，写成 `dict[str, object]` 又太松。
+PEP 589 引入 `TypedDict`，让类型检查器理解“固定 key 的字典”。
+PEP 589 的元数据
+PEP: 589
+Title: TypedDict: Type Hints for Dictionaries with a Fixed Set of Keys
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.8
+它进入 Python 3.8。它描述的是静态类型能力，运行时对象仍是普通字典。
+基本写法
+from typing import TypedDict
+class Movie(TypedDict):
+    name: str
+    year: int
+类型检查器知道：
+movie: Movie = {"name": "Blade Runner", "year": 1982}
+这些操作应被拒绝：
+movie["director"] = "Ridley Scott"
+movie["year"] = "1982"
+第一个 key 不存在，第二个值类型不对。
+运行时还是 dict
+m = Movie(name="Blade Runner", year=1982)
+print(type(m))
+输出是：
+<class 'dict'>
+`TypedDict` 类型对象不能用于普通 `isinstance()` 检查。
+isinstance(m, Movie)
+这不被支持。PEP 589 的理由很实际：字典值里可能有 `list[str]` 等 PEP 484 类型，运行时 `isinstance()` 本来就不能完整检查。
+total=False
+默认情况下，所有 key 都是 required。
+class Movie(TypedDict):
+    name: str
+    year: int
+如果 key 可以省略：
+class PartialMovie(TypedDict, total=False):
+    name: str
+    year: int
+这表示 `name` 和 `year` 都可以缺失。
+PEP 589 时代只有 `total` 这个粗粒度开关。后来的 typing 规范继续增加了更细粒度能力，比如 Required/NotRequired。
+例如现代写法可以表达“整体可选，但某些 key 必须存在”：
+from typing import Required, TypedDict
+class MoviePatch(TypedDict, total=False):
+    name: Required[str]
+    year: int
+继承
+TypedDict 可以继承另一个 TypedDict：
+class BookBasedMovie(Movie):
+    based_on: str
+新类型包含父类型的 key。
+但不能同时继承 TypedDict 和普通类。
+和 dict 的关系
+TypedDict 通常不是 `dict[str, T]` 的子类型。
+原因是普通 dict 允许破坏结构：
+def mutate(data: dict[str, int]) -> None:
+    data["name"] = 1
+    data.clear()
+如果 TypedDict 随便传给普通 dict 参数，固定 key 结构会被破坏。
+当前 typing spec 对带 `extra_items` 的 TypedDict 还有更细例外；本章先抓住日常判断：不要把固定结构字典随便当成可任意改写的普通 dict。
+TypedDict 更接近 `Mapping[str, object]` 这类只读视角。
+工程上怎么用
+适合 TypedDict：
+JSON API 返回值
+配置片段
+事件 payload
+数据库行投影
+和外部系统交互的 dict 数据
+不适合：
+行为丰富的领域对象
+需要方法和不变量的结构
+key 动态变化的字典
+需要运行时校验的输入边界
+TypedDict 给静态工具画结构边界。运行时校验仍要靠解析器、schema 或显式检查。
+如果数据需要构造逻辑、方法或不变量，dataclass 或普通类更合适；如果输入来自不可信边界，Pydantic、schema 校验或显式解析仍然不能省。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/typeddict_example.py
+示例展示 TypedDict 创建后仍是普通 `dict`，以及 `__annotations__` 中保存的 key 类型。
+PEP 589 是历史设计文档。TypedDict 的当前规范，包括 Required、NotRequired 等后续能力，应以 typing specs 和 Python `typing.TypedDict` 文档为准。
+参考资料
+PEP 589: https://peps.python.org/pep-0589/
+Typing TypedDict spec: https://typing.python.org/en/latest/spec/typeddict.html
+Python TypedDict docs: https://docs.python.org/3/library/typing.html#typing.TypedDict

@@ -1,0 +1,66 @@
+PEP 492：async/await 让协程成为语言语法
+作者按：我们先不急着写事件循环，先看一门语言为什么要给等待一个专门的语法。
+Python 的协程不是从 `async def` 开始的。
+PEP 255、PEP 342、PEP 380 一路把 generator 推到了协作式调度附近。`yield from` 已经能表达委托和暂停。
+但 generator-based coroutine 有一个问题：读者看到 `def` 和 `yield from`，很难立刻判断它是在产出数据，还是在参与异步调度。
+PEP 492 把协程从 generator 语法里分出来，引入：
+async def fetch():
+    data = await read()
+    return data
+PEP 492 的元数据
+PEP: 492
+Title: Coroutines with async and await syntax
+Status: Final
+Type: Standards Track
+Python-Version: 3.5
+它进入 Python 3.5。`async` 和 `await` 在 Python 3.5、3.6 仍保留迁移空间，到 Python 3.7 成为正式关键字。
+native coroutine
+`async def` 调用后不会立刻执行函数体。
+async def answer():
+    return 42
+coro = answer()
+`coro` 是 coroutine object。它需要被 await，或交给事件循环运行。
+这和 generator 很像：调用 generator function 得到 generator object，执行被推迟到迭代时。
+这里要分清三件事：coroutine object 表示一段尚未推进的异步计算；Task 是事件循环里被调度的 coroutine；Future 表示一个将来完成的结果。调用 `async def` 不等于调度，`asyncio.create_task()` 或 `asyncio.gather()` 才会让多个 coroutine 进入事件循环并发推进。
+await 做什么
+`await` 暂停当前 coroutine，等待另一个 awaitable 完成。
+async def main():
+    value = await answer()
+    print(value)
+PEP 492 规定 `await` 接受几类对象：
+native coroutine object
+types.coroutine() 标记的 generator-based coroutine
+实现 __await__ 的对象
+这让新语法能和已有 asyncio 生态过渡。
+async with 和 async for
+PEP 492 还引入异步上下文管理和异步迭代：
+async with session:
+    ...
+async for item in stream:
+    ...
+对应协议是：
+__aenter__ / __aexit__
+__aiter__ / __anext__
+同步的 `with` 和 `for` 不能表达等待 I/O 的入口，这些协议补上了异步版本。
+没有 await 的 coroutine 会报警
+PEP 492 提到：native coroutine 被垃圾回收时，如果从未 await，会产生 `RuntimeWarning`。
+这条设计很实用。忘记 await 是异步代码里常见 bug：
+fetch()
+这行只创建 coroutine object，没有执行异步任务。
+StopIteration 边界
+PEP 492 也切断了 coroutine 和 generator 在错误传播上的混淆。
+`StopIteration` 不会直接从 coroutine 里冒出；它会被替换成 `RuntimeError`。这和 PEP 479 的方向一致，避免控制迭代的异常泄露到 coroutine 语义里。
+工程上怎么用
+使用 `async/await` 时，要先判断边界：
+I/O 密集任务适合 async。
+CPU 密集任务不因 async 自动变快。
+库 API 若是 async，调用链上层通常需要 async。
+不要创建 coroutine 后忘记 await。
+`async` 是并发结构，不是性能按钮。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/async_await_example.py
+示例用 `asyncio.gather()` 并发推进两个 coroutine；输出结果按传入顺序返回，不按完成先后排序。
+参考资料
+PEP 492: https://peps.python.org/pep-0492/
+Python asyncio tasks: https://docs.python.org/3/library/asyncio-task.html

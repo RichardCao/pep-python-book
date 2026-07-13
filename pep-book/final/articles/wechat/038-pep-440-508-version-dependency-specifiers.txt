@@ -1,0 +1,75 @@
+PEP 440/508：依赖声明其实是一门小语言
+作者按：依赖行不是随手写的字符串。它同时承担版本比较、条件判断和可选能力开关。
+Python 依赖声明常被写成一行：
+requests[security]>=2.31; python_version >= "3.11"
+这一行里塞了四种信息：项目名、extras、版本约束、环境标记。PEP 440 和 PEP 508 分别管其中两块。
+PEP 440 规定版本号和版本匹配规则。PEP 508 规定依赖项这一整行该怎么写。
+两个 PEP 的分工
+PEP 440：
+版本号
+版本排序
+版本约束
+兼容版本写法
+预发布、后发布、本地版本
+PEP 508：
+依赖名称
+extras
+版本约束
+URL 依赖
+环境标记
+可以把 PEP 440 看成“版本表达式”，PEP 508 看成“依赖表达式”。
+PEP 440：版本不是字符串排序
+字符串排序会让人踩坑：
+1.10 > 1.2
+按字符串比较时，`"1.10"` 可能排在 `"1.2"` 前后都让人困惑。PEP 440 给版本号一个标准化语义，让工具知道 `1.10` 应该大于 `1.2`。
+常见版本约束：
+>=1.2
+>=1.2,<2
+~=1.4
+==1.4.*
+!=1.4.5
+`~=` 是兼容版本约束。比如 `~=1.4` 通常表达“至少 1.4，但仍在 1.x 兼容范围内”。`==1.4.*` 用于匹配某个版本前缀。
+更精确地说，`~=1.4` 近似 `>=1.4, ==1.*`，`~=1.4.5` 近似 `>=1.4.5, ==1.4.*`。
+PEP 440 也讨论了语义化版本。Python 生态能表达 `major.minor.patch` 这类版本，但 SemVer 里的连字符预发布和加号构建元数据不能原样当作 PEP 440 的公共版本号。
+PEP 508：依赖行怎么读
+看这行：
+requests[security,tests] >= 2.8.1, == 2.8.* ; python_version < "3.12"
+它包含：
+requests：分发包名
+[security,tests]：extras
+>= 2.8.1, == 2.8.*：版本约束
+python_version < "3.12"：环境标记
+extras 会展开为项目声明的可选依赖。环境标记会在当前环境求值；结果为 false 时，这条依赖可以忽略。
+URL 依赖也属于 PEP 508 语法：
+pip @ https://github.com/pypa/pip/archive/main.zip
+这类写法适合受控场景。公开库要谨慎使用，很多团队会限制直接 URL 依赖进入主依赖图。
+环境标记是条件表达式
+常见 marker：
+python_version >= "3.11"
+sys_platform == "linux"
+platform_machine == "x86_64"
+extra == "dev"
+大多数 marker 会基于当前解释器和平台求值。`extra` 是特殊上下文变量，主要在项目元数据的 optional dependencies 等场景里由工具定义；不应把它当成普通环境字段随处使用。
+PEP 508 要求未知变量报错，这能避免拼错变量后静默放过。
+这也是依赖管理里一个很 geek 的点：依赖文件看起来像配置，其实里面有解析、比较和条件求值。
+今天怎么用
+项目依赖尽量写清楚上界和 Python 版本边界：
+some-lib>=2.4,<3
+backports.zoneinfo; python_version < "3.9"
+uvloop; sys_platform != "win32"
+库项目要有兼容边界策略。对已知破坏性 major 或不承诺兼容的依赖，常见做法是加上界；是否加上界取决于依赖的兼容承诺和项目维护策略。
+应用项目可以用 lock file 控制具体版本，库项目更依赖 PEP 440/508 这套约束语言表达兼容范围。
+示例
+示例文件：
+pep-book/examples/version_dependency_specifier_example.py
+运行：
+.venv-3.11/bin/python pep-book/examples/version_dependency_specifier_example.py
+示例使用 `packaging` 库解析版本、版本约束、依赖行和环境标记。这个库是 Python 打包生态里处理 PEP 440/508 的常用工具。
+回到依赖语言
+PEP 440 和 PEP 508 把依赖声明从松散字符串变成可解析的小语言。版本号可以排序，约束可以计算，依赖行可以拆出名称、extras、URL 和 marker。写依赖时越尊重这套语法，pip、构建工具、锁文件工具和 CI 越容易给出稳定结果。
+PEP 440 和 PEP 508 都应当当作历史设计文档来读。版本和依赖声明的当前规范，以 PyPA 的 Version specifiers 和 Dependency specifiers 为准。
+参考资料
+PEP 440: https://peps.python.org/pep-0440/
+PEP 508: https://peps.python.org/pep-0508/
+PyPA Version specifiers: https://packaging.python.org/en/latest/specifications/version-specifiers/
+PyPA Dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/

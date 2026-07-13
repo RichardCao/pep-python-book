@@ -1,0 +1,51 @@
+id,phase,chapter,article_title,core_peps,level,python_version,deliverable,example,status
+001,1,读 PEP 之前,怎样读一篇 PEP,"1;8;20;257;387",精读,通用,方法论文章,无,ready_for_review
+002,1,读 PEP 之前,PEP 1：PEP 是怎么工作的,1,精读,通用,制度解释文章,无,ready_for_review
+003,1,读 PEP 之前,PEP 20：Pythonic 到底是什么意思,20,精读,通用,设计哲学文章,无,ready_for_review
+004,1,读 PEP 之前,PEP 8：代码风格为什么是协作接口,8,精读,通用,工程规范文章,格式对比例子,ready_for_review
+005,1,读 PEP 之前,PEP 257：docstring 为什么需要规范,257,精读,通用,文档规范文章,docstring 示例,ready_for_review
+006,1,读 PEP 之前,PEP 387：兼容性为什么比新特性更重要,387,精读,通用,兼容性文章,弃用示例,ready_for_review
+007,2,Python 语法为什么是这样,PEP 255：生成器解决了什么问题,255,精读,">=2.2",语法演进文章,generator 示例,ready_for_review
+008,2,Python 语法为什么是这样,PEP 342：生成器如何变成协程基础,342,精读,">=2.5",语法机制文章,send/throw 示例,ready_for_review
+009,2,Python 语法为什么是这样,PEP 343：with 语句与资源管理,343,精读,">=2.5",语法实践文章,context manager 示例,ready_for_review
+010,2,Python 语法为什么是这样,PEP 380：yield from 为什么重要,380,精读,">=3.3",语法机制文章,yield from 示例,ready_for_review
+011,2,Python 语法为什么是这样,PEP 318：装饰器把函数变成可组合对象,318,精读,">=2.4",语法实践文章,decorator 示例,ready_for_review
+012,2,Python 语法为什么是这样,PEP 498：f-string 为什么又重做字符串格式化,498,精读,">=3.6",语法实践文章,f-string 示例,ready_for_review
+013,2,Python 语法为什么是这样,PEP 572：海象运算符为什么有争议,572,精读,">=3.8",设计取舍文章,assignment expression 示例,ready_for_review
+014,2,Python 语法为什么是这样,PEP 570：仅位置参数为什么需要斜杠,570,精读,">=3.8",接口设计文章,positional-only 示例,ready_for_review
+015,2,Python 语法为什么是这样,PEP 634/635/636：match 不是 switch,"634;635;636",精读,">=3.10",语法专题文章,match/case 示例,ready_for_review
+016,2,Python 语法为什么是这样,PEP 654：异常组与并发错误模型,654,精读,">=3.11",语法机制文章,ExceptionGroup 示例,ready_for_review
+017,3,对象模型、运行时与导入系统,PEP 302：import hook 的意义,302,精读,">=2.3",机制文章,import hook 小例子,ready_for_review
+018,3,对象模型、运行时与导入系统,PEP 328：绝对导入与相对导入,328,精读,">=2.5",工程实践文章,package import 示例,ready_for_review
+019,3,对象模型、运行时与导入系统,PEP 420：namespace package,420,精读,">=3.3",工程机制文章,namespace package 示例,ready_for_review
+020,3,对象模型、运行时与导入系统,PEP 451：ModuleSpec 与导入系统,451,精读,">=3.4",机制文章,importlib 示例,ready_for_review
+021,3,对象模型、运行时与导入系统,PEP 393：字符串内部表示,393,精读,">=3.3",运行时文章,Unicode 示例,ready_for_review
+022,4,异步、并发与执行模型,PEP 492：async/await 正式进入语言,492,精读,">=3.5",异步语法文章,asyncio 示例,ready_for_review
+023,4,异步、并发与执行模型,PEP 525/530：异步生成器与异步推导式,"525;530",精读,">=3.6",异步专题文章,async generator 示例,ready_for_review
+024,4,异步、并发与执行模型,PEP 567：contextvars 解决了什么问题,567,精读,">=3.7",异步上下文文章,contextvars 示例,ready_for_review
+025,4,异步、并发与执行模型,PEP 703：可选 GIL 的意义和代价,703,精读,">=3.13",解释器专题文章,性能讨论示例,ready_for_review
+026,5,类型系统,PEP 484：类型提示为什么被引入,484,精读,">=3.5",类型系统文章,typing 示例,ready_for_review
+027,5,类型系统,PEP 526：变量注解的位置,526,精读,">=3.6",类型语法文章,annotation 示例,ready_for_review
+028,5,类型系统,PEP 544：Protocol 与静态 duck typing,544,精读,">=3.8",类型实践文章,Protocol 示例,ready_for_review
+029,5,类型系统,PEP 585：list[str] 为什么能工作,585,精读,">=3.9",类型语法文章,builtin generic 示例,ready_for_review
+030,5,类型系统,PEP 589：TypedDict 的边界,589,精读,">=3.8",类型实践文章,TypedDict 示例,ready_for_review
+031,5,类型系统,PEP 604：X | Y 与 Union 的新写法,604,精读,">=3.10",类型语法文章,union 示例,ready_for_review
+032,5,类型系统,PEP 612：ParamSpec 与装饰器类型,612,精读,">=3.10",类型专题文章,decorator typing 示例,ready_for_review
+033,5,类型系统,PEP 646：Variadic Generics,646,精读,">=3.11",类型专题文章,泛型示例,ready_for_review
+034,5,类型系统,PEP 673：Self Type,673,精读,">=3.11",类型实践文章,fluent API 示例,ready_for_review
+035,5,类型系统,PEP 695：类型参数语法,695,精读,">=3.12",类型语法文章,type parameter 示例,ready_for_review
+036,6,打包、依赖与项目结构,PEP 405：venv 为什么进入标准库,405,精读,">=3.3",环境管理文章,venv 命令示例,ready_for_review
+037,6,打包、依赖与项目结构,PEP 427：wheel 的意义,427,精读,通用,打包机制文章,wheel 构建示例,ready_for_review
+038,6,打包、依赖与项目结构,PEP 440/508：版本号与依赖约束,"440;508",精读,通用,依赖规范文章,版本约束示例,ready_for_review
+039,6,打包、依赖与项目结构,PEP 517/518：build backend 与 pyproject.toml,"517;518",精读,通用,打包架构文章,pyproject 示例,ready_for_review
+040,6,打包、依赖与项目结构,PEP 621：项目元数据放在哪里,621,精读,通用,项目结构文章,pyproject 示例,ready_for_review
+041,6,打包、依赖与项目结构,PEP 660：editable install 的现代语义,660,精读,通用,打包实践文章,editable install 示例,ready_for_review
+042,6,打包、依赖与项目结构,PEP 668：externally managed environment,668,精读,通用,环境治理文章,pip 错误场景示例,ready_for_review
+043,6,打包、依赖与项目结构,PEP 723：脚本内联元数据,723,精读,">=3.11",脚本分发文章,inline metadata 示例,ready_for_review
+044,6,打包、依赖与项目结构,PEP 735/751：dependency groups 与 lock file,"735;751",精读,通用,依赖管理文章,配置示例,ready_for_review
+045,9,治理、流程与版本发布,PEP 13：BDFL 之后的治理结构,13,通读,通用,治理文章,无,ready_for_review
+046,9,治理、流程与版本发布,PEP 602：年度发布节奏,602,通读,通用,发布流程文章,无,ready_for_review
+047,10,失败的方案也值得读,Rejected PEP 怎么读,Rejected set,扫读,通用,方法论文章,无,ready_for_review
+048,10,失败的方案也值得读,Superseded PEP 怎么读,Superseded set,扫读,通用,方法论文章,无,ready_for_review
+049,10,失败的方案也值得读,Withdrawn PEP 怎么读,Withdrawn set,扫读,通用,方法论文章,无,ready_for_review
+050,10,失败的方案也值得读,第一批失败语法方案复盘,"204;211;215;224",扫读,通用,案例文章,无,ready_for_review

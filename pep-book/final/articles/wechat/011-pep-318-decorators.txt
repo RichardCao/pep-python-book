@@ -1,0 +1,110 @@
+PEP 318：装饰器把函数变换挪到声明现场
+作者按：装饰器最迷人的地方，也是最危险的地方：函数看起来没变，绑定到名字上的对象可能已经变了。
+装饰器看起来像 Python 里最自然的语法之一。
+@classmethod
+def build(cls):
+    ...
+但 PEP 318 的历史一点也不轻松。它处理的具体问题是：函数被变换这件事，应该写在什么位置？
+在装饰器语法出现前，`classmethod` 这类变换要写在函数体后面：
+def build(cls):
+    ...
+build = classmethod(build)
+函数名出现两次。函数体一长，读者读到 `def build` 时还不知道它会被变成 class method。关键行为藏在后面。
+PEP 318 把这件事搬到 `def` 前面。
+PEP 318 的元数据
+PEP: 318
+Title: Decorators for Functions and Methods
+Status: Final
+Type: Standards Track
+Python-Version: 2.4
+它只给 Python 2.4 加了函数和方法装饰器。类装饰器后来由 PEP 3129 处理。
+这点能看出 PEP 的范围控制：先解决最痛的函数声明变换，不顺手把所有相似问题都吞进去。
+旧写法的问题
+PEP 318 的 Motivation 里最核心的例子是：
+def foo(self):
+    ...
+foo = classmethod(foo)
+这个写法有几个问题。
+第一，函数名重复。重命名时容易漏。
+第二，行为声明离函数头太远。读者看到参数列表时，不知道这个函数已经被变换。
+第三，多层变换会变成倒着读的赋值链：
+def foo(cls):
+    pass
+foo = synchronized(lock)(foo)
+foo = classmethod(foo)
+这段代码能工作，但声明意图散了。
+装饰器把它写成：
+@classmethod
+@synchronized(lock)
+def foo(cls):
+    pass
+这里的重点不只是少写函数名。读者在进入函数体前就知道函数对象会被处理。
+装饰器语义很普通
+装饰器语法看起来特殊，语义其实是函数调用和重新绑定。
+@g
+@f
+def func():
+    pass
+等价于：
+def func():
+    pass
+func = g(f(func))
+应用顺序是自下而上。离 `def` 最近的装饰器先作用。
+这一点读代码时很重要。多个装饰器堆在一起时，视觉顺序和调用组合顺序容易混。
+为什么放在 def 前面
+PEP 318 里讨论过大量位置。
+比如放在函数后面：
+def foo(arg) @classmethod:
+    ...
+问题是长参数列表会把装饰器藏起来，读者容易错过。
+放进函数体开头：
+def foo(arg):
+    @classmethod
+    ...
+问题更大。装饰器看起来在函数体里，但它不是运行时执行的普通语句。读者还要进函数体才知道声明行为。
+结果是放在 `def` 前。
+这让装饰器成为函数声明的一部分，扫描代码时能先看到变换。
+为什么是 `@`
+PEP 318 的语法争议很多。`@` 并不是天然优雅的选择。
+它的好处是足够醒目，而且当时在 Python 中未作为 token 使用。旧版本 Python 不会悄悄把它解析成别的东西。
+PEP 里也提到过其他候选：`|decorator`、列表语法、`decorate` 块、新关键字等。
+这些方案各有问题。列表语法会和已有含义冲突，新 block 看起来像普通语句块，放到 `def` 行中间会破坏 greppability。
+这里的取舍很 Python：语法不只是看起来顺不顺，还要考虑搜索、编辑器、解析器、未来扩展和初学者的错误心智模型。
+装饰器不是注解
+装饰器会执行代码并替换函数对象。
+def trace(func):
+    def wrapper(*args, **kwargs):
+        print(func.__name__)
+        return func(*args, **kwargs)
+    return wrapper
+@trace
+def run():
+    return "ok"
+`run` 绑定到 `wrapper`，不是原始函数。
+它和 Java annotation 或 TypeScript decorator 的直觉不完全一样。Python 装饰器先是 callable 变换。
+所以写装饰器要注意 `functools.wraps`。它会保留 `__name__`、`__doc__` 等元数据，并设置 `__wrapped__`；`inspect.signature` 这类工具通常能借此看到原函数签名。
+装饰器工厂
+PEP 318 也支持这种形式：
+@retry(times=3)
+def fetch():
+    ...
+这里 `retry(times=3)` 先被求值，返回一个装饰器，再作用到函数。
+等价于：
+fetch = retry(times=3)(fetch)
+这让装饰器能带参数，但也增加了一层调用。读复杂装饰器时，要分清“生成装饰器”和“装饰函数”两个阶段。
+代码评审看什么
+装饰器太方便，也容易滥用。
+评审时可以看几件事：
+装饰器是否改变函数返回值或异常行为？
+是否保留了 __name__、__doc__ 和签名信息？
+多个装饰器的顺序是否影响语义？
+装饰器是否隐藏了 I/O、权限、事务或重试？
+被装饰函数单独测试是否仍有办法？
+装饰器最危险的地方，是把重要行为放到函数体外面。PEP 318 把变换移到了声明现场，但它没有让变换变得无害。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/decorator_example.py
+这个例子展示两个点：装饰器可以堆叠，带参数的装饰器会先返回一个负责变换函数的 callable。
+参考资料
+PEP 318: https://peps.python.org/pep-0318/
+PEP 3129: https://peps.python.org/pep-3129/

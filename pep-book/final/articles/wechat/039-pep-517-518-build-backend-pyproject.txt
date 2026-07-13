@@ -1,0 +1,63 @@
+PEP 517/518：构建前，工具先要知道谁来构建
+作者按：构建失败时，我们常盯着 pip 报错。PEP 517/518 要问的是更早一步：pip 在构建前，怎么知道该先准备什么？
+想象一个源码包还没有 wheel，pip 必须先构建它。
+可构建它本身又可能需要 setuptools、wheel、Cython，甚至某个项目自己的构建后端。问题就卡在这里：pip 要怎么知道这些构建依赖？
+老路通常绕到 setup.py。工具执行它，试图从里面拿到构建信息。
+这条路有一个鸡生蛋问题。执行 setup.py 可能就需要先安装构建依赖；但我们正是为了知道构建依赖才去执行它。
+PEP 518 先把这个问题拆出来：项目需要一个静态位置，提前声明最小构建需求。
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+这段 TOML 的价值不在字段多漂亮，而在它可以先读。
+这里的 wheel 只是示例依赖，不是所有现代 setuptools 项目都必须显式写它。关键在于：构建依赖被放到了工具能提前读取的位置。
+frontend 不必先执行项目代码，就能知道要创建什么构建环境，先安装哪些构建依赖。
+这里的 frontend 是用户直接调用的工具，比如 pip 或 build。它负责准备环境、装依赖、调用构建接口。
+只知道依赖还不够。Python 生态里不只有 setuptools。flit、hatchling、poetry-core 都可能成为构建实现。
+PEP 517 接着把“谁来构建”写进同一个表。
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+build backend 是生成 wheel 或 sdist 的实现。frontend 不需要理解每个 backend 的内部配置，只要按标准 hook 调用它。
+常见 hook 长这样：
+def get_requires_for_build_wheel(config_settings=None):
+    ...
+def get_requires_for_build_sdist(config_settings=None):
+    ...
+def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
+    ...
+def build_sdist(sdist_directory, config_settings=None):
+    ...
+def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
+    ...
+get_requires_for_build_wheel 和 get_requires_for_build_sdist 允许 backend 声明构建 wheel 或 sdist 还需要的额外依赖。`[build-system].requires` 是 bootstrap 构建依赖；hook 返回的是更具体构建步骤可能需要的补充依赖。
+build_wheel 生成 wheel，build_sdist 生成源码分发，prepare_metadata_for_build_wheel 允许 frontend 在完整构建前先拿元数据。
+这组 hook 不是为了让函数名更统一。它改变的是责任边界。
+frontend 负责隔离环境和调用协议。backend 负责读项目配置并产出构建文件。
+旧项目不会立刻消失。
+没有 pyproject.toml，或者缺少 build-backend 时，工具仍然可能回退到 legacy setup.py 行为。但这不是所有 frontend 的永久承诺，具体 fallback 要看当前规范和工具版本。Python 打包生态太大，不能靠一次切换完成迁移。
+这也解释了为什么 PEP 517/518 的取舍不是“旧入口坏，新文件好”这么简单。
+setup.py 曾经合理。它给 Python 项目一个可编程入口，能处理复杂构建。问题是可执行入口也把依赖发现、环境准备和构建行为缠在了一起。
+今天更准确的说法是：`setup.py` 作为 setuptools 配置文件并没有被简单废弃；不推荐的是直接运行 `python setup.py install/develop/sdist/bdist_wheel` 这类命令，把构建和安装绕回旧入口。
+PEP 517/518 没有否定复杂构建，而是把复杂性放回 backend，把 frontend 和 backend 之间的协议固定下来。
+现代项目至少应该能写出这样的构建声明：
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+或者：
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+选 backend 时，我们不只看命令短不短。更该看它是否支持项目需要的元数据、包发现、扩展模块、editable install、动态版本和发布流程。
+读 PEP 517/518 时，需要把它们当成设计记录。今天查 [build-system]、build-backend、hook 行为和 pyproject.toml 的当前互操作细节，应回到 PyPA 的当前规范和工具文档。
+示例
+示例文件：
+pep-book/examples/build_backend_pyproject_example.py
+运行：
+.venv-3.11/bin/python pep-book/examples/build_backend_pyproject_example.py
+运行后重点看 frontend 在执行项目代码前，就能从 TOML 里读到哪些构建信息。
+回到构建边界
+PEP 517/518 的核心收益不是把 setup.py 换成 TOML。它让构建依赖发现、构建环境准备和 backend hook 调用有了清楚边界。今天判断构建行为时，要同时看 PyPA 规范和具体 frontend/backend 的文档。
+参考资料
+PEP 517: https://peps.python.org/pep-0517/
+PEP 518: https://peps.python.org/pep-0518/
+PyPA pyproject.toml specification: https://packaging.python.org/en/latest/specifications/pyproject-toml/
+PyPA build-system table: https://packaging.python.org/en/latest/specifications/pyproject-toml/#declaring-build-system-dependencies-the-build-system-table

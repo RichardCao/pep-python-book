@@ -1,0 +1,95 @@
+PEP 654：并发错误需要成组处理
+作者按：并发失败最麻烦的地方，是几个任务同时失败时，语言还要保留完整现场。
+传统 `try/except` 一次处理一个异常。
+这个模型在同步代码里很好用。函数调用栈上冒出一个错误，调用者决定处理还是继续抛出。
+并发代码会制造另一个场景：多个任务一起跑，可能同时失败。只抛一个异常会丢信息；把异常塞进列表又脱离了语言的异常处理机制。
+PEP 654 给 Python 加了两件东西：
+`ExceptionGroup`
+`except*`
+它们进入 Python 3.11。
+PEP 654 的元数据
+PEP: 654
+Title: Exception Groups and except*
+Status: Final
+Type: Standards Track
+Python-Version: 3.11
+官方文档现在有面向用户的 exception groups 和 `except*` 说明。PEP 本身适合用来理解设计约束。
+为什么一个异常不够
+假设三个任务并发执行：
+task a -> ValueError
+task b -> TimeoutError
+task c -> OSError
+旧模型有几个坏选择：
+只抛第一个异常，另外两个失败被遮住。
+返回异常列表，让调用者自己判断。
+定义自家 MultiError，但普通 `except` 不知道怎么拆。
+PEP 654 的思路是让“多个无关异常一起传播”成为语言层能力。
+ExceptionGroup
+`ExceptionGroup` 保存一个消息和一组异常。
+raise ExceptionGroup(
+    "batch failed",
+    [ValueError("bad value"), TypeError("bad type")],
+)
+这不是异常链。异常链表达 cause/context，多个异常之间仍有主次关系。
+`ExceptionGroup` 表达并列失败。并发任务、批量连接、批量验证都可能碰到这种结构。
+except* 会拆组
+`except*` 按异常类型匹配组里的成员。
+try:
+    raise ExceptionGroup(
+        "batch failed",
+        [ValueError("bad value"), TypeError("bad type")],
+    )
+except* ValueError as group:
+    print(group.exceptions)
+except* TypeError as group:
+    print(group.exceptions)
+一个 `except* ValueError` 拿到的是包含匹配成员的新 group，不是单个 `ValueError`。
+这点很重要。handler 要按“一组同类异常”写。
+匹配是递归的
+Exception group 可以嵌套。
+ExceptionGroup(
+    "outer",
+    [
+        ValueError("a"),
+        ExceptionGroup("inner", [TypeError("b")]),
+    ],
+)
+`except* TypeError` 会递归找到内部的 `TypeError`。未处理的部分会继续传播。
+这让库可以保留错误树的结构，同时让调用者按类型处理。
+except 和 except* 不能混在一个 try
+PEP 654 禁止这样写：
+try:
+    ...
+except ValueError:
+    ...
+except* TypeError:
+    ...
+这是语法错误。
+下面这类 `except*` 片段不能和普通 `except` 写在同一个 `try` 里；需要同时处理两种模型时，用嵌套 `try`。
+原因很直接：一个 `try` 要么处理单个异常模型，要么处理异常组模型。混用会让未处理部分和控制流变得很难解释。
+如果确实需要两层模型，可以嵌套 `try`。
+控制流限制
+`except*` 代码块里不能使用 `return`、`break`、`continue`。
+它处理的是一组独立异常。某个 handler 提前改变整个函数控制流，会影响其他异常的处理机会。
+这条规则看着硬，但能保持每个匹配组都有被处理的机会。
+和 asyncio 的关系
+PEP 654 的动机之一是结构化并发。
+`asyncio.TaskGroup` 需要表达多个任务失败。Python 3.11 之后，多个任务异常可以通过 exception group 传播，调用者用 `except*` 按类型处理。
+这比“收集结果列表再自己分拣”更像 Python 异常系统。
+代码评审看什么
+看到 `ExceptionGroup` 时，可以问：
+这些异常是不是无关并列失败？
+handler 是否按组处理，而不是假设只有一个异常？
+未匹配的异常是否会继续传播？
+是否需要保留异常树结构，方便调试？
+有没有把普通业务错误过度包装成 group？
+不要把 `ExceptionGroup` 当“批量错误容器”随手用。它适合并发和批处理失败，不适合掩盖接口设计不清。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/exception_group_example.py
+默认 Python 低于 3.11 时，示例会只输出版本提示。用 Python 3.11+ 运行时，会执行 `except*` 分组处理。
+下次读并发错误处理代码时，可以先看两个点：它有没有保留所有失败，以及 handler 是按单个异常写的，还是按异常组写的。
+参考资料
+PEP 654: https://peps.python.org/pep-0654/
+Python exception groups: https://docs.python.org/3/library/exceptions.html#exception-groups
+Python except clause: https://docs.python.org/3/reference/compound_stmts.html#except-clause

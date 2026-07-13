@@ -1,0 +1,57 @@
+第一批失败语法方案复盘：204、211、215、224
+作者按：最后一篇把失败方案放在一起看，重点放在语法成本怎样被估算。
+这一组文章的收束篇，读四个早期语法方案：
+PEP 204：Range Literals
+PEP 211：Adding A New Outer Product Operator
+PEP 215：String Interpolation
+PEP 224：Attribute Docstrings
+它们都来自 Python 2.x 早期。状态各不相同：204、211、224 是 Rejected，215 是 Superseded。放在一起读，可以看到 Python 对“新增语法”的谨慎。
+PEP 204：range literal
+PEP 204 想给 range 加字面量语法。
+它看到的问题很真实：`range(start, stop, step)` 有时啰嗦，循环索引和切片边界也容易混在一起。提案试图让数字区间更像语言内建表达式。
+它没有进入 Python。今天看，这个结果并不奇怪。
+Python 后来选择了迭代器、生成器、`range` 对象优化、切片语法和 `enumerate()` 等组合，而不是给 range 单独增加一套字面量。
+启发：一个常用模式不一定需要新语法。函数、协议和对象模型有时能承接演进。
+PEP 211：outer product operator
+PEP 211 提议把 `@` 用作 outer product 操作符，配套 `__across__` 等特殊方法。
+它瞄准数值计算需求。数值代码确实需要清晰表达矩阵和数组运算。
+这份 PEP 被拒，但很有意思：后来的 PEP 465 接受了 `@` 作为矩阵乘法操作符。
+同一个字符，换了语义和设计边界，命运就变了。PEP 465 更聚焦矩阵乘法，和 NumPy 生态需求对齐，也避免一次性塞进过多数学操作符。
+启发：语法位很稀缺。提案越聚焦，越容易证明它值得占用一个操作符。
+PEP 215：字符串插值
+PEP 215 提出 `$` 前缀字符串：
+$"Hello $name"
+它的目标很清楚：让字符串格式化更轻便。状态是 Superseded，被 PEP 292 替代。
+后来 Python 又经历了 `string.Template`、`str.format()`、f-string。这个方向没有消失，只是早期方案没有成为主线。
+启发：问题重要，不代表第一个语法方案就会稳定下来。字符串格式化影响安全、可读性、本地化和调试，值得多轮演化。
+PEP 224：attribute docstrings
+PEP 224 想让类属性后面的字符串成为属性 docstring：
+class C:
+    a = 1
+    "attribute C.a doc-string"
+这个想法对文档工具很有吸引力。属性也需要说明，注释又不能通过运行时 introspection 获取。
+但它要求编译器记住前一个赋值名，并把后续字符串绑定到生成属性名，例如 `__doc_a__`。这会让普通字符串表达式在更多位置具备特殊语义。
+Python 后来更多依赖注解、类 docstring、Sphinx 约定和工具层解析，而不是把这种绑定写进语言。
+启发：文档需求很重要，但不一定要由编译器承接。
+四个方案的共同点
+它们都在处理真实痛点：
+range 写法
+数值计算符号
+字符串插值
+属性文档
+它们也都碰到同一类成本：
+语法空间有限
+教学成本增加
+工具链要跟进
+和已有机制重叠
+长期维护收益不够稳定
+读失败 PEP 的价值也在这里。你会看到“能写出漂亮例子”和“值得进入语言”之间隔着很多工程判断。
+回到语法成本
+PEP 204、211、215、224 共同展示了 Python 对新增语法的克制。它们的问题都不荒唐，很多方向后来也以别的方式延续。失败方案不是死胡同，更像设计空间里的标记点：这里试过，这样不够好，后来换了路径。
+参考资料
+PEP 204: https://peps.python.org/pep-0204/
+PEP 211: https://peps.python.org/pep-0211/
+PEP 215: https://peps.python.org/pep-0215/
+PEP 224: https://peps.python.org/pep-0224/
+PEP 292: https://peps.python.org/pep-0292/
+PEP 465: https://peps.python.org/pep-0465/

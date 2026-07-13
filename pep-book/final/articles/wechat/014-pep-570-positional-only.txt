@@ -1,0 +1,102 @@
+PEP 570：`/` 保护的是 API 的外部名字
+作者按：`/` 不是炫技符号。它是在告诉调用者：这个参数的名字不是你可以依赖的公共契约。
+Python 3.8 起，你可以写：
+def normalize_pep(number, /, *, width=4):
+    ...
+`/` 左边的参数只能按位置传，不能按关键字传。
+很多人第一次见到它，会觉得这是给内置函数补的奇怪语法。其实 PEP 570 解决的是 API 名字泄露问题。
+参数名一旦能被调用者写成关键字，它就可能变成公共 API。
+PEP 570 的元数据
+PEP: 570
+Title: Python Positional-Only Parameters
+Status: Final
+Type: Standards Track
+Python-Version: 3.8
+核心语法：
+def name(positional_only, /, positional_or_keyword, *, keyword_only):
+    ...
+`/` 左边只能按位置传。
+`*` 右边只能按关键字传。
+中间部分两种都可以。
+这不是新语义，只是新语法
+Python 里早就有 positional-only 语义。
+很多内置函数本来就不接受关键字参数。当前 Python 文档里的例子包括：
+len(obj, /)
+你不能写：
+len(obj=[1, 2, 3])
+早期这些语义主要存在于 C 实现的内置函数和标准库函数里。问题是，纯 Python 函数没法直接表达同样接口，只能靠 `*args`、`**kwargs` 手写解析。
+PEP 570 把这种接口能力给了 Python 代码本身。
+参数名会泄露成 API
+普通函数：
+def lookup(key):
+    ...
+调用者可以写：
+lookup(key="name")
+这意味着 `key` 这个名字暴露出去了。以后你想改成：
+def lookup(name):
+    ...
+可能会破坏用户代码。
+如果参数名只是实现内部的临时名字，或者没有稳定外部语义，就不该让调用者依赖它。
+def lookup(key, /):
+    ...
+现在调用者只能写：
+lookup("name")
+函数作者保留了重命名参数的自由。
+C 模块和纯 Python 的一致性
+PEP 570 还和 PEP 399 有关系。
+PEP 399 要求 C 加速模块和纯 Python 实现尽量保持接口一致。没有 positional-only 语法时，C 函数可以拒绝关键字参数，纯 Python 版本却很难写出同样签名。
+这会造成实现之间的不一致。
+`/` 让纯 Python 也能表达同样接口。
+逻辑顺序
+有些函数的参数顺序本身就是接口的一部分。
+比如 `range(start, stop, step)`。如果允许任意关键字顺序：
+range(stop=5, start=0, step=2)
+读者可能反而要重新排序。
+positional-only 强制调用者按函数设计的顺序读。
+当然，这也牺牲了关键字参数的自解释能力。PEP 570 不是让所有参数都变成 positional-only。它适合那些名字没有外部价值，或者顺序比名字更重要的接口。
+子类覆写问题
+PEP 570 还提到子类场景。
+class Base:
+    def meth(self, arg):
+        ...
+class Sub(Base):
+    def meth(self, other_arg):
+        ...
+如果调用者写：
+x.meth(arg=12)
+当 `x` 是 `Sub` 实例时，可能出错。
+如果基类一开始定义为：
+class Base:
+    def meth(self, arg, /):
+        ...
+调用者就不能依赖 `arg` 这个名字。子类换一个更贴领域的参数名，也不会破坏关键字调用。
+这是 API 演进问题，不只是语法问题。
+`/`、`*` 和完整参数区间
+三个区间可以放在一起看：
+def f(a, b, /, c, d, *, e, f):
+    ...
+含义：
+a, b: 只能位置传
+c, d: 位置或关键字都行
+e, f: 只能关键字传
+这个签名把调用约束写在函数头上。比 `*args`、`**kwargs` 加手写检查更清楚，也更适合 introspection 和工具。
+什么时候用
+适合：
+参数名没有稳定外部含义。
+要和内置函数或 C API 行为对齐。
+公共 API 想保留参数重命名空间。
+子类覆写时不希望参数名进入契约。
+函数顺序比参数名更能表达含义。
+不适合：
+布尔参数或多个同类型参数容易混。
+调用者靠关键字能明显提高可读性。
+业务 API 需要长期清楚表达字段含义。
+不要为了显得高级而加 `/`。它是在收窄调用方式。
+换句话说，`/` 不是推荐所有 API 都位置化。它适合保护没有外部语义的名字，不适合牺牲本来清楚的关键字调用。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/positional_only_example.py
+示例会先正常调用，再演示关键字调用触发 `TypeError`。
+参考资料
+PEP 570: https://peps.python.org/pep-0570/
+PEP 399: https://peps.python.org/pep-0399/

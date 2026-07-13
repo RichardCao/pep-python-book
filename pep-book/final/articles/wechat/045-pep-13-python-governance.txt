@@ -1,0 +1,42 @@
+PEP 13：BDFL 之后，Python 怎么做决定
+作者按：语言项目离不开权力、授权和监督。PEP 13 讲的是 Python 怎样把这些写清楚。
+PEP 不只记录语法和库。它也记录项目怎么治理。
+PEP 13 的标题是 `Python Language Governance`。它是 Active 的 Process PEP，定义了 Python 核心团队、Steering Council、选举、成员资格和权力边界。读这份 PEP，可以看到 Python 在 BDFL 模式结束后，怎样把语言决策制度化。
+PEP 13 页面会显示当前任期的 Steering Council。这个名单有时间性，阅读时以官方页面当前版本为准。
+Steering Council 是什么
+PEP 13 设定一个五人 Steering Council。
+它的职责包括：
+维护 Python 语言和 CPython 解释器质量
+让贡献流程可持续
+建立合适的决策流程
+在必要时接受或拒绝 PEP
+PEP 13 也明确表达一种克制态度：委员会应该尽量少用权力，优先寻找共识、委派决策、定义流程。
+核心团队
+核心团队成员是 Python 项目的长期贡献者。PEP 13 描述了成员加入、活跃状态、非活跃状态和移除机制。
+这对开源项目很重要。治理不能只靠“谁声音大”，也不能把长期贡献者的角色写成口头传统。
+活跃核心团队成员拥有投票权，包括 Steering Council 选举。
+选举怎么做
+PEP 13 规定 Steering Council 选举分两阶段：
+候选人阶段：核心团队成员提名，允许自荐
+投票阶段：核心团队成员给候选人打分
+投票使用 STAR voting 的多赢家变体。每届委员会任期与 feature release 周期关联。
+另一个细节也很工程化：同一雇主最多只能有两名委员会成员。这是为了降低组织集中度。
+权力边界
+Steering Council 可以作出重大决定，但 PEP 13 给了多层限制。
+委员会成员有利益冲突时必须弃权。投票需要非弃权成员的严格多数。能公开讨论和投票时，应尽量公开。
+委员会也可以被核心团队不信任投票推翻。治理结构不是单向授权。
+对读 PEP 有什么帮助
+读技术 PEP 时，经常会看到：
+PEP-Delegate
+Sponsor
+Resolution
+Resolution
+Steering Council 不是标准 PEP header 字段；它是治理机构和决策主体。PEP 13 解释了这些权力来源。一个语言特性被接受，除了技术论证，还要进入 Python 的治理流程。
+这对 geek 读者很有价值：语言设计不是纯算法题，它也有组织结构、决策成本和长期维护责任。
+今天怎么用
+如果你只是写 Python 代码，PEP 13 不会改变语法。但它能解释 Python 为什么不轻易接受大改动，为什么 PEP 讨论常常很长，为什么有些争议会交给 delegate 或 council。
+做开源项目时，PEP 13 也能当治理设计参考：谁能投票、谁能裁决、怎样处理利益冲突、怎样撤销授权，都应该写下来。
+回到其他 PEP
+PEP 13 把 Python 的语言治理从个人权威转为制度化结构。Steering Council 负责守住方向，核心团队保留广泛参与和监督权。读懂它后，再读其他 PEP 的 Resolution、Delegate 和 Sponsor 字段，会更清楚这些元数据背后的组织含义，也会更能理解为什么一个技术上漂亮的方案未必会被马上接受。
+参考资料
+PEP 13: https://peps.python.org/pep-0013/

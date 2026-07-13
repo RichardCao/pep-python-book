@@ -1,0 +1,77 @@
+id,unit_id,source,target,issue_type,severity,description,suggested_fix,status,created_at,resolved_at
+R0-001-W-01,001,review,wechat,structure,high,公众号稿以“留一个小问题”空标题结束，发布完整性不足,补一个具体问题或删除空标题并改成完整收束,resolved,2026-07-08T08:13:10Z,2026-07-13T03:25:43Z
+R0-001-W-02,001,review,wechat,example,medium,方法论文章内联 PEP API 示例没有对应示例文件，需要决定是否接受这种形式,校准后决定保留内联示例或补充到 examples/tools,resolved,2026-07-08T08:13:10Z,2026-07-13T03:25:43Z
+R0-015-BOTH-01,015,review,both,example,medium,示例运行命令使用 python3，与项目统一 venv 命令不一致,统一为 .venv-3.11/bin/python pep-book/examples/pattern_matching_example.py,resolved,2026-07-08T08:13:10Z,2026-07-13T02:16:21Z
+R0-015-W-01,015,review,wechat,accuracy,low,公众号未提示 PEP 634 是历史文档，书稿已有提示,校准后决定是否在高风险 PEP 公众号稿中加入极短历史文档提示,resolved,2026-07-08T08:13:10Z,2026-07-13T02:16:21Z
+R0-025-BOTH-01,025,review,both,accuracy,medium,PEP 703 属于随 CPython 版本推进的内容，正式审阅需加入当前发行状态核对,每轮正式审阅联网核对当前状态并记录审阅日期,resolved,2026-07-08T08:13:10Z,2026-07-08T14:05:52Z
+R0-039-B-01,039,review,book,book_flow,medium,书稿比公众号更薄，可补 build isolation 和构建依赖鸡生蛋问题,补一小节说明 build isolation 为什么是 PEP 517/518 的关键工程收益,resolved,2026-07-08T08:13:10Z,2026-07-13T03:04:36Z
+B01-004-BOTH-01,004,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/pep8_import_layout_example.py,resolved,2026-07-08T12:46:19Z,2026-07-13T01:56:52Z
+B01-004-BOTH-02,004,review,both,example,medium,PEP 8 示例会联网并写入 pep-book/data/pep-count.txt，作为风格示例副作用偏重,修订稿中说明副作用或替换为无副作用 import layout 示例,resolved,2026-07-08T12:46:19Z,2026-07-13T01:56:52Z
+B01-005-BOTH-01,005,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/docstring_conventions_example.py,resolved,2026-07-08T12:46:19Z,2026-07-13T01:56:52Z
+B02-006-B-01,006,review,book,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/deprecation_warning_example.py,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B02-007-BOTH-01,007,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/simple_generator_example.py,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B02-007-B-01,007,review,book,accuracy,low,书稿示例使用现代 yield from 展示 PEP 255 核心收益，需说明避免历史语法误解,修订稿中补一句“示例使用现代语法展示 PEP 255 的状态保存收益”,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B02-008-BOTH-01,008,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/enhanced_generator_example.py,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B02-009-BOTH-01,009,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一相关 context manager 示例命令,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B02-009-BOTH-02,009,review,both,example,medium,PEP 343 两个示例会写入 examples 目录，副作用需说明或改为 tempfile,修订稿中说明副作用或改用 tempfile,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B02-010-BOTH-01,010,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/yield_from_example.py,resolved,2026-07-08T13:57:36Z,2026-07-13T02:06:55Z
+B03-011-BOTH-01,011,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/decorator_example.py,resolved,2026-07-08T13:59:56Z,2026-07-13T02:16:21Z
+B03-011-B-01,011,review,book,example,low,装饰器示例含 type ignore，书稿可解释其类型原因,修订稿中补一句说明 type ignore 来自装饰器类型简化且不影响运行时语义,resolved,2026-07-08T13:59:56Z,2026-07-13T02:16:21Z
+B03-012-BOTH-01,012,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/f_string_example.py,resolved,2026-07-08T13:59:56Z,2026-07-13T02:16:21Z
+B03-013-BOTH-01,013,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/assignment_expression_example.py,resolved,2026-07-08T13:59:56Z,2026-07-13T02:16:21Z
+B03-014-BOTH-01,014,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/positional_only_example.py,resolved,2026-07-08T13:59:56Z,2026-07-13T02:16:21Z
+B04-016-W-01,016,review,wechat,accuracy,low,PEP 654 公众号可补官方 canonical docs 已迁移提示,修订稿中补一句 PEP 是历史设计文档，现行细节看官方 exception groups 和 except* 文档,resolved,2026-07-08T14:02:11Z,2026-07-13T02:25:15Z
+B04-016-BOTH-01,016,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/exception_group_example.py,resolved,2026-07-08T14:02:11Z,2026-07-13T02:25:15Z
+B04-017-BOTH-01,017,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/import_hook_example.py,resolved,2026-07-08T14:02:11Z,2026-07-13T02:25:15Z
+B04-018-BOTH-01,018,review,both,example,medium,示例命令未统一为 .venv-3.11/bin/python,修订稿中统一为 .venv-3.11/bin/python pep-book/examples/relative_import_example.py,resolved,2026-07-08T14:02:11Z,2026-07-13T02:25:15Z
+B05-025-BOTH-01,025,review,both,accuracy,medium,PEP 703 稿件需补官方 free-threading HOWTO 当前权威文档提示,修订稿中补一句 PEP 703 是历史设计文档且当前细节以 https://docs.python.org/3/howto/free-threading-python.html 为准,resolved,2026-07-08T14:05:52Z,2026-07-13T01:56:52Z
+B05-021-BOTH-01,021,deep_review,both,accuracy,blocker,PEP 393 存储宽度说明遗漏 Latin-1 一字节路径,修订稿改为 U+0000-U+007F compact ASCII; U+0080-U+00FF 一字节; U+0100-U+FFFF 二字节; U+10000 以上四字节,resolved,2026-07-13T02:35:26Z,2026-07-13T02:35:26Z
+B05-022-W-01,022,deep_review,wechat,accuracy,blocker,asyncio.gather 示例说明把返回结果误写为完成顺序,修订稿改为 gather 并发推进但结果按传入顺序返回,resolved,2026-07-13T02:35:26Z,2026-07-13T02:35:26Z
+B05-023-BOTH-01,023,deep_review,both,accuracy,blocker,PEP 530 异步推导式和 await 推导式片段缺少 async def 语境,修订稿把片段包入 async def 并说明逐个 await 不等于 gather 并发收集,resolved,2026-07-13T02:35:26Z,2026-07-13T02:35:26Z
+B05-025-BOTH-02,025,deep_review,both,accuracy,blocker,optional_gil 示例说明声称展示共享状态但示例没有共享可变状态,修订稿改为说明示例只检查 GIL 状态 API 并运行线程 CPU 计算; 共享状态需另行审查,resolved,2026-07-13T02:35:26Z,2026-07-13T02:35:26Z
+B05-021-024-BOTH-01,021-024,deep_review,both,style,medium,公众号重复标题和书稿通用结尾导致模板感,修订稿删除重复标题; 改写作者按; 替换为各章专属读完判断; 修正章节编号,resolved,2026-07-13T02:35:26Z,2026-07-13T02:35:26Z
+B06-026-BOTH-01,026,review,both,accuracy,medium,类型系统入口缺少 typing specs / Python docs 当前规范提示,修订稿中补一句 PEP 484 是基础入口且现代 typing 规范以 https://typing.python.org/en/latest/spec/index.html 和 https://docs.python.org/3/library/typing.html 为准,resolved,2026-07-08T14:09:19Z,2026-07-13T02:45:18Z
+B06-027-BOTH-01,027,review,both,references,low,正文已有历史文档提示但参考资料缺少当前规范或文档入口,修订稿参考资料补 typing specs 或 Python docs 对应入口,resolved,2026-07-08T14:09:19Z,2026-07-13T02:45:18Z
+B06-028-BOTH-01,028,review,both,accuracy,medium,PEP 544 官方页已标为历史文档，稿件需补 Protocol 当前规范提示,修订稿中补一句 Protocol 当前规范看 typing specs，运行时行为看 typing.Protocol 文档,resolved,2026-07-08T14:09:19Z,2026-07-13T02:45:18Z
+B06-029-BOTH-01,029,review,both,accuracy,medium,PEP 585 官方页已标为历史文档，稿件需补 GenericAlias / __class_getitem__ 当前文档提示,修订稿中补 GenericAlias 与 __class_getitem__ 的 Python docs 链接,resolved,2026-07-08T14:09:19Z,2026-07-13T02:45:18Z
+B06-030-BOTH-01,030,review,both,accuracy,medium,PEP 589 官方页已标为历史文档，稿件需补 TypedDict 当前规范提示,修订稿中补 TypedDict 当前规范看 typing specs，运行时行为看 typing.TypedDict 文档,resolved,2026-07-08T14:09:19Z,2026-07-13T02:45:18Z
+B06-027-BOTH-02,027,deep_review,both,accuracy,blocker,PEP 526 章节使用现代 list[int] 写法但未说明目标版本 3.6 与 PEP 585 边界,修订稿补充现代写法说明并提示历史写法使用 typing.List,resolved,2026-07-13T02:45:18Z,2026-07-13T02:45:18Z
+B06-027-BOTH-03,027,deep_review,both,accuracy,blocker,变量注解求值说明缺少 postponed annotations 和版本边界,修订稿明确本书按 3.11 普通语义演示并建议用 typing.get_type_hints,resolved,2026-07-13T02:45:18Z,2026-07-13T02:45:18Z
+B06-028-B-01,028,deep_review,book,example,blocker,Protocol 书稿代码块缺少 Protocol 导入或 runtime_checkable 示例导入不完整,修订稿补全 from typing import Protocol 和 from typing import Protocol runtime_checkable,resolved,2026-07-13T02:45:18Z,2026-07-13T02:45:18Z
+B06-029-B-01,029,deep_review,book,example,blocker,isinstance(value list[str]) 示例会先因 value 未定义抛 NameError,修订稿改为 isinstance([\"a\"] list[str]) 以验证 GenericAlias TypeError 边界,resolved,2026-07-13T02:45:18Z,2026-07-13T02:45:18Z
+B06-030-BOTH-02,030,deep_review,both,accuracy,blocker,TypedDict 与 dict[str T] 关系写得过绝对且书稿代码块不是合法 Python,修订稿改为通常不兼容并补 extra_items 例外边界; 非代码内容改为 text 块,resolved,2026-07-13T02:45:18Z,2026-07-13T02:45:18Z
+B06-027-030-BOTH-01,027-030,deep_review,both,style,medium,公众号作者按重复且书稿通用结尾和编号倒置,修订稿改写作者按; 替换为各章专属读完判断; 修正章节编号,resolved,2026-07-13T02:45:18Z,2026-07-13T02:45:18Z
+B07-031-BOTH-01,031,review,both,references,low,正文已有 Union Type 当前文档提示但参考资料缺少直达链接,修订稿参考资料补 Python Union Type 文档链接,resolved,2026-07-08T14:12:34Z,2026-07-13T02:54:02Z
+B07-032-BOTH-01,032,review,both,references,low,正文已有 ParamSpec 当前规范提示但参考资料缺少直达链接,修订稿参考资料补 ParamSpec typing specs 和 typing.ParamSpec 文档链接,resolved,2026-07-08T14:12:34Z,2026-07-13T02:54:02Z
+B07-033-BOTH-01,033,review,both,accuracy,medium,PEP 646 官方页已标为历史文档，稿件需补 TypeVarTuple 当前规范提示,修订稿中补 TypeVarTuple 当前规范看 typing specs 和 typing.TypeVarTuple 文档,resolved,2026-07-08T14:12:34Z,2026-07-13T02:54:02Z
+B07-034-BOTH-01,034,review,both,accuracy,medium,PEP 673 官方页已标为历史文档，稿件需补 Self 当前规范提示,修订稿中补 Self 当前规范看 typing specs 和 typing.Self 文档,resolved,2026-07-08T14:12:34Z,2026-07-13T02:54:02Z
+B07-035-BOTH-01,035,review,both,references,low,正文已有 PEP 695 当前性提示但参考资料缺少当前规范或 Python docs 直达链接,修订稿参考资料补 type parameter lists、type statement 或 typing specs 链接,resolved,2026-07-08T14:12:34Z,2026-07-13T02:54:02Z
+B07-031-BOTH-02,031,deep_review,both,accuracy,blocker,Union runtime isinstance 边界遗漏 short-circuit 例外,修订稿说明 isinstance(1 int|list[int]) 可先命中 int 返回 True; 走到 list[int] 才抛 TypeError,resolved,2026-07-13T02:54:02Z,2026-07-13T02:54:02Z
+B07-033-BOTH-02,033,deep_review,both,accuracy,blocker,TypeVarTuple 限制写成至少一个方向错误,修订稿改为同一类型参数列表最多一个 TypeVarTuple 且必须 unpack,resolved,2026-07-13T02:54:02Z,2026-07-13T02:54:02Z
+B07-034-BOTH-02,034,deep_review,both,accuracy,blocker,Self 参数和属性说明写成同一继承链过松,修订稿改为接收者的同一具体类型并补反例说明,resolved,2026-07-13T02:54:02Z,2026-07-13T02:54:02Z
+B07-035-BOTH-02,035,deep_review,both,accuracy,blocker,PEP 695 过度归属为纳入 Union 和 Self 且迁移建议忽略方差推断风险,修订稿限定为 TypeVar/TypeVarTuple/ParamSpec 声明语法并补公开泛型 API 方差兼容测试要求,resolved,2026-07-13T02:54:02Z,2026-07-13T02:54:02Z
+B07-031-035-BOTH-01,031-035,deep_review,both,style,medium,公众号重复标题和模板作者按; 书稿通用结尾和编号倒置,修订稿删除重复标题; 改写作者按; 替换专属读完判断; 修正章节编号,resolved,2026-07-13T02:54:02Z,2026-07-13T02:54:02Z
+B08-036-BOTH-01,036,review,both,references,low,venv 稿件可补 Python venv 当前文档入口,修订稿参考资料补 https://docs.python.org/3/library/venv.html,resolved,2026-07-08T14:15:16Z,2026-07-13T03:04:36Z
+B08-037-BOTH-01,037,review,both,accuracy,medium,PEP 427 官方页已标为历史文档，稿件需补 PyPA wheel 当前规范提示,修订稿中补 wheel 当前规范看 PyPA Binary distribution format,resolved,2026-07-08T14:15:16Z,2026-07-13T03:04:36Z
+B08-038-BOTH-01,038,review,both,accuracy,medium,PEP 440/508 官方页已标为历史文档，稿件需补 PyPA version/dependency specifiers 当前规范提示,修订稿中补 PyPA Version specifiers 和 Dependency specifiers 链接,resolved,2026-07-08T14:15:16Z,2026-07-13T03:04:36Z
+B08-039-BOTH-01,039,review,both,references,medium,PEP 517/518 稿件需补 PyPA pyproject/build-system 当前规范入口,修订稿参考资料补 PyPA pyproject.toml specification 或 PyPA specs 链接,resolved,2026-07-08T14:15:16Z,2026-07-13T03:04:36Z
+B08-040-BOTH-01,040,review,both,accuracy,medium,PEP 621 官方页已标为历史文档，稿件需补 PyPA pyproject.toml 当前规范提示,修订稿中补项目元数据当前规范看 PyPA pyproject.toml specification,resolved,2026-07-08T14:15:16Z,2026-07-13T03:04:36Z
+B08-036-040-BOTH-02,036-040,deep_review,both,style,medium,公众号重复标题和模板作者按; 书稿通用结尾和编号倒置,修订稿删除重复标题; 改写作者按; 替换专属读完判断; 修正章节编号,resolved,2026-07-13T03:04:36Z,2026-07-13T03:04:36Z
+B08-038-BOTH-02,038,deep_review,both,accuracy,medium,依赖声明示例含过时 python_version < 2.7 边界且 marker 说明需补 extra 特殊上下文,示例改为 python_version < 3.12 并补 extra 不是普通环境字段,resolved,2026-07-13T03:04:36Z,2026-07-13T03:04:36Z
+B08-039-BOTH-02,039,deep_review,both,accuracy,medium,PEP 517 hook 覆盖不完整且 build-system.requires 与 hook 额外依赖边界需说明,补 get_requires_for_build_wheel/get_requires_for_build_sdist 并解释 bootstrap 依赖与构建步骤补充依赖,resolved,2026-07-13T03:04:36Z,2026-07-13T03:04:36Z
+B08-040-BOTH-02,040,deep_review,both,accuracy,blocker,PEP 621 license 示例使用旧表格形式且未同步 PEP 639/PyPA 当前 license 规范,改为 license = \"MIT\" 并补当前 license expression 规范边界,resolved,2026-07-13T03:04:36Z,2026-07-13T03:04:36Z
+B09-042-BOTH-01,042,review,both,references,low,正文已有当前规范提示但参考资料缺少 PyPA Externally Managed Environments 直达链接,修订稿参考资料补 PyPA Externally Managed Environments 链接,resolved,2026-07-08T14:17:56Z,2026-07-13T03:12:19Z
+B09-043-BOTH-01,043,review,both,references,low,正文已有当前规范提示但参考资料缺少 PyPA Inline script metadata 直达链接,修订稿参考资料补 PyPA Inline script metadata 链接,resolved,2026-07-08T14:17:56Z,2026-07-13T03:12:19Z
+B09-044-BOTH-01,044,review,both,references,low,正文状态正确但参考资料缺少 PyPA Dependency Groups 和 pylock.toml 当前规范链接,修订稿参考资料补 PyPA Dependency Groups 和 pylock.toml Specification 链接,resolved,2026-07-08T14:17:56Z,2026-07-13T03:12:19Z
+B09-045-BOTH-01,045,review,both,accuracy,medium,PEP 13 的 Type 写成 Informational；官方当前为 Process,修订稿将 Type 改为 Process，并避免写死当前 Steering Council 名单,resolved,2026-07-08T14:17:56Z,2026-07-13T03:12:19Z
+B09-041-045-W-02,041-045,deep_review,wechat,style,medium,公众号重复标题、模板作者按、资料卡式元数据和统一收束标题带来批量感,删除重复标题; 重写作者按; 压缩元数据为自然句; 替换收束标题和 anti-aistyle 热点句式,resolved,2026-07-13T03:12:19Z,2026-07-13T03:12:19Z
+B09-041-BOTH-02,041,deep_review,both,example,blocker,editable_install_hooks_example 生成的 wheel 缺 Root-Is-Purelib 且 RECORD 为空,示例补 Root-Is-Purelib 并生成带 sha256/size 的 RECORD; 参考资料补 PEP 517/427 和 PyPA wheel 规范,resolved,2026-07-13T03:12:19Z,2026-07-13T03:12:19Z
+B09-042-BOTH-02,042,deep_review,both,accuracy,medium,override 语气写成安装器必须提供,改为当前规范建议安装器提供覆盖方式,resolved,2026-07-13T03:12:19Z,2026-07-13T03:12:19Z
+B09-045-BOTH-02,045,deep_review,both,accuracy,blocker,把 Steering Council 写成 PEP header 元数据字段且未限定活跃核心团队投票权,移出标准 header 字段列表; 改为活跃核心团队成员拥有投票权,resolved,2026-07-13T03:12:19Z,2026-07-13T03:12:19Z
+B10-046-BOTH-01,046,review,both,accuracy,medium,PEP 602 的 Type 写成 Informational；官方当前为 Process，并可补 Python 3.13 起支持周期说明,修订稿将 Type 改为 Process，并补一句 Python 3.13 起为 2 年 full support + 3 年 security fixes,resolved,2026-07-08T14:20:32Z,2026-07-13T01:56:52Z
+B10-046-BOTH-02,046,deep_review,both,accuracy,medium,PEP 602 旧支持周期说明未区分 2026-07-13 当前版本状态,补 Developer Guide 当前状态: 3.9 EOL; 3.10-3.12 security,resolved,2026-07-13T03:21:21Z,2026-07-13T03:21:21Z
+B10-047-BOTH-02,047,deep_review,both,example,medium,Rejected PEP 历史语法代码块标为 python 可能被误认为可运行代码,改为 text 并明确不是现行 Python 语法,resolved,2026-07-13T03:21:21Z,2026-07-13T03:21:21Z
+B10-048-BOTH-02,048,deep_review,both,book_flow,medium,Superseded PEP 书稿过于提纲化且引用 PEP 292/498 未完整列入参考资料,补 PEP 215->292->format/f-string 演化分析并补 PEP 292/498 链接,resolved,2026-07-13T03:21:21Z,2026-07-13T03:21:21Z
+B10-049-BOTH-02,049,deep_review,both,book_flow,blocker,Withdrawn PEP 章节缺少具体撤回案例,补 PEP 209 Multi-dimensional Arrays 案例并同步参考资料,resolved,2026-07-13T03:21:21Z,2026-07-13T03:21:21Z
+B10-050-BOTH-02,050,deep_review,both,book_flow,blocker,全书第 50 节只像失败语法小结而不像全书收束,补全书方法论回扣: 状态/动机/成本/治理/现行规范入口,resolved,2026-07-13T03:21:21Z,2026-07-13T03:21:21Z
+B10-047-050-W-02,047-050,deep_review,wechat,style,medium,方法论文章存在重复标题、模板作者按、参考资料冒号和 anti-aistyle 风险句式,重写作者按和标题句; 删除冒号; 替换收束/真正/不是而是等句式,resolved,2026-07-13T03:21:21Z,2026-07-13T03:21:21Z

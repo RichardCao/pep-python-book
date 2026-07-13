@@ -1,0 +1,12 @@
+batch_id,unit_ids,theme,review_focus,status
+R0,"001;015;025;035;039",样审校准,校准公众号和书稿评分标准,calibrated
+B01,"001;002;003;004;005",读 PEP 之前,方法论和流程文档是否清楚,deep_review_complete
+B02,"006;007;008;009;010",生成器与上下文管理,运行机制和示例递进,deep_review_complete
+B03,"011;012;013;014;015",语言核心语法,公众号吸引力与书稿语法解释,deep_review_complete
+B04,"016;017;018;019;020",异常与导入系统,跨章节概念一致性,deep_review_complete
+B05,"021;022;023;024;025",运行时异步并发,事实准确性和版本边界,deep_review_complete
+B06,"026;027;028;029;030",类型系统基础,术语统一和示例可读性,deep_review_complete
+B07,"031;032;033;034;035",类型系统进阶,高级类型解释是否足够清楚,deep_review_complete
+B08,"036;037;038;039;040",环境打包基础,packaging 规范和命令准确性,deep_review_complete
+B09,"041;042;043;044;045",打包治理交界,历史规范和现行规范区分,deep_review_complete
+B10,"046;047;048;049;050",治理与失败方案,方法论收束和全书结尾质量,deep_review_complete

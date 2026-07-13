@@ -1,0 +1,89 @@
+PEP 498：f-string 把表达式放回字符串现场
+作者按：f-string 看着像字符串，里面却跑着 Python 表达式。便利和副作用都来自这个事实。
+Python 在 f-string 之前已经有很多字符串格式化方式。
+`%` 格式化、`str.format()`、`string.Template` 都能用。按理说，语言不缺这块能力。
+PEP 498 仍然引入了 f-string。
+旧写法把格式槽位和真实表达式拆开了，读者要来回对照。f-string 把表达式放回字符串现场。
+PEP 498 的元数据
+PEP: 498
+Title: Literal String Interpolation
+Status: Final
+Type: Standards Track
+Python-Version: 3.6
+PEP 498 明确说，它不移除也不弃用已有格式化方式。
+这很符合 PEP 387 的兼容性思路。新语法解决高频痛点，旧机制继续存在。
+旧格式化的问题
+`%` 格式化很老，也有陷阱。
+msg = "disk failure"
+"error: %s" % msg
+如果 `msg` 变成 tuple，同样的写法可能出错。防御写法要写成：
+"error: %s" % (msg,)
+`str.format()` 解决了很多问题，也接入了 `__format__` 协议，但它啰嗦：
+"The value is {value}.".format(value=value)
+变量名重复出现。格式槽位和表达式之间还有一段距离。
+f-string 直接写：
+f"The value is {value}."
+表达式就在字符串里。
+f-string 是运行时表达式
+f-string 看起来像字面量，但它会在运行时求值。
+name = "Fred"
+age = 50
+text = f"{name} will be {age + 1}"
+`age + 1` 是表达式。它在 f-string 所在作用域里求值。
+这点很重要。f-string 不是模板文件，不是延迟渲染对象，也不是编译期常量。
+如果你在日志语句里写昂贵函数调用：
+logger.debug(f"payload={expensive()}")
+即使日志级别没打开，`expensive()` 也已经执行。需要惰性日志时，还是要用 logging 自己的参数机制。
+它复用 `__format__`
+PEP 498 没有发明一套新格式协议。
+f"{value:#06x}"
+f"{date:%Y-%m-%d}"
+这些格式说明交给已有的 `__format__` 协议处理，和 `str.format()` 连续。
+这解释了 f-string 为什么不是“简单插值”。它保留了 Python 已有格式化生态：`datetime`、`Decimal`、自定义对象都能参与。
+示例：
+class Pep:
+    def __format__(self, spec):
+        if spec == "short":
+            return "PEP 498"
+        return "PEP 498: Literal String Interpolation"
+pep = Pep()
+print(f"{pep:short}")
+表达式不是字符串替换
+f-string 里的内容按 Python 表达式解析。
+f"{user.name.upper()}"
+f"{items[0]}"
+f"{total / count:.2f}"
+这比模板替换更强，也更容易被滥用。
+工程上建议把复杂逻辑挪出来：
+average = total / count
+text = f"average={average:.2f}"
+如果 f-string 里出现多层调用、条件表达式和索引，读者会被迫在字符串中读程序。
+大括号和转义
+字面量 `{` 和 `}` 要双写：
+f"{{ value={value} }}"
+f-string 表达式部分在早期还有不少限制，比如表达式内部不能直接放反斜杠。很多限制后来由 PEP 701 继续处理。
+这里的重点是：f-string 虽然写在字符串里，但中间的表达式仍要被 Python 解析。字符串 tokenizer、表达式 parser、格式 mini-language 三者会在这里碰头。
+`!r`、`!s` 和调试写法
+PEP 498 支持 `!r`、`!s`、`!a`：
+f"{name!r}"
+这会先调用 `repr(name)` 再格式化。
+Python 3.8 起还有调试写法：
+f"{value=}"
+这不是 PEP 498 原始核心，但今天很常用。写排查日志时，它比手写 `value={value}` 少一点重复。
+什么时候不要用 f-string
+f-string 很顺手，但有边界。
+需要惰性日志参数时，不要急着用 f-string。
+模板来自用户或外部文件时，f-string 不适合。
+翻译/i18n 场景里，表达式嵌在字符串中可能让翻译流程变难。
+表达式太复杂时，先给中间变量命名。
+f-string 的优势是把局部表达式放在现场。超过局部表达式，它会变成小程序藏在字符串里。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/f_string_example.py
+示例展示了自定义 `__format__`、日期格式化和调试输出。
+参考资料
+PEP 498: https://peps.python.org/pep-0498/
+PEP 3101: https://peps.python.org/pep-3101/
+PEP 215: https://peps.python.org/pep-0215/
+PEP 701: https://peps.python.org/pep-0701/
+PEP 387: https://peps.python.org/pep-0387/

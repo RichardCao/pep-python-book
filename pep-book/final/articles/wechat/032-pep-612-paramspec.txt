@@ -1,0 +1,87 @@
+PEP 612：ParamSpec 让装饰器保住函数签名
+作者按：装饰器最容易“看起来透明，类型上不透明”。ParamSpec 解决的正是这条缝。
+装饰器很 Python。
+但类型系统里，装饰器一直难写。简单写法经常丢掉被装饰函数的参数信息：
+from typing import Callable, TypeVar
+R = TypeVar("R")
+def trace(func: Callable[..., R]) -> Callable[..., R]:
+    ...
+`Callable[..., R]` 里的 `...` 表示“不检查参数”。类型检查器只能知道返回值，参数列表被抹掉了。
+PEP 612 引入 `ParamSpec`，让一个 callable 的参数形状可以被转发给另一个 callable。
+差异在这里：`Callable[..., R]` 下，装饰后的函数参数错误可能漏掉；`Callable[P, R]` 会把原函数参数列表带到返回的 callable 上，调用方仍会被检查。
+PEP 612 的元数据
+PEP: 612
+Title: Parameter Specification Variables
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.10
+PEP 页面说明它是历史文档，当前规范在 typing specs。
+问题：Callable[..., R] 太松
+考虑一个日志装饰器：
+def add_logging(func: Callable[..., R]) -> Callable[..., R]:
+    def inner(*args: object, **kwargs: object) -> R:
+        print(func.__name__)
+        return func(*args, **kwargs)
+    return inner
+被装饰函数原本可能是：
+def takes_int_str(x: int, y: str) -> int:
+    return x + len(y)
+装饰之后，类型检查器若只看到 `Callable[..., int]`，就无法继续检查参数。
+ParamSpec
+PEP 612 的核心写法：
+from typing import Callable, ParamSpec, TypeVar
+P = ParamSpec("P")
+R = TypeVar("R")
+def trace(func: Callable[P, R]) -> Callable[P, R]:
+    def inner(*args: P.args, **kwargs: P.kwargs) -> R:
+        print(func.__name__)
+        return func(*args, **kwargs)
+    return inner
+`P` 表示参数列表。`R` 表示返回值。
+返回的 callable 保留同样的参数形状。
+P.args 和 P.kwargs
+在 wrapper 函数里：
+*args: P.args
+**kwargs: P.kwargs
+这不是普通类型变量。它们只在配合 `ParamSpec` 时有意义，用来标注被转发的 `*args` 和 `**kwargs`。
+不要把 `P.args` 当成 tuple 类型随便传。
+Concatenate
+有些装饰器会加参数或删参数。
+比如给函数自动注入 request：
+from typing import Concatenate
+class Request:
+    ...
+def with_request(
+    func: Callable[Concatenate[Request, P], R],
+) -> Callable[P, R]:
+    def inner(*args: P.args, **kwargs: P.kwargs) -> R:
+        return func(Request(), *args, **kwargs)
+    return inner
+`Concatenate[Request, P]` 表示原函数参数列表前面多一个 `Request`。
+包装后暴露给调用者的是 `Callable[P, R]`。
+它主要处理前缀参数，不是任意位置增删参数的通用签名编辑器。
+和 Protocol 的关系
+PEP 612 不是唯一能描述 callback 的工具。PEP 544 的 callback Protocol 也能表达复杂签名。
+ParamSpec 更适合“把参数列表从一个 callable 转发到另一个 callable”。
+Protocol 更适合“描述一个具名调用接口”。
+工程上怎么用
+适合 ParamSpec：
+透明装饰器
+日志、计时、重试装饰器
+依赖注入装饰器
+保留原函数签名的高阶函数
+不适合：
+参数固定的普通回调
+装饰后故意改变调用方式很多的 API
+运行时需要 inspect 签名的复杂框架
+ParamSpec 服务静态类型关系。运行时要保留签名，仍然需要 `functools.wraps` 或显式签名处理。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/paramspec_example.py
+示例展示 `ParamSpec` 标注透明装饰器，以及运行时函数仍可正常调用。
+签名保留效果，需要用 mypy、pyright 这类型检查器观察错误提示。
+参考资料
+PEP 612: https://peps.python.org/pep-0612/
+Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
+Python ParamSpec docs: https://docs.python.org/3/library/typing.html#typing.ParamSpec

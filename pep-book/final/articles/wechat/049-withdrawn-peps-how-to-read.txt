@@ -1,0 +1,36 @@
+Withdrawn PEP 怎么读：作者主动撤回也有信息量
+作者按：Withdrawn PEP 讲主动退场。它能让我们看到作者怎样根据讨论调整判断。
+`Withdrawn` 表示提案从考虑范围中移出。PEP 1 的解释是：PEP 作者自己认为方案不好，或接受了竞争方案更合适。
+这和 Rejected 的气质不同。Rejected 是决策方拒绝。Withdrawn 往往说明作者、讨论者或生态现实让方案自然退场。
+Withdrawn 在索引里怎么看
+PEP 索引使用 `W` 表示 Withdrawn。
+组合状态包括：
+PW：Process + Withdrawn
+IW：Informational + Withdrawn
+SW：Standards Track + Withdrawn
+索引里有不少 Withdrawn PEP，例如 PEP 209、PEP 216、PEP 228、PEP 266 等。它们覆盖流程、文档、数值模型、优化等多个方向。
+拿 PEP 209 做例子。它试图重新设计多维数组模块 Numeric，让大数组、记录数组、UFunc 和类型扩展更系统。这个问题后来没有消失，但方案没有进入 Python 标准库核心；科学计算生态继续在库层演化。读到这里，Withdrawn 的信息量就出来了：问题仍然重要，只是当时那条标准化路线没有走下去。
+读 Withdrawn PEP 的重点
+建议重点看三件事：
+作者为什么想撤
+是否出现了竞争方案
+外部条件是否变化
+有些方案一开始合理，但讨论后发现实现复杂度太高。有些方案被库层实践取代。有些方案等到生态变化后，原问题已经不再紧迫。
+作者撤回不等于想法没有价值
+Withdrawn PEP 里经常有很好的问题定义。
+它可能没有给出足够好的标准库方案，但它暴露了用户痛点。比如文档格式、数值计算、性能优化、模块发布机制这类方向，很多问题后来由第三方工具、独立规范或新 PEP 继续处理。
+所以读 Withdrawn PEP 时，不要只看“撤了”。要问：这个问题后来去了哪里？
+和 Deferred 的区别
+Deferred 是暂缓，表示没有进展或需要更多研究，将来可能回到 Draft。
+Withdrawn 是移出考虑。它可以被复活，但 PEP 1 也说，重大更新时通常提出新 PEP 更合适。
+这个区别很重要。Deferred 更像排队暂停，Withdrawn 更像当前方案退场。
+工程启发
+Withdrawn PEP 对项目设计有一个很实用的提醒：撤回方案并不丢人。
+如果一个 API 方案在讨论中暴露出太多兼容性、教学或维护问题，及时撤回比硬推更好。保留讨论记录还能帮后来者不重复踩坑。
+团队内部技术方案也可以学这个做法：被撤回的设计文档不要删，标明撤回原因和替代路径。
+撤回之后
+Withdrawn PEP 记录的是方案主动退场的过程。它们让我们看到作者如何根据讨论、竞争方案和生态现实调整判断。读这类 PEP，重点是追踪问题后来去了哪里。
+参考资料
+PEP 1: https://peps.python.org/pep-0001/
+PEP 209: https://peps.python.org/pep-0209/
+PEP Index: https://peps.python.org/

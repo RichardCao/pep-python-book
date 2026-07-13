@@ -1,0 +1,89 @@
+PEP 621：项目元数据应该写在 [project]
+作者按：项目元数据如果只属于某个后端，迁移和审计都会变难。PEP 621 关心的是共同位置。
+`pyproject.toml` 刚出现时，主要解决构建系统声明。项目名、版本、作者、依赖这些元数据，仍然散落在不同工具自己的配置里。
+setuptools 有一套写法，Poetry 有一套写法，Flit 又有一套写法。工具可以创新，但元数据字段长期各写各的，会让迁移、审计和自动化变麻烦。
+PEP 621 把标准项目元数据放进 `pyproject.toml` 的 `[project]` 表。
+PEP 621 的元数据
+PEP: 621
+Title: Storing project metadata in pyproject.toml
+Status: Final
+Type: Standards Track
+Topic: Packaging
+一个简化例子：
+[project]
+name = "demo-pkg"
+version = "0.1.0"
+description = "A tiny demo package"
+requires-python = ">=3.11"
+dependencies = [
+  "requests>=2.31,<3",
+]
+这段信息不绑定某个 backend。setuptools、hatchling、flit 都可以读取它。
+静态元数据优先
+PEP 621 很重视静态元数据。项目能直接写清的字段，就应该写在 `[project]` 里。
+常见字段：
+[project]
+name = "demo-pkg"
+version = "0.1.0"
+description = "A tiny demo package"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+  { name = "Ada", email = "ada@example.com" },
+]
+keywords = ["packaging", "demo"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+]
+静态字段的好处很直接：构建工具不用执行项目代码，也能拿到元数据。
+dynamic 是显式开关
+有些字段确实需要动态生成，例如从 Git tag 推版本号。
+PEP 621 用 `dynamic` 显式声明：
+[project]
+name = "demo-pkg"
+dynamic = ["version"]
+如果字段没有写入 `dynamic`，backend 不能擅自帮你补。PEP 621 还规定 `name` 不能放进 `dynamic`。
+这个规则减少了猜测：没写就是没写，动态生成也得明说。
+依赖和 optional dependencies
+普通依赖：
+[project]
+dependencies = [
+  "requests>=2.31,<3",
+  "typing-extensions; python_version < '3.12'",
+]
+可选依赖组：
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+docs = ["mkdocs>=1.6"]
+这些依赖字符串沿用 PEP 508 语法。上一节读过 PEP 440/508 后，再看这里会很顺。
+scripts 和 urls
+命令行入口：
+[project.scripts]
+demo = "demo_pkg.cli:main"
+项目链接：
+[project.urls]
+Homepage = "https://example.com"
+Repository = "https://github.com/example/demo-pkg"
+PEP 621 把这些字段统一到了 `[project]` 体系里，构建后端和发布工具都能复用。
+今天怎么用
+新项目建议把能静态写清的元数据全部放进 `[project]`。只有版本号、README 渲染或特殊依赖确实需要工具计算时，再使用 `dynamic`。
+检查项目时，可以问三个问题：
+name 和 requires-python 是否明确
+dependencies 是否使用 PEP 508 字符串
+dynamic 是否只覆盖必要字段
+这三点会直接影响安装器、发布工具、索引服务和依赖解析器。
+示例
+示例文件：
+pep-book/examples/project_metadata_example.py
+运行：
+.venv-3.11/bin/python pep-book/examples/project_metadata_example.py
+示例解析 `[project]`、`[project.optional-dependencies]` 和 `[project.scripts]`，展示工具能静态读到哪些信息。
+回到项目元数据
+PEP 621 让项目元数据从工具私有配置迁入标准位置。`[project]` 让项目名、版本、Python 要求、依赖、入口点和链接可以被多种工具读取。`dynamic` 把动态字段变成显式协议，减少构建时的猜测。
+PEP 621 是历史设计文档。`[project]` 元数据的当前规范，以 PyPA 的 pyproject.toml specification 为准。
+当前规范已吸收 PEP 639 等后续变化。比如 `license` 使用 SPDX license expression 字符串，必要时配合 `license-files`；旧的 `{ text = ... }` / `{ file = ... }` 表格写法已不适合作为新项目示例。
+参考资料
+PEP 621: https://peps.python.org/pep-0621/
+PyPA pyproject.toml specification: https://packaging.python.org/en/latest/specifications/pyproject-toml/
+PyPA license expression spec: https://packaging.python.org/en/latest/specifications/license-expression/

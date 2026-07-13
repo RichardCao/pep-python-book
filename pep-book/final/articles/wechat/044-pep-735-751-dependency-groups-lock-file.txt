@@ -1,0 +1,71 @@
+PEP 735/751：依赖组是输入，锁文件是输出
+作者按：依赖组和锁文件很容易混在一起。我们先分清“人写的意图”和“工具算出的结果”。
+现代 Python 项目很少只有一组依赖。
+运行应用需要一组，测试需要一组，类型检查需要一组，文档构建又需要一组。以前这些东西可能散落在 `requirements-dev.txt`、tox 配置、Poetry 配置或 README 里。
+PEP 735 和 PEP 751 处理的是依赖管理的两端：PEP 735 标准化依赖组，PEP 751 标准化锁文件格式。当前细节要回到 PyPA 的 Dependency Groups 和 pylock.toml Specification。
+两个 PEP 的分工
+PEP 735 的标题是 `Dependency Groups in pyproject.toml`，PEP 751 的标题是 `A file format to record Python dependencies for installation reproducibility`。两者都已经 Final。
+依赖组描述“我要哪些依赖集合”。锁文件记录“解析后具体安装哪些包、版本和文件”。
+PEP 735：dependency-groups
+PEP 735 定义 `pyproject.toml` 里的 `[dependency-groups]`：
+[dependency-groups]
+test = ["pytest", "coverage"]
+docs = ["sphinx", "sphinx-rtd-theme"]
+typing = ["mypy", "types-requests"]
+typing-test = [
+  { include-group = "typing" },
+  { include-group = "test" },
+  "useful-types",
+]
+每个组是一个列表。列表项可以是 PEP 508 依赖字符串，也可以是 include 表。
+include-group
+include 写法：
+typing-test = [
+  { include-group = "typing" },
+  { include-group = "test" },
+]
+PEP 735 规定 include 会把目标组内容插入当前位置。工具不应该擅自去重，因为重复依赖可能携带不同约束，应该交给解析器处理。
+include 不能形成环。工具检测到循环时应报错。
+依赖组不是 extras
+`[project.optional-dependencies]` 会进入发布元数据，用户可以通过 `pkg[extra]` 安装。
+`[dependency-groups]` 不作为发行包元数据发布。它更像项目本地的工作流输入，适合测试、lint、typing、docs、dev 这类场景。
+PEP 735 还支持非包项目。比如数据分析目录没有要发布的包，也可以声明依赖组。
+PEP 751：pylock.toml
+PEP 751 定义锁文件。规范文件名是：
+pylock.toml
+pylock.<name>.toml
+文件格式是 TOML。基础字段包括：
+lock-version = "1.0"
+requires-python = ">=3.12"
+environments = ["sys_platform == 'linux'"]
+dependency-groups = ["test", "docs"]
+created-by = "some-locker"
+`lock-version` 必须存在。PEP 751 当前定义的初始版本是 `"1.0"`。
+packages 记录安装结果
+锁文件会记录包：
+[[packages]]
+name = "requests"
+version = "2.32.3"
+[[packages.wheels]]
+name = "requests-2.32.3-py3-none-any.whl"
+url = "https://files.pythonhosted.org/..."
+[packages.wheels.hashes]
+sha256 = "..."
+这里开始进入可复现安装的细节：版本、wheel、URL、sdist、VCS、目录来源都可能进入锁文件；marker 描述安装条件，hash 用于完整性校验。
+今天怎么用
+依赖组适合写进项目源码：
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy"]
+docs = ["mkdocs"]
+锁文件适合由工具生成，不适合手写。它记录解析结果，应该随着依赖升级由 locker 更新。
+一个简单心智模型：
+pyproject.toml：人写的意图
+pylock.toml：工具写的结果
+配套示例可以解析依赖组、展开 `include-group`，并读取一个极简 `pylock.toml`。
+输入和输出
+PEP 735 把项目工作流依赖放进标准 `[dependency-groups]`。PEP 751 把解析后的安装结果放进标准 `pylock.toml`。前者偏人类可维护，后者偏机器可复现。判断一个依赖文件该手写还是该生成，先看它是在表达意图，还是在记录解析结果。
+参考资料
+PEP 735: https://peps.python.org/pep-0735/
+PEP 751: https://peps.python.org/pep-0751/
+PyPA Dependency Groups: https://packaging.python.org/en/latest/specifications/dependency-groups/
+PyPA pylock.toml Specification: https://packaging.python.org/en/latest/specifications/pylock-toml/

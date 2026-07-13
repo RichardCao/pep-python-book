@@ -1,0 +1,44 @@
+PEP 668：为什么系统 Python 会拒绝 pip install
+作者按：这篇先把“我的 Python”拆成系统环境和项目环境，再看 pip 为什么会拒绝动手。
+有些 Linux 发行版上的 Python 会在你运行 pip 时提示：
+externally-managed-environment
+这不是 pip 突然变坏了。PEP 668 定义了一种标记方式，用来告诉 Python 专用安装器：这个基础环境由外部包管理器管理，别直接往里面装包。
+PEP 668 的标题是 `Marking Python base environments as "externally managed"`。它已经 Final；PEP 页面提示它是历史文档，现行规范在 PyPA 的 Externally Managed Environments 页面。
+冲突从哪里来
+发行版包管理器也会安装 Python 包。例如 Debian/Ubuntu 的 `apt` 可以安装 `python3-requests`。
+如果用户再用 pip 往系统 Python 里装另一个 `requests`，两个包管理器会同时管理同一片 `sys.path`。更糟时，pip 可能升级或删除发行版依赖的文件，系统工具跟着坏掉。
+PEP 668 要减少这种冲突。
+EXTERNALLY-MANAGED 文件
+PEP 668 的标记文件叫：
+EXTERNALLY-MANAGED
+它放在标准库目录里。安装器在安装前做两个检查：
+当前是否在虚拟环境外：sys.prefix == sys.base_prefix
+stdlib 目录下是否存在 EXTERNALLY-MANAGED
+两个条件都成立时，安装器应该退出并提示错误。
+文件格式
+标记文件是 INI 风格：
+[externally-managed]
+Error=To install Python packages system-wide, try apt install python3-xyz.
+安装器可以按当前 locale 查找本地化错误信息，例如 `Error-zh`，找不到再退回 `Error`。如果文件解析失败，也应该给出自己的默认错误提示。
+venv 是推荐出口
+PEP 668 不禁止你使用 Python 包。它限制的是直接改系统基础环境。
+推荐路径：
+python3 -m venv .venv
+.venv/bin/python -m pip install requests
+在 venv 里，`sys.prefix != sys.base_prefix`，PEP 668 的拦截条件不成立。
+override 是危险按钮
+PEP 668 和当前规范建议安装器提供覆盖方式，例如 pip 的 `--break-system-packages`。这个名字很直白，意思就是你知道自己可能破坏系统包管理边界。
+日常开发不应该靠它。容器、CI、服务器镜像里应尽量用 venv、专用基础镜像或发行版包管理器。
+今天怎么用
+遇到 externally managed 提示时，排查顺序：
+确认当前是否系统 Python
+创建项目级 venv
+在 venv 里安装依赖
+只有受控场景才考虑 override
+这和 PEP 405 的 venv 直接相连。PEP 405 提供隔离机制，PEP 668 给系统环境画边界。
+配套示例可以读取当前 `sysconfig` 的 stdlib 路径，并在临时目录里解析一个模拟的 `EXTERNALLY-MANAGED` 文件。
+回到报错现场
+PEP 668 把系统 Python 和项目 Python 的边界写成可检测规则。发行版可以用 `EXTERNALLY-MANAGED` 标记基础环境，pip 这类安装器据此拒绝直接写入。对开发者来说，先判断这个包属于系统、项目，还是一次性实验环境，再决定用 apt、venv 还是受控 override。
+参考资料
+PEP 668: https://peps.python.org/pep-0668/
+PyPA Externally Managed Environments: https://packaging.python.org/en/latest/specifications/externally-managed-environments/

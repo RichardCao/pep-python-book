@@ -1,0 +1,49 @@
+PEP 660：editable install 也走 wheel 协议
+作者按：editable install 看起来只是开发便利，背后其实是 frontend 和 backend 怎么分工。
+开发一个 Python 包时，常用命令是：
+python -m pip install -e .
+期望很简单：源码还在当前目录，改了 `.py` 文件后，导入方立刻看到变化。与此同时，依赖、入口点、元数据又要像普通安装一样可用。
+PEP 660 解决的是现代 `pyproject.toml` 项目的 editable install。它是一份 Final 的 packaging PEP，标题里直接写明了 wheel based。
+PEP 517 当年把 editable install 留给后续 PEP。PEP 660 补上这块。
+editable 模式的承诺
+PEP 660 对 editable install 的用户预期写得很清楚。
+安装后，项目源码仍位于本地源码树。修改 Python 源码后，不需要重新安装就能生效。
+但有些变化仍需要重新安装：
+新增依赖
+修改 entry points
+修改构建配置
+修改 C 扩展或其他非 Python 源码
+这点很实用。editable 并不等于所有项目状态都会实时刷新。
+新 hook
+PEP 660 给 PEP 517 风格 backend 增加三个 hook：
+def build_editable(wheel_directory, config_settings=None, metadata_directory=None):
+    ...
+def get_requires_for_build_editable(config_settings=None):
+    ...
+def prepare_metadata_for_build_editable(metadata_directory, config_settings=None):
+    ...
+`build_editable` 会生成一个 wheel 文件名并返回它。这个 wheel 有特殊身份：它是 backend 和 frontend 之间的一次性通信产物。
+editable wheel 不能发布
+PEP 660 强调 editable wheel 不应暴露给用户、缓存或分发。
+它仍要符合 PEP 427 的 wheel 文件名和格式要求，还要带兼容标签。但它的用途是告诉 frontend 如何把当前源码树接到环境里。
+常见实现可能用 `.pth` 文件、导入 hook 或类似机制。具体选择由 backend 负责。
+元数据要尽量一致
+editable 安装后的元数据应该和普通 wheel 安装保持一致。PEP 660 允许额外增加 editable 机制运行时所需依赖，例如 `editables`。
+这让 `importlib.metadata`、入口点和依赖可见性尽量接近普通安装。
+今天怎么用
+用户侧仍然是：
+python -m pip install -e .
+项目侧要确认 backend 支持 PEP 660。现代 setuptools、hatchling、flit 等工具通常已经支持，但行为细节可能不同。
+调试 editable install 时，重点看：
+backend 是否实现 build_editable
+入口点变化后是否重新安装
+包发现配置是否包含目标源码目录
+importlib.metadata 看到的版本是否符合预期
+配套示例可以模拟一个 backend 生成临时 editable wheel，并观察 `.pth` 和 `.dist-info` 怎么接上源码树。
+回到命令行
+PEP 660 让 editable install 进入 PEP 517/427 这条标准链路。backend 仍负责具体 editable 机制，frontend 通过临时 wheel 接收结果。下次 `pip install -e .` 没有按预期工作时，别只盯 pip；更该追的是 backend 如何把源码树映射进环境。
+参考资料
+PEP 660: https://peps.python.org/pep-0660/
+PEP 517: https://peps.python.org/pep-0517/
+PEP 427: https://peps.python.org/pep-0427/
+PyPA Binary distribution format: https://packaging.python.org/en/latest/specifications/binary-distribution-format/

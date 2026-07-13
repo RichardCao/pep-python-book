@@ -1,0 +1,70 @@
+PEP 302：import hook 把模块查找变成可插拔协议
+作者按：import 不是“读一个 py 文件”这么简单。PEP 302 把查找和加载拆成协议，也把调试难度一起交给我们。
+Python 的 `import` 看起来像语句，背后是一个可扩展系统。
+今天你能从 zip 包、命名空间包、自定义加载器、测试替身、打包工具里加载模块，离不开 import hook 这条线。
+PEP 302 是这条线上的早期关键节点。它给 Python 2.3 引入新的 import hook 机制，让模块“怎么找、怎么加载”可以被对象协议接管。
+PEP 302 的元数据
+PEP: 302
+Title: New Import Hooks
+Status: Final
+Type: Standards Track
+Python-Version: 2.3
+PEP 页面也提示：现在语言参考和 `importlib` 文档已经取代它成为当前说明。读 PEP 302 的价值在于理解 import 系统为什么走向 finder/loader 协议。
+老办法的问题
+PEP 302 之前，定制 import 主要靠替换 `__import__`。
+这很粗。
+替换者要处理太多细节：模块缓存、包、子模块、路径搜索、内置模块、错误传播。很多场景只是想接管一小段加载逻辑，却被迫理解整个 import 机制。
+PEP 302 的设计方向是拆开：
+finder 负责找模块
+loader 负责加载模块
+注册点负责把 finder 放进 import 流程
+可插拔从这里开始。
+meta path
+PEP 302 引入 `sys.meta_path`。
+它是一组 finder。导入开始时，解释器会先询问这些 finder。
+import sys
+sys.meta_path.insert(0, my_finder)
+放到前面意味着有机会在常规路径搜索前处理导入。
+这对打包器、沙箱、远程模块、内存模块、监控工具都很重要。
+path hooks
+另一条注册线是 `sys.path_hooks`。
+它面向 `sys.path` 里的路径项。路径项不一定是文件系统目录，也可以是 zip 文件、虚拟路径、带特殊前缀的字符串。
+当 import 系统遇到一个 path entry，会用 path hooks 找到适合它的 importer，并把结果放进 `sys.path_importer_cache`。
+这个缓存避免每次 import 都重复解析同一个路径项。
+从 find_module 到 importlib
+PEP 302 的原始协议使用 `find_module()` 和 `load_module()`。
+现代 Python 已经转向 `importlib` 的 `find_spec()`、`ModuleSpec`、`exec_module()`。
+设计精神没变：查找和执行分离，import 流程通过协议调用外部对象。
+所以读 PEP 302 时，不要照抄旧 API 写新代码。新代码应该用 `importlib.abc.MetaPathFinder` 和 `importlib.abc.Loader`。
+import 不是文件读取
+`import spam` 不等于“从磁盘读 spam.py”。
+它的流程更像：
+检查 sys.modules
+询问 meta_path
+处理包路径和 sys.path
+得到 spec
+创建模块对象
+写入 sys.modules
+设置导入属性
+执行模块代码
+返回模块对象
+文件系统只是默认实现之一。
+这解释了很多现象：为什么循环导入会看到半初始化模块，为什么测试能 monkeypatch `sys.modules`，为什么 zipapp 可以运行。
+工程上怎么用
+大多数业务代码不该写 import hook。
+适合写 import hook 的场景：
+打包工具、插件系统、测试隔离、代码生成、远程或内存模块、兼容层。
+不适合的场景：
+只为少写路径配置。
+只为隐藏普通依赖关系。
+只为在 import 时执行复杂业务逻辑。
+import hook 很强，也很容易让项目变难调试。它适合基础设施层。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/import_hook_example.py
+示例用现代 `importlib` API 注册一个内存模块 finder/loader。输出能看到模块不是来自磁盘文件。
+写 import hook 前，先问它是不是基础设施需求。普通业务依赖、路径整理和配置开关，通常不该塞进 import 阶段。
+参考资料
+PEP 302: https://peps.python.org/pep-0302/
+Python import system: https://docs.python.org/3/reference/import.html
+Python importlib: https://docs.python.org/3/library/importlib.html

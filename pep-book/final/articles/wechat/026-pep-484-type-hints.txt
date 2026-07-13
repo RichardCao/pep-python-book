@@ -1,0 +1,60 @@
+PEP 484：类型提示不是运行时门禁
+作者按：如果 add("a", "b") 仍然能跑，类型提示到底改变了什么？PEP 484 的答案不在运行时，而在协作边界。
+先看这段代码。
+def add(x: int, y: int) -> int:
+    return x + y
+add("a", "b")
+如果我们期待 Python 运行时看到 int 注解就拒绝字符串，这段代码会让人失望。普通运行时不会因为类型提示自动报错。它仍然可能返回 "ab"。
+这个事实很适合放在 PEP 484 的开头。因为它直接排除了一个误会：类型提示不是把 Python 改造成强制静态类型语言。
+那它改变了什么？
+它改变的是约定放在哪里。
+没有注解时，函数边界常常靠文档、注释、测试、命名和开发者记忆维持。
+def repeat(text, count):
+    return text * count
+这段函数很短，但只看签名，我们不知道 text 期待字符串还是列表，count 是整数还是别的对象，返回值和输入有什么关系。
+在小脚本里，这些信息靠上下文也许够用。到了公共 API、多人项目、IDE 补全、重构、静态检查和文档生成，靠人脑补上下文就不稳定。
+PEP 484 把一部分约定放进函数注解。
+def repeat(text: str, count: int) -> str:
+    return text * count
+这行注解不是运行时门禁。它是协作信号。读代码的人、IDE、类型检查器、文档工具、调用方，都能围绕同一套表达理解函数边界。
+所以读 PEP 484 时要先放好边界：它是类型提示生态的基础设计记录，今天查具体规则应回到 Typing specification 和当前 Python 文档。
+Any 是这套表达里的逃生门。
+from typing import Any
+def dump(value: Any) -> str:
+    return repr(value)
+Any 不是偷懒的代名词。它承认有些地方暂时无法说清，或者说清的成本太高。日志、调试、外部系统边界、迁移中的旧代码，常常需要这样的出口。类型检查器遇到 Any 时，会在相关位置放宽检查；这正是迁移阀门的作用。
+没有 Any，项目很容易被迫在“全部精确”和“干脆不写”之间摇摆。PEP 484 选择让类型提示可以渐进进入项目。
+泛型处理的是关系。
+from typing import TypeVar
+T = TypeVar("T")
+def first(items: list[T]) -> T:
+    return items[0]
+这里用的是现代 Python 写法。PEP 484 时代常见的是 typing.List[T]；内置集合支持 list[T] 是后续 PEP 585 带来的写法。
+这里的 T 不是为了让签名显得高级。它表达的是：列表元素是什么类型，返回值就是什么类型。
+这类关系很适合交给工具维护。因为一旦调用方误解了返回值，检查器有机会提前发现。
+Optional 和 Union 表达有限分叉。
+from typing import Optional, Union
+def parse(raw: str) -> Optional[int]:
+    ...
+def normalize(value: Union[str, bytes]) -> str:
+    ...
+现代 Python 可以写成 int | None、str | bytes，这是 PEP 604 之后的写法。但 PEP 484 的 Optional 和 Union 仍然值得懂，因为大量旧代码和类型文档从这里开始。
+Callable 让函数值也有形状。
+from collections.abc import Callable
+def run(task: Callable[[str], int], name: str) -> int:
+    return task(name)
+这比“传进来一个函数”更清楚。它说明 task 接收一个字符串，返回一个整数。
+这里同样用了现代导入位置；PEP 484 原始材料里更常见的是 typing.Callable。
+stub 文件则说明 PEP 484 不只是应用代码风格。
+.pyi 文件可以在不改变运行时代码的情况下提供类型信息。C 扩展、动态属性很多的库、历史包袱重的项目，都可以靠 stub 和工具生态对齐。
+当然，不写类型也曾经很合理。Python 的动态性让很多代码写起来轻，探索快，边界不用过早固定。PEP 484 没有否定这条路。它只是承认：当项目变大，协作成本会压过自由表达的便利。
+类型提示也会伤害可读性。把局部动态边界硬压成复杂类型表达，签名可能比函数还难读。只写注解但不跑检查，也会让类型变成过期注释。
+比较稳的判断是：先给协作成本高的地方加类型。
+公共 API 要清楚。跨模块数据结构要清楚。容易误用的函数要清楚。一次性脚本、局部胶水、变化很快的动态边界，可以慢一点。
+PEP 484 没有改变 Python 的运行时，它改变了 Python 项目表达约定的位置。
+附：示例代码在 pep-book/examples/type_hints_example.py。运行 .venv-3.11/bin/python pep-book/examples/type_hints_example.py 后，重点看注解存在时，运行时仍按普通 Python 执行；类型信息主要服务工具和读者。
+PEP 484 是类型提示生态的基础设计记录。今天查具体 typing 规则，应回到 Typing specification 和当前 Python 文档。
+参考资料
+PEP 484: https://peps.python.org/pep-0484/
+Python typing documentation: https://docs.python.org/3/library/typing.html
+Typing specification: https://typing.python.org/en/latest/spec/index.html

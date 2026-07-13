@@ -1,0 +1,82 @@
+结构化模式匹配怎么读：match 把数据形状写进分支。
+作者按：先记住一个坑：case x 不是比较 x。这个小规则足够把 match/case 从 switch 的误会里拽出来。
+PEP 634/635/636：case x 为什么几乎什么都能匹配
+先看这段代码。
+match value:
+    case x:
+        return x
+如果我们把 match 当成 switch，很容易以为这里是在比较 value 和某个已有变量 x。
+实际不是。case x 是捕获模式。它的意思是：当前值匹配后，把它绑定到名字 x。
+所以这个分支几乎什么都能接住。
+这个反直觉点，是理解 match/case 的入口。Python 加入的不是一套更花哨的 if/elif，也不是传统 switch。它加入的是一套“先看数据形状，再把里面的部分取出来”的模式语言。
+回到一个普通例子。
+def describe(event):
+    if isinstance(event, dict) and event.get("type") == "click":
+        return f"click at {event['x']}, {event['y']}"
+    if isinstance(event, dict) and event.get("type") == "keypress":
+        return f"key {event['key']}"
+    return "unknown"
+这段代码能工作。问题是读者要自己拼信息：event 是不是映射，type 是什么，需要哪些字段，字段取出来叫什么。
+match/case 把这个拼图放到分支入口。
+def describe(event):
+    match event:
+        case {"type": "click", "x": x, "y": y}:
+            return f"click at {x}, {y}"
+        case {"type": "keypress", "key": key}:
+            return f"key {key}"
+        case _:
+            return "unknown"
+现在第一个 case 直接说：这是一个 click 事件，需要 x 和 y。第二个 case 说：这是一个 keypress 事件，需要 key。
+分支先画轮廓，再进入处理。
+这也解释了为什么裸名字默认是捕获。模式匹配要做的事，不只是判断，还要把匹配到的部分取出来。
+如果我们想表达“其他情况”，应该写下划线。
+case _:
+    ...
+下划线告诉读者：这个值被接住了，但后面不会用。
+常量匹配要写得更明确。
+case 0:
+    ...
+case "quit":
+    ...
+枚举或模块常量通常写成带点名称。
+case Color.RED:
+    ...
+这样读代码的人不用猜 RED 是新名字还是已有常量。
+序列模式处理位置关系。
+case [first, second]:
+    ...
+case [head, *tail]:
+    ...
+这里说的不是“必须是 list”，也不是任意实现 `__len__`、`__getitem__` 的对象都行；现行语义要以语言参考定义的 sequence 为准。
+PEP 634 又特意排除了 str、bytes、bytearray。字符串技术上像序列，但日常代码里，我们通常不希望 "ab" 自动拆成 "a" 和 "b" 进入分支。
+这个细节很能说明 Python 的取舍：规则不是只追求抽象漂亮，还要避开常见误伤。
+映射模式更像局部提取。
+case {"name": name, "age": age}:
+    ...
+它要求 name 和 age 存在，但不要求映射只有这两个键。match/case 不是 schema validator，它只是把当前分支关心的部分取出来。
+类模式把同样的想法放到对象上。
+case Point(x, y):
+    ...
+如果 Point 定义了 __match_args__，位置参数就能映射到对象属性。更显式的写法是：
+case Point(x=x, y=y):
+    ...
+guard 则负责在形状匹配后继续筛选。
+case Point(x, y) if x == y:
+    ...
+先看它是不是 Point，能不能取出 x 和 y；再看 x 和 y 是否相等。
+这样读下来，match/case 可以压成三步。
+先看形状：这个值像什么？
+再做绑定：我们要把哪部分取出来命名？
+最后加限制：取出来以后，还要满足什么条件？
+PEP 634 是历史设计文档里的规则，PEP 635 是理由，PEP 636 是教程。今天查 match/case 的当前语义，应回到 Python 语言参考。
+传统 switch 当然也合理。很多语言只需要按常量分支，这种语法短、稳定、学习成本低。但 Python 这次面对的是越来越多的结构化数据：事件、命令、AST、JSON 风格对象、协议消息。只比较一个值不够，分支还要顺手拆数据。
+所以 match/case 最适合数据形状驱动的分支，而不是普通布尔条件。
+当代码关心“这个数据长什么样”时，让形状先出现，后面的处理才不会缠在一团。否则，普通 if 往往更直接。
+示例文件：pep-book/examples/pattern_matching_example.py
+运行命令：.venv-3.11/bin/python pep-book/examples/pattern_matching_example.py
+观察重点：映射、序列、类模式和 guard 分别把哪部分信息提前到了 case 行。
+参考资料
+PEP 634: https://peps.python.org/pep-0634/
+PEP 635: https://peps.python.org/pep-0635/
+PEP 636: https://peps.python.org/pep-0636/
+Python match statement: https://docs.python.org/3/reference/compound_stmts.html#the-match-statement

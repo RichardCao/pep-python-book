@@ -1,0 +1,97 @@
+PEP 526：变量注解把类型从注释里拿出来
+作者按：变量注解容易被误读成声明制度。我们更该看它怎样把类型意图从注释里拿出来。
+PEP 484 给了 Python 类型提示的标准词汇。
+但它留下一个尴尬位置：变量怎么办？
+早期写法靠 type comment：
+primes = []  # type: list[int]
+captain = None  # type: str
+这能给类型检查器看，但它毕竟是注释。编辑器、AST、运行时 introspection 都不好处理。
+PEP 526 把变量类型写成语言语法：
+primes: list[int] = []
+captain: str
+这里用了现代 Python 写法。PEP 526 目标版本是 Python 3.6，当时常见写法仍是 `typing.List[int]`；内置集合泛型来自后续 PEP 585。
+PEP 526 的元数据
+PEP: 526
+Title: Syntax for Variable Annotations
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.6
+PEP 页面提醒：它是历史文档，最新 typing 规范在 typing specs 站点维护。读它的价值是理解变量注解为什么进入语法。
+type comment 的问题
+type comment 有几个工程问题：
+path = None  # type: Optional[str]  # module path
+注释里同时放普通说明和类型，读起来很乱。
+更麻烦的是未初始化变量：
+captain = None  # type: str
+这行把值设为 `None`，但类型想表达 `str`。初始化值和类型意图冲突。
+PEP 526 允许只声明注解：
+captain: str
+这更适合“这个变量稍后会被赋值”的场景。
+注解不等于赋值
+x: int
+print(x)
+这会抛 `NameError`。
+在函数内部：
+def f():
+    x: int
+    print(x)
+这里会抛 `UnboundLocalError`。局部变量注解会让解释器把 `x` 当成本地变量，即使它没有被赋值。
+这点很重要。变量注解是语法，不是自动初始化。
+模块和类上的 __annotations__
+模块级和类级的简单名字注解会进入 `__annotations__`。
+class Starship:
+    captain: str
+    damage: int = 0
+print(Starship.__annotations__)
+会得到类似：
+{"captain": str, "damage": int}
+局部变量注解不会每次调用函数都存到一个局部 `__annotations__`。否则成本太高。
+ClassVar
+类体里一个变量可能是实例变量默认值，也可能是类变量。
+from typing import ClassVar
+class Starship:
+    captain: str = "Picard"
+    stats: ClassVar[dict[str, int]] = {}
+`ClassVar` 告诉类型检查器：`stats` 是类变量，不该在实例上赋值。
+运行时不会阻止你这样写：
+ship.stats = {}
+类型检查器可以报错。
+注解表达式的运行时效果
+按本书示例使用的 Python 3.11 普通语义，在没有启用 postponed annotations 时，模块和类作用域里的注解表达式会被求值。
+x: MissingType
+如果 `MissingType` 不存在，模块导入时会报错。
+在函数局部，注解不会被求值：
+def f():
+    x: MissingType
+这不会因为 `MissingType` 缺失而报错。
+现代 Python 还受到 postponed annotations 相关 PEP 和版本行为影响。工程上若要读取注解，优先使用 `typing.get_type_hints()`，不要手写解析 `__annotations__`。
+不能到处标
+PEP 526 不允许在所有位置直接标注。
+比如 tuple unpacking 不能这样：
+name: str, age: int = row
+应该拆开：
+name: str
+age: int
+name, age = row
+`for` 和 `with` 目标也应提前标注。
+工程上怎么用
+适合写变量注解：
+空容器初始化
+稍后赋值的变量
+类属性和实例属性
+需要区分类变量和实例变量
+stub 文件
+少用：
+类型显然的临时变量
+注解比代码更吵的局部变量
+为了“看起来专业”给每个变量标类型
+PEP 526 的价值是把类型元数据放进语法，而不是让 Python 变成声明式语言。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/variable_annotations_example.py
+示例展示 `__annotations__`、`ClassVar` 和未初始化局部变量的行为。
+参考资料
+PEP 526: https://peps.python.org/pep-0526/
+Typing specification: https://typing.python.org/en/latest/spec/index.html
+Python typing docs: https://docs.python.org/3/library/typing.html

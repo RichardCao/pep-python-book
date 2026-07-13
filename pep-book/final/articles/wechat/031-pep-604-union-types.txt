@@ -1,0 +1,70 @@
+PEP 604：X | Y 把 Union 写回表达式
+作者按：Union 本来是在说“几种可能”。PEP 604 的变化，是让这个意思更像普通 Python 表达式。
+PEP 484 时代，联合类型要这样写：
+from typing import Optional, Union
+def parse(value: Union[int, str]) -> Optional[int]:
+    ...
+这套写法能工作，但噪音很大。`Union[int, str]` 和 `Optional[int]` 都是在表达“可以是几种类型之一”。
+PEP 604 把这件事写成 Python 表达式：
+def parse(value: int | str) -> int | None:
+    ...
+PEP 604 的元数据
+PEP: 604
+Title: Allow writing union types as X | Y
+Status: Final
+Type: Standards Track
+Topic: Typing
+Python-Version: 3.10
+PEP 页面也提醒：它是历史文档，当前 canonical 文档在 Python 的 Union Type 文档中。
+语法变化
+PEP 604 给类型对象加了 `|` 运算：
+int | str
+它等价于：
+typing.Union[int, str]
+`None` 也可以参与：
+int | None
+这等价于旧写法：
+typing.Optional[int]
+顺序和重复
+Union 的顺序不影响等价性。
+int | str == str | int
+重复类型会被简化。
+int | int == int
+这让 `|` 更像集合意义上的类型合并，而不是 tuple 或列表。
+和 list[str] 配合
+PEP 604 和 PEP 585 放在一起时，类型表达式更接近普通 Python：
+def normalize(items: list[int | str]) -> dict[str, int | None]:
+    ...
+旧写法会更重：
+from typing import Dict, List, Optional, Union
+PEP 604 也让嵌套类型更容易扫读，少 import 只是附带收益。
+isinstance 和 issubclass
+PEP 604 允许：
+isinstance("x", int | str)
+issubclass(bool, int | float)
+如果运行时真的要检查到 union 的某一项，那一项本身必须能用于 `isinstance()` 或 `issubclass()`。
+这个可以：
+isinstance("x", int | str)
+这个不行：
+isinstance(["x"], list[str])
+所以这个也不行：
+isinstance(["x"], int | list[str])
+但要注意 short-circuit：`isinstance(1, int | list[str])` 会先命中 `int` 并返回 `True`，不会检查后面的 `list[str]`。
+参数化泛型仍不能用于运行时实例检查。
+metaclass 的边界
+PEP 604 提到一个边界：如果 metaclass 自己定义了 `__or__`，它可能拦截 `C | int`。
+这类情况少见，但说明 `|` 仍是 Python 运算符，不是只存在于类型检查器里的符号。
+工程上怎么用
+Python 3.10+ 项目可以优先写：
+str | bytes
+int | None
+list[str | int]
+库代码要看最低支持版本。如果仍支持 Python 3.9 或更早，要继续使用 `typing.Union`，或结合 postponed annotations 和类型检查器策略谨慎迁移。
+工程上依赖它的等价性和 `isinstance()` 支持即可，不要把判断建立在 `type(int | str)` 这类具体运行时表示上；这些表示细节会随 Python 文档演进。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/union_types_example.py
+示例展示 `|` 的等价性、`None` 写法、`isinstance()` 支持和参数化泛型边界。
+参考资料
+PEP 604: https://peps.python.org/pep-0604/
+Python Union Type docs: https://docs.python.org/3/library/stdtypes.html#types-union

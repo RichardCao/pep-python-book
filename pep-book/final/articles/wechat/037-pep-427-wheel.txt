@@ -1,0 +1,59 @@
+PEP 427：wheel 是安装包，不是源码包
+作者按：wheel 不是“另一个压缩包后缀”。它把构建完成后的安装边界固定下来。
+Python 打包里有一个很容易被混用的词：包。
+源码包是开发者发布源码和构建配置。wheel 是安装器拿来解包、校验、放文件的安装格式。PEP 427 定义的就是后者。
+如果你装依赖时看到：
+Downloading something-1.2.3-py3-none-any.whl
+pip 多半可以跳过本地构建，直接安装。速度、可重复性和平台兼容判断都受益于 wheel。
+PEP 427 的元数据
+PEP: 427
+Title: The Wheel Binary Package Format 1.0
+Status: Final
+Type: Standards Track
+Topic: Packaging
+PEP 427 说得很直白：wheel 是一个 ZIP 归档，文件名有固定格式，扩展名是 `.whl`。
+文件名带兼容性信息
+一个 wheel 文件名大致长这样：
+demo_pkg-0.1.0-py3-none-any.whl
+后面三个标签很有用：
+py3：Python 标签
+none：ABI 标签
+any：平台标签
+如果是带 C 扩展的 wheel，标签可能会变成更具体的组合，例如 CPython 版本、ABI、Linux 或 macOS 平台。安装器可以根据标签快速判断当前环境能不能安装它。
+wheel 里面有什么
+wheel 不是随便压个 ZIP。它至少会带一个 `.dist-info` 目录，里面包含元数据。
+常见文件：
+METADATA
+WHEEL
+RECORD
+`METADATA` 描述项目名、版本、依赖等信息。`WHEEL` 描述 wheel 格式版本、生成器和标签。`RECORD` 列出归档内文件，带哈希和大小信息。
+PEP 427 还要求安装器校验 `RECORD` 里的哈希。这个细节让 wheel 同时服务安装速度和自动化安装流程。
+安装分两步：unpack 和 spread
+PEP 427 把安装过程拆成两个阶段。
+`unpack`：解开 wheel，把文件放到临时或目标位置。
+`spread`：根据规则把脚本、纯 Python 文件、数据文件等分发到正确目录。
+这解释了一个常见现象：wheel 内部结构接近“已安装状态”，但安装器仍要处理脚本入口、路径重写和记录文件更新。
+wheel 和 egg 的差别
+PEP 427 明确提到：wheel 是安装格式，egg 更像可导入格式。
+从 ZIP 里直接 import 某些纯 Python wheel 在技术上可能可行，但 PEP 不鼓励这样做。wheel 的职责是交给安装器处理，而不是当运行时模块路径用。
+这个边界很重要。它让构建、分发、安装三件事可以拆开优化。
+今天怎么用
+日常项目里，你大概率通过这些命令接触 wheel：
+python -m pip install some-package
+python -m pip wheel .
+python -m build --wheel
+当项目依赖 C 扩展时，wheel 的价值会更明显。没有 wheel，用户机器上可能要装编译器、系统头文件和一堆平台依赖。有 wheel，安装器只要下载与当前环境匹配的构建产物。
+维护项目时要关注两件事：能否构建 wheel，以及 wheel 元数据是否准确。依赖、Python 版本要求、入口点、包数据都会进入安装体验。
+示例
+示例文件：
+pep-book/examples/wheel_inspection_example.py
+运行：
+.venv-3.11/bin/python pep-book/examples/wheel_inspection_example.py
+它会在临时目录里生成一个极小 wheel，读取文件列表，并展示 `.dist-info` 和 `RECORD`。
+回到安装边界
+PEP 427 让 Python 生态有了标准安装产物。wheel 把兼容性信息放进文件名，把元数据放进 `.dist-info`，把完整性校验放进 `RECORD`。理解 wheel 后，再看 pip 为什么有时快、有时要编译，会清楚很多。
+PEP 427 是历史设计文档。wheel 格式的当前规范，应以 PyPA 的 Binary distribution format 为准。
+例如 license 文件在 wheel 内的放置、部分签名文件的历史处理、name/version 规范化等细节，都应回到当前 PyPA 规范确认。
+参考资料
+PEP 427: https://peps.python.org/pep-0427/
+PyPA Binary distribution format: https://packaging.python.org/en/latest/specifications/binary-distribution-format/

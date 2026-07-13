@@ -1,0 +1,135 @@
+怎样读 PEP：把它当成 Python 的设计日志
+作者按：读 PEP 先别急着查用法。我们先抓一个具体例子，再把判断方式抽出来。
+很多人打开 PEP 的第一反应，是找“怎么用”。
+这很正常。比如看到 PEP 634，就想知道 `match/case` 怎么写；看到 PEP 484，就想知道类型注解怎么标；看到 PEP 517，就想知道 `pyproject.toml` 到底归谁管。
+但 PEP 最有意思的部分，常常不在用法里。
+用法会进入 Python 官方文档，甚至进入 IDE 提示。PEP 留下来的东西更像一段设计日志：当时的人为什么觉得旧方案不够，争论卡在哪里，哪些方案被扔掉，那个有点别扭的版本为什么活了下来。
+如果你已经会写 Python，读 PEP 的收益也在这里。它能帮你看见 Python 的“螺丝”：语法、工具链、社区流程、兼容性政策，怎么拧在一起。
+先别从 PEP 0 按编号刷
+PEP 0 是索引。它适合查，不适合当目录从头刷。
+编号只说明提交顺序，不说明学习顺序。按编号读，很快会撞上发布计划、撤回提案、流程文档、早期历史包袱。你会以为自己在学 Python，其实大半时间在考古。
+更好的开局，是先读几篇“读法类”的 PEP：
+PEP 1：PEP 机制本身怎么工作。
+PEP 20：Python 的审美和偏执。
+PEP 8：风格规范背后的协作成本。
+PEP 257：docstring 为什么被单独规范。
+PEP 387：为什么兼容性会压住很多看似干净的设计。
+这几篇读完，再去看生成器、装饰器、`with`、`async`、typing、packaging，会少很多误判。
+你会发现不少设计并非缺少更漂亮的版本。漂亮版本常常先撞上旧代码、教学成本、实现复杂度或生态迁移。
+PEP 不是教程
+教程通常给你一条能跑的路径。
+PEP 通常给你一条曾经分叉过的路。
+拿 `with` 来说，今天我们写：
+with open("notes.txt", encoding="utf-8") as f:
+    text = f.read()
+教程会说：这样能自动关闭文件。
+PEP 343 会把问题往前推：为什么资源管理要进语法？为什么是 `__enter__` / `__exit__`？异常传播怎么处理？`with` 后面的表达式到底何时求值？有没有别的拼法？
+这不是“多知道一点背景”那么轻。你写数据库连接、锁、临时目录、事务、测试 fixture 时，背后都在用同一套协议。
+PEP 的读法要从“学 API”切到“看协议”。
+先看页面顶部
+PEP 页面最上面那块元数据别跳过。
+你至少看这几个字段：
+`Status`
+`Type`
+`Created`
+`Python-Version`
+`Requires`
+`Superseded-By`
+`Resolution`
+`Status` 会直接改变读法。
+`Final` 多半是历史设计记录。功能今天怎么用，还要查 Python 文档。
+`Active` 常见于仍生效的流程或信息文档，比如 PEP 1、PEP 8、PEP 20。
+`Draft` 不能当结论。
+`Provisional` 表示已经被接纳进实现，但还在等待更多真实反馈；它比 Draft 更靠近落地，又比 Final 更不稳定。
+`Rejected` 不该被扔掉。拒绝理由经常比接受理由更像工程训练。
+`Superseded` 要顺手追后继 PEP。旧文档里有很多当时的思路，但规则可能已经换了。
+如果你想偷懒，可以先把官方 API 拉下来做索引：
+import json
+from collections import Counter
+from urllib.request import urlopen
+data = json.load(urlopen("https://peps.python.org/api/peps.json"))
+print(len(data))
+print(Counter(pep["status"] for pep in data.values()))
+print(Counter(pep["type"] for pep in data.values()))
+这段代码没什么魔法，但它会让 PEP 从“网页列表”变成可筛选的数据集。后面你可以按 topic、状态、Python 版本、类型来读，而不是靠浏览器标签页硬撑。
+这段代码属于读 PEP 时的临时探索，不放进项目示例目录。它的目的不是展示一个稳定工具；它提醒你，PEP 本身也可以被当成数据源来筛选和提问。
+统计结果会随时间变化，所以它适合帮我们安排阅读，不适合当作书里的固定数字。
+三种 PEP，三种读法
+PEP 1 把 PEP 分成三类。
+`Standards Track` 处理语言特性、实现变化、生态互操作标准。语法、typing、packaging，大多在这里。
+`Informational` 给背景、经验或指导。它不一定规定行为，但会影响判断口径。PEP 20 就是这一类。
+`Process` 管流程和治理。PEP 1、PEP 387 这种文档，读的是 Python 社区怎么做决定。
+读 Standards Track，先看规则和兼容性。
+读 Informational，先看它给了什么判断框架。
+读 Process，先看它约束了谁、给了谁权力、把哪些事排除在流程外。
+同一种读法套所有 PEP，会很痛苦。你会嫌流程文档“没代码”，也会嫌语法 PEP“太细”。其实是拿错了扳手。
+五个位置最值钱
+一篇 PEP 可能很长。没必要从第一段一路读到底。
+我会先扫这五块。
+Abstract
+它在说什么事。
+读完 Abstract，应该能用一句话写下这篇 PEP 的问题。如果写不出来，先别往 Specification 里钻。
+Motivation
+旧东西哪里卡住了。
+这部分比很多示例代码都重要。一个提案能不能站住，先看它有没有讲清楚痛点。只是“看起来方便”的语法，通常走不远。
+Specification
+落地规则。
+语法怎么解析，运行时怎么表现，字段怎么命名，异常怎么传播，边界怎么处理，都在这里。读这一块要慢一点，尤其注意示例没有覆盖到的角落。
+Rationale
+为什么选这个版本。
+很多设计留下来的版本并不最漂亮，也不最短。Rationale 里常能看到妥协：旧代码怎么办，教学怎么办，实现复杂度怎么办，工具链怎么跟。
+Rejected Ideas
+被扔掉的方案。
+这里很适合 geek 读者。因为它记录了那些“我也想过”的方案为什么没活下来。
+语言设计里，失败方案能暴露边界。Python 不愿意接纳什么，有时比它接纳了什么更能说明问题。
+给每篇 PEP 留一张小卡片
+不建议大段摘抄。PEP 原文一直在，摘抄只会制造第二份难读材料。
+每篇留一张卡片就够：
+PEP:
+Status:
+Type:
+Python-Version:
+它处理的问题：
+旧方案卡点：
+落地规则：
+被拒方案：
+今天写代码的影响：
+还要追的相关 PEP:
+这张卡片能把“读过”变成“可回查”。
+比如读 PEP 343，可以写：
+它处理的问题：资源获取和释放散在 try/finally 里，样板多，协议不统一。
+落地规则：引入 with 语句和上下文管理器协议。
+今天写代码的影响：文件、锁、事务、临时资源都能暴露成同一类协议。
+还要追的相关 PEP：PEP 342、PEP 377。
+够用了。以后写文章、做代码评审、查历史，都能接着这张卡片往下挖。
+Rejected PEP 不要只扫标题
+Rejected、Withdrawn、Superseded 这些状态，很容易被当成低价值内容。
+别急。
+Rejected PEP 里有大量“设计看起来顺手，进语言就麻烦”的案例。比如某个语法会让解析器复杂，某个简写会让可读性变差，某个功能和已有协议重叠，某个便利会把未来扩展锁死。
+这些东西对日常工程也有用。
+你在团队里设计 API、写内部框架、定项目规范时，也会遇到类似问题：一个看似顺手的捷径，要不要进公共接口？一个局部需求，要不要变成全局规则？一次兼容破坏，值不值？
+PEP 的失败记录，能训练这种嗅觉。
+第一周怎么读
+别一开始就上 PEP 703 或 PEP 695。它们很有意思，但上下文太多。
+第一周只读五篇：
+PEP 1   PEP Purpose and Guidelines
+PEP 20  The Zen of Python
+PEP 8   Style Guide for Python Code
+PEP 257 Docstring Conventions
+PEP 387 Backwards Compatibility Policy
+读完后做两件事。
+第一，给每篇写一张卡片。
+第二，挑一个你熟悉的 Python 特性，比如 f-string、venv、typing、`match/case`，去找对应 PEP。只看顶部元数据、Motivation、Rejected Ideas。
+这一步会改变读感：PEP 不再是一堆编号，而是一张能导航的设计地图。
+带着怀疑读
+读 PEP 最好带一点怀疑。
+不要默认“进入 Python 的设计就是最优解”。更有意思的问法是：如果我是当时的库作者、工具作者、核心开发者，我会卡在哪个地方？
+比如读 PEP 343 时，可以追问一句：如果没有 `with`，只靠 `try/finally` 和库函数，项目代码会在哪些地方开始变脏？这个问题比“`with` 怎么写”更接近 PEP 的价值。
+Python 的很多设计，妙处不在漂亮，在于它被现实磨过。PEP 里留下的，正是那些磨痕。
+参考资料
+PEP 1: https://peps.python.org/pep-0001/
+PEP 8: https://peps.python.org/pep-0008/
+PEP 20: https://peps.python.org/pep-0020/
+PEP 257: https://peps.python.org/pep-0257/
+PEP 387: https://peps.python.org/pep-0387/
+PEP API: https://peps.python.org/api/peps.json

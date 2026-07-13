@@ -1,0 +1,118 @@
+PEP 342：生成器开始接收外部控制
+作者按：PEP 342 的转折点很小也很深：生成器不只吐出值，暂停点也开始接收外部控制。
+PEP 255 里的生成器，主要是 producer。
+它能暂停，能吐出值，下次从暂停点继续。但信息流基本是单向的：生成器把值交给 caller。
+PEP 342 改了这件事。
+它让 `yield` 从 statement 变成 expression，又给 generator iterator 加了 `send()`、`throw()`、`close()`。从这里开始，生成器不只是“吐值的函数”，它能在暂停点接收值、接收异常，也能被显式关闭。
+后来 coroutine 语义的前史就在这里。
+PEP 342 的元数据
+PEP: 342
+Title: Coroutines via Enhanced Generators
+Status: Final
+Type: Standards Track
+Python-Version: 2.5
+标题已经说得很直白：通过增强生成器实现 coroutine。
+这里的 coroutine 不是今天 `async def` 那套语法。PEP 342 处理的是更底层的生成器协议。
+PEP 255 还差什么
+PEP 342 的 Motivation 指出，PEP 255 的生成器“几乎是 coroutine，但还差一点”。
+差在三件事：
+暂停后不能把值传回生成器。
+暂停点不能接收异常。
+try/finally 里的清理还不够可靠。
+如果只做 producer，这些问题不明显。
+一旦要写事件循环、协作式调度、异步 I/O，这些缺口马上出现。任务需要把控制权交给 scheduler，稍后再收到结果继续执行。
+PEP 342 里的例子已经接近后来 async 代码的形状：
+data = (yield nonblocking_read(sock, nbytes))
+现在看这行，会觉得像 `await` 的祖先。
+`yield` 变成表达式
+PEP 255 中，`yield` 是 statement。
+PEP 342 后，它可以出现在赋值右侧：
+value = yield total
+这行有两个方向。
+`yield total` 把 `total` 交出去。
+恢复时，整个 yield expression 的值变成外部送进来的值。
+示例：
+def running_total():
+    total = 0
+    while True:
+        value = yield total
+        total += value
+运行：
+counter = running_total()
+print(next(counter))      # 0
+print(counter.send(5))    # 5
+print(counter.send(7))    # 12
+生成器不再只是输出序列。它成了一个小状态机，外部能喂数据进去。
+为什么第一次不能 send 非 None
+刚创建的生成器还没运行到第一个 `yield`。没有暂停点，也就没有 yield expression 能接收值。
+所以：
+g = running_total()
+g.send(5)
+会报 `TypeError`。
+必须先 `next(g)` 或 `g.send(None)`，把生成器推进到第一个 `yield`。
+这个细节很容易忘，但它体现了 PEP 342 的模型：`send(value)` 是把值送回上一个暂停点，不是调用函数并传参。
+`throw()`：把异常打进暂停点
+`throw()` 允许 caller 在生成器暂停的位置抛异常。
+这让调度器可以通知 coroutine：外部取消了，I/O 出错了，任务要中断。
+def worker():
+    try:
+        yield "ready"
+    except RuntimeError:
+        yield "handled"
+外部可以：
+g = worker()
+print(next(g))
+print(g.throw(RuntimeError))
+异常会被注入到生成器暂停处，不在 caller 这一侧直接处理。
+这一步让生成器和调度器之间有了双向控制流。
+`close()` 和 GeneratorExit
+PEP 342 还加入了 `close()`。
+`close()` 会在生成器暂停点抛入 `GeneratorExit`。如果生成器正常退出，或继续抛出 `GeneratorExit`，关闭成功。如果生成器在关闭时还试图 `yield`，会触发 `RuntimeError`。
+这听起来很细，但它解决 PEP 255 的资源清理问题。
+有了 `close()`，生成器可以安全地写：
+def read_chunks(file):
+    try:
+        while True:
+            chunk = file.read(8192)
+            if not chunk:
+                return
+            yield chunk
+    finally:
+        file.close()
+如果 consumer 提前停止，可以显式关闭生成器，让 `finally` 有机会执行。
+PEP 342 也允许垃圾回收时调用 `close()`，但不同 Python 实现的时机不一样。不要把关键清理只押在“对象没人引用后马上关闭”上。
+这和 `with` 的关系
+PEP 342 和 PEP 343 挨得很近。
+PEP 343 想让生成器能写成资源管理模板：
+@contextmanager
+def opened(path):
+    f = open(path)
+    try:
+        yield f
+    finally:
+        f.close()
+这要求生成器能在异常进入 `with` 块时接收到异常，并要求 `finally` 能可靠执行。PEP 342 提供了 `throw()`、`close()`、`GeneratorExit`。
+没有 PEP 342，`contextlib.contextmanager` 很难有今天的样子。
+PEP 342 的代价
+增强生成器很强，但也会让代码更难读。
+普通 generator 的心智模型是：
+next() -> 运行到 yield -> 产出值
+PEP 342 后变成：
+send()  -> 把值送回暂停点
+throw() -> 把异常送回暂停点
+close() -> 请求生成器收尾
+这已经接近手写协程协议。
+所以今天写业务代码时，不一定要直接用 `send()`。很多场景已经被 `async/await`、`contextlib.contextmanager`、iterator 工具封装掉了。
+但读框架、读旧式 coroutine、理解 `contextmanager` 和 `yield from`，PEP 342 仍然是必读。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/enhanced_generator_example.py
+输出：
+0
+5
+12
+这个例子只用了 `send()`，但已经展示了信息流的反转：生成器暂停时，外部可以把数据送回去。
+参考资料
+PEP 342: https://peps.python.org/pep-0342/
+PEP 255: https://peps.python.org/pep-0255/
+PEP 343: https://peps.python.org/pep-0343/

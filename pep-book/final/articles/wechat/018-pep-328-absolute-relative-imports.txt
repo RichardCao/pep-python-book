@@ -1,0 +1,70 @@
+PEP 328：导入语句要把边界写清楚
+作者按：导入语句最怕“刚好能跑”。PEP 328 要求我们把顶层依赖和包内关系写清楚。
+包里的 `import foo` 曾经有歧义。
+它可能指当前包里的 `foo`，也可能指 `sys.path` 上的顶层 `foo`。项目一大，标准库和本地模块名字撞车，读代码的人很难判断导入边界。
+PEP 328 做了两件事：
+允许 `from module import (...)` 用括号换行。
+让导入默认走 absolute import，用点号表达 package-relative import。
+第二点改变了 Python 包组织的心智模型。
+PEP 328 的元数据
+PEP: 328
+Title: Imports: Multi-Line and Absolute/Relative
+Status: Final
+Type: Standards Track
+Python-Version: 2.4, 2.5, 2.6
+括号换行在 Python 2.4 加入。absolute import 的迁移通过 `from __future__ import absolute_import` 在 Python 2.5、2.6 过渡。
+Python 3 使用今天熟悉的规则。
+长 import 的换行
+PEP 328 之前，长导入常见写法是反斜杠：
+from tkinter import Tk, Frame, Button, Entry, Canvas, Text, \
+    LEFT, DISABLED, NORMAL, RIDGE, END
+PEP 328 允许括号：
+from tkinter import (
+    Tk,
+    Frame,
+    Button,
+    Entry,
+)
+这个变化小，但很 Python。既然列表、元组、函数调用都能用括号自然换行，导入语句也该服从同一套排版机制。
+absolute import
+在现代 Python 里：
+import foo
+表示从顶层导入 `foo`。顶层由 `sys.path` 决定。
+它不会因为当前文件位于某个 package 内，就偷偷优先导入同级 `foo.py`。
+这让导入边界更稳定。看到裸 `import foo`，读者知道它是绝对导入。
+relative import
+包内相对导入必须写点：
+from .helpers import normalize
+from ..core import registry
+一个点表示当前包，两个点表示上一级包。
+这有点啰嗦，但它把包内关系写到了代码里。模块移动时，读者也能看出这个依赖是包内部链接。
+为什么相对导入还有必要
+PEP 328 没有把相对导入删掉。
+大型包经常要调整内部结构。若所有内部导入都写成完整绝对路径，包名或层级变化会引发大量修改。
+相对导入适合表达“这个依赖属于当前包内部”。
+它也避免内部模块名和外部包名撞车。
+`__name__` 的影响
+相对导入依赖 package 上下文。
+直接运行包内模块：
+python package/module.py
+它的 `__name__` 会变成 `__main__`，相对导入可能失败。
+更稳的方式是用 `-m`：
+python -m package.module
+这样解释器知道模块属于哪个 package。
+这也是很多包内脚本不建议直接用文件路径运行的原因。
+工程上怎么定规则
+常用规则可以很简单：
+跨包导入用 absolute import。
+同一包内部可以用 explicit relative import。
+包内模块要用 -m 运行。
+不要依赖当前工作目录碰巧在 sys.path 上。
+如果团队项目很大，建议在 lint 里固定导入风格。导入规则一旦摇摆，重构会很痛。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/relative_import_example.py
+示例会把 `pep-book/examples` 加进 `sys.path`，再用 `runpy.run_module()` 以 package 模式运行 `pep_328_demo.app`。
+示例会在结束前恢复 `sys.path`。实际项目里，不要把临时路径修改当成长期导入方案。
+绝对/相对导入解决的是“名字从哪里开始找”。下一篇 namespace package 会继续追问：一个包可以有哪些搜索位置。
+参考资料
+PEP 328: https://peps.python.org/pep-0328/
+Python import system: https://docs.python.org/3/reference/import.html

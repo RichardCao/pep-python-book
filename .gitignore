@@ -1,0 +1,23 @@
+.venv/
+.venv-*/
+.venvs/
+.python-versions/
+.local-python/
+.external/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Draft/intermediate writing states. Final publishable outputs live under
+# pep-book/final/.
+pep-book/articles/
+pep-book/book/
+pep-book/revised/
+pep-book/units/
+pep-book/examples/__pycache__/
+
+# Local rendering scratch files.
+*.tmp
+*.bak

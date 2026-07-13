@@ -1,0 +1,47 @@
+Superseded PEP 怎么读：旧方案如何让位给新方案
+作者按：Superseded PEP 记录一个方案怎样被后来的设计接管。
+`Superseded` 和 `Rejected` 不一样。
+Rejected 表示方案没有被采用。Superseded 表示它被后来的 PEP 替代，原文成了历史文档。读这类 PEP，重点不在“错在哪里”，而在“新方案为什么接管了这片设计空间”。
+Superseded 是什么状态
+PEP 1 说，PEP 可以被另一个 PEP supersede，原 PEP 因此过时。PEP 索引里，状态缩写 `S` 可以表示 Superseded，结合类型形成 `SS`、`IS`、`PS` 等组合。
+典型例子是 PEP 215。
+PEP: 215
+Title: String Interpolation
+Status: Superseded
+Superseded-By: PEP 292
+它提出 `$` 前缀字符串插值，后来被 PEP 292 替代。再往后，Python 又有了 `str.format()` 和 f-string。这个谱系很适合观察字符串格式化方案的演化。
+读 Superseded PEP 的入口
+建议同时打开两篇：
+旧 PEP
+Superseded-By 指向的新 PEP
+然后对比：
+问题定义有没有变化
+用户模型有没有变化
+语法或 API 是否收窄
+安全、国际化、工具支持是否更清晰
+兼容策略是否更成熟
+Superseded PEP 经常记录一个方案的早期形态。新 PEP 则记录社区在讨论后选择的稳定接口。
+不要把旧方案当现行规范
+PEP 1 提醒，已经到达 Accepted、Final、Rejected、Superseded 等状态的 PEP，通常是历史文档。现行行为应看语言参考、库文档或 PyPA 规范等位置。
+所以读 Superseded PEP 时要加一个标签：这是设计史，不是今天的使用说明。
+关注“为什么被替代”
+有些方案被替代，是因为语法太激进。
+有些方案被替代，是因为它解决的问题被拆分成更小、更稳定的 API。
+有些方案被替代，是因为生态已经发展出更好的实践。
+字符串插值就是好例子。PEP 215 想要易用插值；PEP 292 提供 `string.Template`；PEP 498 引入 f-string，把表达式插值和格式规范放进语言核心。这条线能看出 Python 对安全、可读性和表达力的平衡变化。
+工程启发
+Superseded PEP 对库设计也有启发。
+当你设计 API 时，如果发现旧接口被新接口替代，不要只看新接口签名。要看旧接口暴露了哪些问题：
+名字是否误导
+默认行为是否危险
+扩展点是否不够
+使用者是否总要绕路
+旧方案留下的痕迹，常常解释了新方案的形状。
+换轨记录
+Superseded PEP 是 Python 设计演化的换轨记录。它们展示一个问题如何从早期方案走向后来的稳定方案。读这类 PEP，要把重点放在替代关系、收窄过程和新旧接口的取舍上。
+参考资料
+PEP 1: https://peps.python.org/pep-0001/
+PEP 215: https://peps.python.org/pep-0215/
+PEP 292: https://peps.python.org/pep-0292/
+PEP 498: https://peps.python.org/pep-0498/
+PEP Index: https://peps.python.org/

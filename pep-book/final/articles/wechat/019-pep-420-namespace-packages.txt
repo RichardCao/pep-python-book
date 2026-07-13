@@ -1,0 +1,74 @@
+PEP 420：namespace package 让一个包分布在多处
+作者按：namespace package 问的是所有权：多个发行包都想贡献同一个包名时，谁来拥有那份 `__init__.py`？
+正常 package 有一个目录，目录里有 `__init__.py`。
+namespace package 打破这个直觉：同一个包名可以由多个目录共同组成，而且这些目录里不需要 `__init__.py`。
+这不是魔法。它是导入系统和打包系统之间的接口设计。PEP 420 解决的是一个很现实的问题：多个 distribution 或系统包想共同贡献同一个顶层包时，谁来拥有 `__init__.py`？
+PEP 420 的元数据
+PEP: 420
+Title: Implicit Namespace Packages
+Status: Final
+Type: Standards Track
+Python-Version: 3.3
+PEP 420 进入 Python 3.3。它让 import machinery 自己构造 namespace package 的 `__path__`。
+旧 namespace package 的麻烦
+PEP 420 之前，常见写法是：
+from pkgutil import extend_path
+__path__ = extend_path(__path__, __name__)
+这段代码要放在每个 portion 的 `__init__.py` 里。
+问题随之出现：
+每个 distribution 都要提供同样的 `__init__.py`。
+`__init__.py` 不能安心放业务名字，因为哪个 portion 先被导入取决于 `sys.path` 顺序。
+Linux 发行版打包时，多个包可能都想安装同一个 `__init__.py` 文件，文件所有权冲突。
+PEP 420 的方案很直接：namespace package 不要 `__init__.py`。
+portion
+PEP 420 用 portion 描述 namespace package 的一部分。
+假设目录结构是：
+project1/acme/plugins/alpha.py
+project2/acme/plugins/beta.py
+两个 `acme/plugins` 目录都没有 `__init__.py`。
+当 `project1` 和 `project2` 都在 `sys.path` 上时：
+import acme.plugins.alpha
+import acme.plugins.beta
+`acme` 和 `acme.plugins` 会被构造成 namespace package。它们的 `__path__` 会包含两个 portion。
+import 如何判断
+PEP 420 的扫描规则可以简化成：
+看到 foo/__init__.py -> regular package
+看到 foo.py 或扩展模块 -> module
+看到 foo/ 目录但没有 __init__.py -> 记录为 namespace portion，继续扫描
+扫描结束后若只记录到目录 -> 创建 namespace package
+这里的“继续扫描”很关键。regular package 一旦找到就返回；namespace package 要收集所有可见 portion。
+动态路径计算
+PEP 420 还要求 namespace package 的路径能跟随 parent path 变化。
+典型场景：
+import sys
+import acme.plugins.alpha
+sys.path.append("project3")
+import acme.plugins.gamma
+导入 `gamma` 时，import machinery 应能发现新加入的 portion。
+这让 namespace package 可以服务插件系统、系统包和运行时扩展路径。
+和 regular package 的差异
+namespace package 和 regular package 使用起来很像，但有几个边界：
+没有 __init__.py
+通常没有 __file__
+__path__ 由导入系统维护
+多个 portion 可以来自不同目录或 loader
+所以不要在 namespace package 的顶层 `__init__.py` 里放初始化逻辑，因为它根本不存在。
+什么时候适合用
+适合：
+插件生态
+大型组织共享顶层命名空间
+多个 distribution 共同提供子包
+Linux 发行版拆包
+不适合：
+普通应用内部包
+需要在包初始化时注册全局状态
+想靠隐式目录省一个 __init__.py
+namespace package 是为了分布式所有权，不是为了偷懒。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/namespace_package_example.py
+示例会临时创建两个项目目录，让它们共同贡献 `acme.plugins`。
+看到没有 `__init__.py` 的包目录时，不要立刻判断它少了文件。先看它是否在表达分布式所有权，以及 `__path__` 是否由多个 portion 共同组成。
+参考资料
+PEP 420: https://peps.python.org/pep-0420/
+Python import system: https://docs.python.org/3/reference/import.html

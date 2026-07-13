@@ -1,0 +1,73 @@
+PEP 451：ModuleSpec 把 import 的计划写成对象
+作者按：调 import 问题时，只看 `__file__` 往往不够。ModuleSpec 把模块从哪里来、谁来加载、怎么找子模块写成一份计划。
+PEP 302 把 import 拆成 finder 和 loader。
+这个拆分很有用，但也留下一个问题：finder 找到模块后，很多信息分散在 loader、模块属性和隐式约定里。
+PEP 451 引入 `ModuleSpec`，把“这个模块准备怎么导入”集中到一个对象里。
+PEP 451 的元数据
+PEP: 451
+Title: A ModuleSpec Type for the Import System
+Status: Final
+Type: Standards Track
+Python-Version: 3.4
+它进入 Python 3.4，是现代 `importlib` 心智模型的关键一环。
+spec 是导入计划
+可以先看一个真实模块：
+import importlib.util
+spec = importlib.util.find_spec("json")
+print(spec.name)
+print(spec.origin)
+print(spec.loader)
+`spec` 不是模块本身。它描述模块：
+名字是什么
+从哪里来
+谁负责加载
+是否有文件位置
+是否是 package
+子模块搜索位置是什么
+finder 返回 spec，import machinery 根据 spec 创建和执行模块。
+origin 和 location
+PEP 451 把两个概念说清楚：
+origin：模块来自哪个系统或资源
+location：模块可定位的具体位置
+内置模块的 origin 可以是 `built-in`。源码模块的 origin 通常是文件路径。
+`__file__` 曾经承担太多含义。PEP 451 让 origin 成为显式字段，减少对模块 repr 或 `__file__` 的猜测。
+__spec__
+导入后的模块有 `__spec__`：
+import json
+print(json.__spec__.name)
+print(json.__spec__.origin)
+这让运行时也能追踪模块的导入信息。
+调试 import 问题时，`module.__spec__` 经常比只看 `module.__file__` 更完整。
+loader 的职责变化
+现代 loader 通常实现：
+create_module(spec)
+exec_module(module)
+`create_module()` 决定是否自定义模块对象。
+`exec_module()` 执行模块内容。
+这比旧的 `load_module()` 更清楚：创建和执行分开，模块属性由 import machinery 按 spec 填好。
+package 信息
+`ModuleSpec` 也描述 package：
+spec.submodule_search_locations
+普通模块这里是 `None`。package 会有搜索位置。
+namespace package、regular package、自定义 loader 都可以通过 spec 向 import machinery 说明后续子模块该怎么找。
+工程上怎么用
+常见用途：
+检查模块是否可导入
+定位模块来源
+编写自定义 import hook
+调试包路径和 namespace package
+构建插件加载器
+不建议：
+业务代码依赖 spec 内部细节做分支
+把 import hook 当普通配置系统
+在模块导入阶段做大量副作用
+`ModuleSpec` 是 import 基础设施的对象，不是业务层抽象。
+示例
+运行：
+.venv-3.11/bin/python pep-book/examples/modulespec_example.py
+示例会查看标准库模块的 spec，并用一个内存 loader 构造虚拟模块。
+下次遇到“模块到底从哪里来”的问题，优先看 `__spec__`。它通常比单看 `__file__` 更接近 import 系统的真实判断。
+参考资料
+PEP 451: https://peps.python.org/pep-0451/
+Python ModuleSpec: https://docs.python.org/3/library/importlib.html#importlib.machinery.ModuleSpec
+Python import system: https://docs.python.org/3/reference/import.html
