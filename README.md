@@ -15,6 +15,12 @@
 
 ## 成品入口
 
+PDF 下载：
+
+```text
+https://github.com/RichardCao/pep-python-book/releases/latest/download/full-book.pdf
+```
+
 ```text
 pep-book/final/articles/wechat/       公众号文章
 pep-book/final/book/chapters/         书稿章节
