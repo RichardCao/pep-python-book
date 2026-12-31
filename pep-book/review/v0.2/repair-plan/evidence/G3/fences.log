@@ -1,0 +1,511 @@
+C06/1:3: DeprecationWarning: deprecated
+C06/3:12: DeprecationWarning: use encoding; removal planned for 2.0; see issue 17
+C01-text1 106 阅读材料；非程序
+C02-text1 95 阅读材料；非程序
+C02-text2 158 阅读材料；非程序
+C02-text3 172 阅读材料；非程序
+C03-python1 48 执行/定义通过
+C03-python2 55 执行/定义通过
+C03-python3 77 执行/定义通过
+C03-python4 90 执行/定义通过
+C03-python5 132 AST 解析；需宿主/不执行
+C03-python6 140 AST 解析；需宿主/不执行
+C03-python7 146 AST 解析；需宿主/不执行
+C03-text1 170 阅读材料；非程序
+C03-text2 176 阅读材料；非程序
+C03-text3 180 阅读材料；非程序
+C04-text1 27 阅读材料；非程序
+C04-python1 59 AST 解析；需宿主/不执行
+C04-python2 106 执行/定义通过
+C04-python3 112 执行/定义通过
+C04-bash1 144 shell 语法；命令运行另记
+C05-python1 27 执行/定义通过
+C05-python2 38 执行/定义通过 Store a compact reading card for one PEP. / Return the display label used in article drafts.
+C05-python3 67 执行/定义通过
+C05-python4 75 执行/定义通过
+C05-text1 89 阅读材料；非程序
+C05-python5 97 执行/定义通过
+C05-python6 127 执行/定义通过
+C05-python7 144 执行/定义通过
+C05-python8 162 执行/定义通过 Read a card. True
+C05-bash1 179 shell 语法；命令运行另记
+C06-text1 95 阅读材料；非程序
+C06-python1 113 执行/定义通过
+C06-python2 123 执行/定义通过
+C06-bash1 141 shell 语法；命令运行另记
+C06-python3 149 执行/定义通过 ascii
+C06-text2 178 阅读材料；非程序
+C07-python1 46 执行/定义通过 1 / 2
+C07-python2 62 执行/定义通过
+C07-bash1 93 shell 语法；命令运行另记
+C07-python3 99 执行/定义通过
+C08-python1 53 执行/定义通过
+C08-python2 63 执行/定义通过
+C08-python3 87 执行/定义通过
+C08-python4 102 执行/定义通过 not started / ready / retry / release
+C08-python5 129 执行/定义通过
+C08-bash1 149 shell 语法；命令运行另记
+C09-python1 27 执行/定义通过 exit None / order / exit <class 'ValueError'> / discarded
+C09-text1 62 阅读材料；非程序
+C09-python2 78 执行/定义通过
+C09-python3 100 执行/定义通过
+C09-python4 113 执行/定义通过
+C09-bash1 145 shell 语法；命令运行另记
+C10-python1 21 AST 解析；需宿主/不执行
+C10-python2 31 执行/定义通过
+C10-python3 39 执行/定义通过
+C10-python4 64 执行/定义通过
+C10-python5 91 执行/定义通过 ready None / [] / ready 7 / count 2 / []
+C10-python6 129 AST 解析；需宿主/不执行
+C10-bash1 148 shell 语法；命令运行另记
+C11-python1 27 执行/定义通过
+C11-python2 47 执行/定义通过
+C11-python3 56 执行/定义通过
+C11-python4 71 执行/定义通过
+C11-python5 79 执行/定义通过
+C11-python6 91 执行/定义通过 make log / make retry / wrap retry / wrap log / read / ok
+C11-bash1 176 shell 语法；命令运行另记
+C12-python1 35 执行/定义通过
+C12-python2 41 执行/定义通过
+C12-python3 51 执行/定义通过
+C12-python4 66 执行/定义通过
+C12-python5 81 执行/定义通过
+C12-text1 94 阅读材料；非程序
+C12-python6 100 执行/定义通过
+C12-python7 108 执行/定义通过
+C12-python8 119 执行/定义通过
+C12-python9 129 3.11 SyntaxError；3.12 执行通过 count=007
+C12-bash1 142 shell 语法；命令运行另记
+C13-python1 23 记法：不是合法独立语句
+C13-python2 37 执行/定义通过
+C13-python3 43 执行/定义通过
+C13-python4 58 执行/定义通过 input
+C13-python5 65 执行/定义通过 input
+C13-python6 76 执行/定义通过
+C13-python7 85 执行/定义通过
+C13-python8 101 SyntaxError: invalid syntax (8, line 1)
+C13-python9 107 执行/定义通过
+C13-python10 113 执行/定义通过
+C13-python11 123 执行/定义通过
+C13-python12 129 执行/定义通过
+C13-python13 149 执行/定义通过 ['a'] ''
+C13-bash1 178 shell 语法；命令运行另记
+C14-python1 25 执行/定义通过
+C14-text1 38 阅读材料；非程序
+C14-python2 50 执行/定义通过
+C14-python3 57 执行/定义通过
+C14-python4 65 执行/定义通过
+C14-python5 72 执行/定义通过
+C14-python6 80 执行/定义通过
+C14-python7 95 执行/定义通过 ('card', {}) / ('card', {'name': 'source'})
+C14-python8 117 执行/定义通过
+C14-python9 125 执行/定义通过
+C14-python10 135 执行/定义通过
+C14-bash1 162 shell 语法；命令运行另记
+C15-python1 26 执行/定义通过
+C15-python2 39 执行/定义通过
+C15-python3 45 执行/定义通过
+C15-python4 56 SyntaxError: name capture 'captured' makes remaining patterns unreachable (4, line 3)
+C15-python5 69 执行/定义通过
+C15-python6 81 执行/定义通过
+C15-python7 94 执行/定义通过
+C15-python8 126 执行/定义通过
+C15-python9 136 执行/定义通过
+C15-python10 143 执行/定义通过
+C15-python11 155 执行/定义通过
+C15-python12 167 执行/定义通过
+C15-python13 184 执行/定义通过
+C15-python14 195 执行/定义通过
+C15-text1 217 阅读材料；非程序
+C15-bash1 223 shell 语法；命令运行另记
+C16-text1 29 阅读材料；非程序
+C16-python1 41 ExceptionGroup: batch failed (2 sub-exceptions)
+C16-python2 72 执行/定义通过 (ValueError('a'),) / (TypeError('b'),)
+C16-python3 89 执行/定义通过
+C16-python4 105 执行/定义通过 ExceptionGroup('job', [ValueError('bad id'), ExceptionGroup('io', [ValueError('bad path')])]) / ExceptionGroup('job', [ExceptionGroup('io', [OSError('disk')])])
+C16-text2 120 阅读材料；非程序
+C16-python5 132 SyntaxError: cannot have both 'except' and 'except*' on the same 'try' (5, line 5)
+C16-python6 151 执行/定义通过
+C16-python7 167 执行/定义通过
+C16-text3 182 阅读材料；非程序
+C16-bash1 188 shell 语法；命令运行另记
+C16-text4 198 阅读材料；非程序
+C16-text5 204 阅读材料；非程序
+C17-text1 25 阅读材料；非程序
+C17-python1 56 AST 解析；需宿主/不执行
+C17-python2 74 执行/定义通过
+C17-python3 92 执行/定义通过
+C17-python4 103 AST 解析；需宿主/不执行
+C17-python5 109 执行/定义通过
+C17-text2 127 阅读材料；非程序
+C17-bash1 133 shell 语法；命令运行另记
+C17-text3 145 阅读材料；非程序
+C17-text4 151 阅读材料；非程序
+C18-python1 30 AST 解析；需宿主/不执行
+C18-python2 45 AST 解析；需宿主/不执行
+C18-python3 59 AST 解析；需宿主/不执行
+C18-python4 71 AST 解析；需宿主/不执行
+C18-bash1 94 shell 语法；命令运行另记
+C18-bash2 102 shell 语法；命令运行另记
+C18-text1 112 阅读材料；非程序
+C18-bash3 123 shell 语法；命令运行另记
+C19-python1 34 AST 解析；需宿主/不执行
+C19-text1 50 阅读材料；非程序
+C19-python2 65 AST 解析；需宿主/不执行
+C19-python3 79 AST 解析；需宿主/不执行
+C19-text2 118 阅读材料；非程序
+C19-text3 132 阅读材料；非程序
+C19-bash1 138 shell 语法；命令运行另记
+C19-text4 150 阅读材料；非程序
+C20-text1 25 阅读材料；非程序
+C20-python1 48 执行/定义通过 json $REPO/.local-python/python3.11/usr/lib64/python3.11/json/__init__.py
+C20-text2 61 阅读材料；非程序
+C20-python2 82 执行/定义通过
+C20-python3 90 执行/定义通过
+C20-python4 100 AST 解析；需宿主/不执行
+C20-text3 113 阅读材料；非程序
+C20-python5 128 执行/定义通过
+C20-text4 140 阅读材料；非程序
+C20-bash1 146 shell 语法；命令运行另记
+C20-text5 158 阅读材料；非程序
+C21-text1 48 阅读材料；非程序
+C21-text2 56 阅读材料；非程序
+C21-python1 93 执行/定义通过 3 52 / 1 74 / 1 76 / 1 80
+C21-python2 104 执行/定义通过 AA 2 2 51 / éé 2 4 75 / 汉字 2 6 78 / A😀 2 5 84
+C21-text3 117 阅读材料；非程序
+C21-bash1 123 shell 语法；命令运行另记
+C21-text4 133 阅读材料；非程序
+C22-text1 27 阅读材料；非程序
+C22-python1 38 执行/定义通过
+C22-text2 49 阅读材料；非程序
+C22-python2 61 执行/定义通过
+C22-text3 69 阅读材料；非程序
+C22-python3 81 执行/定义通过 created / direct / waiting / scheduled
+C22-python4 112 AST 解析；需宿主/不执行
+C22-text4 119 阅读材料；非程序
+C22-python5 130 AST 解析；需宿主/不执行
+C22-text5 137 阅读材料；非程序
+C22-python6 150 AST 解析；需宿主/不执行
+C22-text6 166 阅读材料；非程序
+C22-bash1 172 shell 语法；命令运行另记
+C22-text7 186 阅读材料；非程序
+C23-text1 22 阅读材料；非程序
+C23-python1 29 执行/定义通过
+C23-python2 42 执行/定义通过
+C23-python3 52 执行/定义通过
+C23-python4 58 执行/定义通过
+C23-python5 81 SyntaxError: 'return' with value in async generator (5, line 3)
+C23-python6 95 AST 解析；需宿主/不执行
+C23-python7 108 执行/定义通过 after break / closed / closed / after block
+C23-python8 142 执行/定义通过
+C23-python9 154 执行/定义通过
+C23-python10 160 执行/定义通过
+C23-python11 171 执行/定义通过
+C23-text2 184 阅读材料；非程序
+C23-bash1 190 shell 语法；命令运行另记
+C24-text1 29 阅读材料；非程序
+C24-python1 40 执行/定义通过
+C24-python2 58 执行/定义通过
+C24-python3 66 执行/定义通过
+C24-python4 72 执行/定义通过
+C24-python5 78 执行/定义通过
+C24-python6 92 AST 解析；需宿主/不执行
+C24-python7 106 执行/定义通过
+C24-python8 112 执行/定义通过
+C24-python9 124 执行/定义通过
+C24-python10 132 执行/定义通过
+C24-python11 143 执行/定义通过 child A ['start', 'seen'] / parent B ['new'] / A / -
+C24-text2 173 阅读材料；非程序
+C24-text3 190 阅读材料；非程序
+C24-bash1 196 shell 语法；命令运行另记
+C24-text4 206 阅读材料；非程序
+C24-text5 216 阅读材料；非程序
+C25-text1 29 阅读材料；非程序
+C25-text2 58 阅读材料；非程序
+C25-text3 76 阅读材料；非程序
+C25-bash1 87 shell 语法；命令运行另记
+C25-text4 95 阅读材料；非程序
+C25-bash2 115 shell 语法；命令运行另记
+C26-python1 11 执行/定义通过 ab
+C26-text1 39 阅读材料；非程序
+C26-python2 51 执行/定义通过
+C26-python3 64 执行/定义通过
+C26-python4 77 执行/定义通过 6 33 33
+C26-python5 91 执行/定义通过
+C26-python6 107 执行/定义通过
+C26-python7 123 执行/定义通过
+C26-python8 142 执行/定义通过
+C26-text2 159 阅读材料；非程序
+C26-text3 180 阅读材料；非程序
+C26-bash1 186 shell 语法；命令运行另记
+C27-python1 28 执行/定义通过
+C27-text1 36 阅读材料；非程序
+C27-python2 48 执行/定义通过
+C27-python3 57 AST 解析；需宿主/不执行
+C27-python4 69 NameError: name 'x' is not defined
+C27-python5 78 执行/定义通过
+C27-python6 90 执行/定义通过
+C27-python7 96 执行/定义通过
+$REPO/.venv-3.11/bin/python False evaluated
+defined False
+{'count': <class 'int'>}
+$REPO/.venv-3.11/bin/python True defined False
+{'count': 'mark()'}
+/tmp/pep02-K2hP0apw/python/cpython-3.14+freethreaded-linux-x86_64-gnu/bin/python3 False defined False
+evaluated
+{'count': <class 'int'>}
+/tmp/pep02-K2hP0apw/python/cpython-3.14+freethreaded-linux-x86_64-gnu/bin/python3 True defined False
+{'count': 'mark()'}
+C27-python8 108 执行/定义通过 evaluated / defined False / {'count': <class 'int'>}
+C27-python9 126 执行/定义通过
+C27-python10 142 执行/定义通过
+C27-python11 157 SyntaxError: invalid syntax (11, line 1)
+C27-python12 163 SyntaxError: invalid syntax (12, line 1)
+C27-python13 169 执行/定义通过
+C27-text2 179 阅读材料；非程序
+C27-bash1 185 shell 语法；命令运行另记
+C27-text3 195 阅读材料；非程序
+C28-python1 28 执行/定义通过
+C28-python2 46 执行/定义通过
+C28-python3 62 执行/定义通过
+C28-python4 71 执行/定义通过
+C28-python5 84 执行/定义通过
+C28-python6 102 执行/定义通过 True
+C28-python7 117 TypeError: Wrong.close() missing 1 required positional argument: 'force'
+C28-bash1 141 shell 语法；命令运行另记
+C28-text1 149 阅读材料；非程序
+C28-bash2 155 shell 语法；命令运行另记
+C28-text2 165 阅读材料；非程序
+C28-text3 175 阅读材料；非程序
+C29-python1 26 执行/定义通过
+C29-python2 37 执行/定义通过
+C29-python3 46 执行/定义通过
+C29-python4 54 执行/定义通过
+C29-python5 65 TypeError: isinstance() argument 2 cannot be a parameterized generic
+C29-python6 73 执行/定义通过
+C29-python7 81 执行/定义通过 (<class 'str'>,) / <class 'list'> False
+C29-text1 95 阅读材料；非程序
+C29-text2 132 阅读材料；非程序
+C29-bash1 138 shell 语法；命令运行另记
+C29-python8 148 执行/定义通过
+C30-text1 28 阅读材料；非程序
+C30-python1 36 执行/定义通过
+C30-python2 48 执行/定义通过
+C30-python3 58 执行/定义通过
+C30-python4 71 执行/定义通过
+C30-python5 86 执行/定义通过
+C30-python6 102 执行/定义通过
+C30-python7 110 执行/定义通过
+C30-python8 120 执行/定义通过
+C30-python9 134 执行/定义通过
+C30-text2 161 阅读材料；非程序
+C30-text3 175 阅读材料；非程序
+C30-bash1 181 shell 语法；命令运行另记
+C30-text4 191 阅读材料；非程序
+C30-text5 201 阅读材料；非程序
+C31-python1 26 执行/定义通过
+C31-python2 37 执行/定义通过
+C31-python3 48 执行/定义通过
+C31-python4 60 执行/定义通过
+C31-python5 71 执行/定义通过
+C31-python6 80 TypeError: isinstance() argument 2 cannot be a parameterized generic
+C31-python7 91 TypeError: isinstance() argument 2 cannot be a parameterized generic
+C31-text1 110 阅读材料；非程序
+C31-bash1 116 shell 语法；命令运行另记
+C31-python8 126 执行/定义通过
+C32-python1 26 执行/定义通过
+C32-python2 35 执行/定义通过
+C32-python3 47 执行/定义通过
+C32-python4 65 执行/定义通过
+C32-python5 80 执行/定义通过
+C32-text1 99 阅读材料；非程序
+C32-python6 112 执行/定义通过 PEP ParamSpec: 612 / PEP ParamSpec: 612
+C32-text2 142 阅读材料；非程序
+C32-bash1 148 shell 语法；命令运行另记
+C32-text3 158 阅读材料；非程序
+C33-python1 28 执行/定义通过
+C33-text1 85 阅读材料；非程序
+C33-bash1 91 shell 语法；命令运行另记
+C33-text2 101 阅读材料；非程序
+C34-python1 26 执行/定义通过
+C34-python2 41 执行/定义通过
+C34-python3 61 执行/定义通过
+C34-python4 74 执行/定义通过 Circle 2.0 4.0
+C34-python5 87 执行/定义通过 Shape
+C34-python6 109 执行/定义通过
+C34-python7 116 执行/定义通过
+C34-text1 129 阅读材料；非程序
+C34-text2 143 阅读材料；非程序
+C34-bash1 149 shell 语法；命令运行另记
+C34-text3 159 阅读材料；非程序
+C35-python1 28 执行/定义通过
+C35-python2 47 3.11 SyntaxError；3.12 执行通过
+C35-python3 54 3.11 SyntaxError；3.12 执行通过
+C35-python4 66 3.11 SyntaxError；3.12 执行通过
+C35-python5 81 3.11 SyntaxError；3.12 执行通过
+C35-python6 94 3.11 SyntaxError；3.12 执行通过
+C35-python7 110 3.11 SyntaxError；3.12 执行通过
+C35-python8 117 3.11 SyntaxError；3.12 执行通过
+C35-python9 130 3.11 SyntaxError；3.12 执行通过
+C35-python10 137 3.11 SyntaxError；3.12 TypeError
+C35-text1 152 阅读材料；非程序
+C35-text2 166 阅读材料；非程序
+C35-bash1 172 shell 语法；命令运行另记
+C36-bash1 23 shell 语法；命令运行另记
+C36-text1 33 阅读材料；非程序
+C36-python1 45 执行/定义通过 $REPO/.venv-3.11 / $REPO/.local-python/python3.11/usr
+C36-python2 56 执行/定义通过
+C36-text2 66 阅读材料；非程序
+C36-text3 76 阅读材料；非程序
+C36-bash2 87 shell 语法；命令运行另记
+C36-bash3 93 shell 语法；命令运行另记
+C36-text4 106 阅读材料；非程序
+C36-bash4 120 shell 语法；命令运行另记
+C36-bash5 127 shell 语法；命令运行另记
+C36-bash6 138 shell 语法；命令运行另记
+C36-text5 150 阅读材料；非程序
+C36-bash7 156 shell 语法；命令运行另记
+C37-text1 25 阅读材料；非程序
+C37-text2 31 阅读材料；非程序
+C37-text3 45 阅读材料；非程序
+C37-text4 59 阅读材料；非程序
+C37-text5 70 阅读材料；非程序
+C37-text6 90 阅读材料；非程序
+C37-text7 107 阅读材料；非程序
+C37-bash1 113 shell 语法；命令运行另记
+C38-text1 26 阅读材料；非程序
+C38-text2 37 阅读材料；非程序
+C38-text3 53 阅读材料；非程序
+C38-python1 66 执行/定义通过 1.0.0a0 1.0.0a0 None / 1.0.0+build 1.0.0 build
+C38-text4 80 阅读材料；非程序
+C38-text5 86 阅读材料；非程序
+C38-text6 99 阅读材料；非程序
+C38-text7 109 阅读材料；非程序
+C38-text8 123 阅读材料；非程序
+C38-python2 135 执行/定义通过 ['1.2', '1.8'] / ['1.2', '1.8', '1.9rc1'] / [False, True]
+C38-text9 153 阅读材料；非程序
+C38-bash1 159 shell 语法；命令运行另记
+C39-toml1 23 TOML 语法；非模式认证
+C39-toml2 42 TOML 语法；非模式认证
+C39-python1 52 执行/定义通过
+C39-text1 79 阅读材料；非程序
+C39-text2 88 阅读材料；非程序
+C39-text3 103 阅读材料；非程序
+C39-toml3 117 TOML 语法；非模式认证
+C39-text4 131 阅读材料；非程序
+C39-toml4 156 TOML 语法；非模式认证
+C39-toml5 164 TOML 语法；非模式认证
+C39-text5 178 阅读材料；非程序
+C39-bash1 184 shell 语法；命令运行另记
+C40-toml1 25 TOML 语法；非模式认证
+C40-toml2 41 TOML 语法；非模式认证
+C40-toml3 59 TOML 语法；非模式认证
+C40-toml4 69 TOML 语法；非模式认证
+C40-toml5 79 TOML 语法；非模式认证
+C40-toml6 89 TOML 语法；非模式认证
+C40-toml7 102 TOML 语法；非模式认证
+C40-text1 127 阅读材料；非程序
+C40-bash1 133 shell 语法；命令运行另记
+C41-text1 25 阅读材料；非程序
+C41-python1 37 执行/定义通过
+C41-text2 66 阅读材料；非程序
+C41-text3 90 阅读材料；非程序
+C41-bash1 96 shell 语法；命令运行另记
+C42-text1 29 阅读材料；非程序
+C42-text2 40 阅读材料；非程序
+C42-text3 51 阅读材料；非程序
+C42-python1 57 执行/定义通过
+C42-ini1 67 INI 语法
+C42-bash1 84 shell 语法；命令运行另记
+C42-text4 101 阅读材料；非程序
+C42-bash2 107 shell 语法；命令运行另记
+C43-python1 27 执行/定义通过
+C43-text1 43 阅读材料；非程序
+C43-text2 55 阅读材料；非程序
+C43-text3 61 阅读材料；非程序
+C43-text4 71 阅读材料；非程序
+C43-text5 80 阅读材料；非程序
+C43-python2 90 执行/定义通过 26.2
+C43-text6 106 阅读材料；非程序
+C43-bash1 112 shell 语法；命令运行另记
+C44-toml1 24 TOML 语法；非模式认证
+C44-toml2 42 TOML 语法；非模式认证
+C44-toml3 52 TOML 语法；非模式认证
+C44-toml4 60 TOML 语法；非模式认证
+C44-bash1 74 shell 语法；命令运行另记
+C44-text1 86 阅读材料；非程序
+C44-text2 97 阅读材料；非程序
+C44-bash2 103 shell 语法；命令运行另记
+C45-text1 32 阅读材料；非程序
+C45-text2 51 阅读材料；非程序
+C45-text3 70 阅读材料；非程序
+C46-text1 32 阅读材料；非程序
+C46-text2 42 阅读材料；非程序
+C46-text3 55 阅读材料；非程序
+C46-text4 83 阅读材料；非程序
+C47-text1 17 阅读材料；非程序
+C47-text2 65 阅读材料；非程序
+C47-text3 81 阅读材料；非程序
+C47-text4 110 阅读材料；非程序
+C48-text1 15 阅读材料；非程序
+C48-text2 26 阅读材料；非程序
+C48-python1 40 执行/定义通过 Ada: 007
+C50-text1 7 阅读材料；非程序
+C50-text2 29 阅读材料；非程序
+C15 before {'type': 'click', 'x': 2, 'y': 3} click at 2, 3
+C15 describe {'type': 'click', 'x': 2, 'y': 3} click at 2, 3
+C15 before {'type': 'click', 'x': 2} KeyError('y')
+C15 describe {'type': 'click', 'x': 2} unknown
+C15 before {'type': 'click', 'y': 3} KeyError('x')
+C15 describe {'type': 'click', 'y': 3} unknown
+C15 before {'type': 'click', 'x': 2, 'y': 3, 'id': 4} click at 2, 3
+C15 describe {'type': 'click', 'x': 2, 'y': 3, 'id': 4} click at 2, 3
+C15 before None unknown
+C15 describe None unknown
+release
+C10 True throw passed
+release
+C10 True close passed
+release
+C10 False throw passed
+release
+C10 False close passed
+count 2
+M10 [8, 9]
+C11 swapped ['make retry', 'make log', 'wrap log', 'wrap retry', 'read', 'read', 'ok']
+C14 positional only: TypeError
+child B ['new']
+parent B ['new']
+A
+-
+M15 zero
+C31 first True
+C12 ValueError on d
+exit <class 'ValueError'>
+C09 propagated
+exit None
+C09 order
+M09 OSError
+exit <class 'ValueError'>
+M09 ValueError
+exit <class 'ValueError'>
+M09 suppressed
+C30 bad coordinates
+C30 bad coordinates
+C30 {'type': 'click', 'x': 2, 'y': 0}
+expected SyntaxError before 3.12
+Box.value 42
+Box.value 42
+3.14.11
+Py_GIL_DISABLED 1
+gil disabled
+workers 1 seconds [0.1055, 0.1035, 0.1031]
+workers 2 seconds [0.0588, 0.06, 0.0593]
+
+3.14.11
+Py_GIL_DISABLED 1
+gil enabled
+workers 1 seconds [0.1056, 0.1057, 0.1077]
+workers 2 seconds [0.1529, 0.1505, 0.1464]
+
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]

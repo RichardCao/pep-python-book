@@ -1,12 +1,12 @@
-# 第 35 节 PEP 695：类型参数语法
+# 第 35 章 PEP 695：类型参数语法
 
-## 1. 本节问题
+## 1. 本章问题
 
 旧式泛型写法先在模块里造 `TypeVar`，再在函数、类或别名里引用它。类型参数明明属于声明本身，却常常散落在声明之外。
 
 PEP 695 的标题是 `Type Parameter Syntax`，目标版本是 Python 3.12。
 
-它是本书类型系统部分的收尾章节。前面几节已经讨论了 `ParamSpec`、`TypeVarTuple` 和旧式 `TypeVar` 的写法，PEP 695 把类型参数声明放进函数、类和类型别名现场。`Union` 和 `Self` 仍是各自独立的类型表达能力，不属于 PEP 695 的类型参数列表。
+它是本书类型系统部分的收尾章节。前面几章已经讨论了 `ParamSpec`、`TypeVarTuple` 和旧式 `TypeVar` 的写法，PEP 695 把类型参数声明放进函数、类和类型别名现场。`Union` 和 `Self` 仍是各自独立的类型表达能力，不属于 PEP 695 的类型参数列表。
 
 ## 2. 资料卡
 
@@ -30,10 +30,8 @@ from typing import Generic, TypeVar
 
 T = TypeVar("T")
 
-
 def first(items: list[T]) -> T:
     return items[0]
-
 
 class Box(Generic[T]):
     def __init__(self, value: T) -> None:
@@ -83,6 +81,12 @@ type Response[T] = dict[str, T] | list[T]
 ```python
 class TextBox[T: str]:
     ...
+
+class MyStr(str):
+    pass
+
+def bounded[Item: str](value: Item) -> Item:
+    return value
 ```
 
 约束写法：
@@ -90,11 +94,14 @@ class TextBox[T: str]:
 ```python
 class AnyStrBox[T: (str, bytes)]:
     ...
+
+def constrained[Item: (str, bytes)](value: Item) -> Item:
+    return value
 ```
 
 它们对应旧式 `TypeVar("T", bound=str)` 和 `TypeVar("T", str, bytes)`。
 
-bound 是上界，表示 T 必须是某个类型的子类型；constraints 是若干候选中的一个，不是“任意子类型都可以”。
+把 `MyStr` 定义为 `str` 的子类，给两个原样返回实参的泛型函数各传一次 `MyStr("a")`。两次调用都合法。差别在推断结果：上界允许保留 `MyStr`；候选约束会选定 `str`，调用者不能再靠返回类型访问子类独有的方法。 用 `type_lab.py` 里两条 `reveal_type` 语句对照，mypy 2.5.0 的检查目标设为 3.12。
 
 ## 7. 高级类型参数
 
@@ -105,11 +112,10 @@ class Array[*Shape]:
     ...
 ```
 
-`ParamSpec` 使用 `**`：
+下面只读签名，`ParamSpec` 使用 `**`：
 
 ```python
 from collections.abc import Callable
-
 
 def add_logging[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     ...
@@ -129,6 +135,8 @@ class Box[T]:
 不要再写：
 
 ```python
+from typing import Generic
+
 class Box[T](Generic[T]):
     ...
 ```
@@ -137,7 +145,7 @@ PEP 695 规定这种混用会产生运行时错误。
 
 ## 9. 迁移策略
 
-Python 3.12 之前不能解析 PEP 695 语法。多版本库需要继续使用旧写法，或在只给类型检查器读取的 stub 文件中尝试新语法。
+Python 3.12 之前不能解析 PEP 695 语法。多版本库需要继续使用旧写法，或在工具和目标版本都支持的独立存根中尝试新语法。
 
 Python 3.12 及以后，新代码可以优先写类型参数列表。迁移旧代码时要同步检查：
 
@@ -165,7 +173,13 @@ pep-book/examples/type_parameter_syntax_example.py
 .venv-3.11/bin/python pep-book/examples/type_parameter_syntax_example.py
 ```
 
-示例在 Python 3.11 下展示代码片段，在 Python 3.12 及以后会尝试编译 PEP 695 语法。
+示例在 3.11 确认 `SyntaxError`，在 3.12 及以上执行新声明，并核对 `Box.value` 为 42。
+
+### 从语法检查走到第一次调用
+
+同一段 `def first[Item](items: list[Item]) -> Item: ...` 在 3.11 编译就失败。把它缩进 `if sys.version_info >= (3, 12):` 也无济于事，整个文件得先能解析。示例特意把新语法放进字符串，分别验证编译失败和新解释器的真实调用。它不是建议库作者靠拼字符串发版。
+
+把 `first([3])` 赋给 `int`，mypy 以 3.12 为目标检查通过。换成 `first(["3"])`，推断结果变成 `str`，赋值处报 `assignment`。到这里才分别检验了语法、调用和类型关系。
 
 ## 11. 工程结论
 
@@ -173,19 +187,13 @@ PEP 695 改善的是泛型声明的局部性。类型参数写在声明位置，
 
 具体说，读者不必先到模块顶部找 `T = TypeVar("T")`，工具也能直接识别 `type Response[T] = ...` 是类型别名。
 
-## 12. 读完应能判断
+## 练习：能否在兼容分支中先用新声明？
 
-读完这一节，我们应该能判断：
+公共模块仍要在 3.11 导入。怎样逐步试用 3.12 写法？
 
-```text
-什么时候类型参数应该写进声明现场
-新语法和旧式 TypeVar/Generic 写法能否混用
-type 语句和普通赋值别名有什么区别
-Python 3.12 版本边界会怎样影响库代码迁移
-类型检查器版本、CI 版本和 Requires-Python 是否已经对齐
-```
+对照答案：公共模块先保留 `TypeVar`。若拆成独立的新版本模块，确保旧解释器不会导入或要求编译它，并在两版 CI 上验证打包和导入。存根同样要核对工具与目标版本。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 695: https://peps.python.org/pep-0695/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html

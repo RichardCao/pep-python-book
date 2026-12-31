@@ -1,10 +1,10 @@
-# 第 7 节 PEP 255：简单生成器
+# 第 7 章 PEP 255：简单生成器
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 255 的标题是 `Simple Generators`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.2。
 
-本节进入语言核心部分。前面几节讲 PEP 机制、风格、文档和兼容性；从这里开始，我们看 Python 语法如何改变控制流。
+本章进入语言核心部分。前面几章讲 PEP 机制、风格、文档和兼容性；从这里开始，我们看 Python 语法如何改变控制流。
 
 生成器的入口问题是 producer 和 consumer 之间如何分配状态，不只是少写几行代码。
 
@@ -37,7 +37,7 @@ PEP 255 的 Motivation 对比了几类旧方案。
 
 ## 4. 基本语义
 
-含有 `yield` 的函数是 generator function。
+在普通的 `def` 中，函数体自身含有 `yield` 就定义了生成器函数。`async def` 中有 `yield` 则是第 23 章的异步生成器。
 
 调用 generator function 时，函数体不会立即执行；调用返回 generator iterator。
 
@@ -47,7 +47,6 @@ PEP 255 的 Motivation 对比了几类旧方案。
 def demo():
     yield 1
     yield 2
-
 
 g = demo()
 print(next(g))
@@ -111,6 +110,12 @@ def inorder(node):
 
 手写 iterator 也能做到，但需要把调用栈状态搬进对象或列表。
 
+### 只借第一个节点
+
+在随书脚本 `simple_generator_example.py` 的 `main()` 里，把建树后的 `print(" ".join(inorder(tree)))` 那一行换成 `reader = inorder(tree)`，先别调用 `next`。树已经建好，遍历函数体还没开始。根 B 的左孩子是 A，右孩子是 D。第一次取值，B 先进入左边，A 的空左树立即结束，接着 A 在 `yield node.label` 处停下。B 仍保留着自己的 `node`，等左边结束再交出 B。D 尚未被访问。
+
+先把两个 `yield from` 各改写成 `for label in inorder(...): yield label`，这条取值路线不变。第 10 章会改掉一个条件：让调用者往里发送东西。
+
 ## 9. 设计取舍
 
 PEP 255 的一个争议点是继续使用 `def`。
@@ -134,11 +139,11 @@ PEP 255 把“可暂停函数”引入 Python。
 
 它解决 producer/consumer 状态分配问题，同时接入 iterator protocol。它还没有双向通信、可靠清理和委托语义。后续 PEP 342 和 PEP 380 会继续扩展这条线。
 
-## 练习
+## 练习：现在剪掉右枝
 
-1. 写一个生成器，逐行读取文件并在遇到空行时停止。
-2. 把一个手写 iterator 类改成 generator function。
-3. 找一个递归遍历问题，比较手写栈和生成器写法。
+在同一缩进下写 `print(next(reader))` 取到 A，再写 `tree.right = None` 和 `print(list(reader))`。还会得到哪些标签？
+
+对照答案：只剩 B。读右孩子的表达式还没执行；若调用前已经用 `list` 遍历完毕，修改树就不会改变那份列表。
 
 ## 参考资料
 
@@ -146,15 +151,3 @@ PEP 255 把“可暂停函数”引入 Python。
 - PEP 234: https://peps.python.org/pep-0234/
 - PEP 342: https://peps.python.org/pep-0342/
 - PEP 380: https://peps.python.org/pep-0380/
-
-## 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-什么时候 generator function 比一次性列表、callback 或手写 iterator 更合适
-调用含 yield 的函数时，为什么返回的是 generator iterator 而不是普通返回值
-生成器如何把局部变量、指令位置和求值栈留在暂停点
-consumer 提前停止时，资源清理是否会成为问题
-PEP 255 的能力边界在哪里，哪些问题要等 PEP 342 或 PEP 380
-```

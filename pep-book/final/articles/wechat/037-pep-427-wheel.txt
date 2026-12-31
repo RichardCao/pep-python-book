@@ -19,14 +19,14 @@ demo_pkg-0.1.0-py3-none-any.whl
 py3：Python 标签
 none：ABI 标签
 any：平台标签
-如果是带 C 扩展的 wheel，标签可能会变成更具体的组合，例如 CPython 版本、ABI、Linux 或 macOS 平台。安装器可以根据标签快速判断当前环境能不能安装它。
+如果是带 C 扩展的 wheel，标签可能会变成更具体的组合，例如 CPython 版本、ABI、Linux 或 macOS 平台。标签可以排除不匹配的候选，匹配后还要看 `Requires-Python` 等约束。
 wheel 里面有什么
 wheel 不是随便压个 ZIP。它至少会带一个 `.dist-info` 目录，里面包含元数据。
 常见文件：
 METADATA
 WHEEL
 RECORD
-`METADATA` 描述项目名、版本、依赖等信息。`WHEEL` 描述 wheel 格式版本、生成器和标签。`RECORD` 列出归档内文件，带哈希和大小信息。
+`METADATA` 描述项目名、版本、依赖等信息。`WHEEL` 描述 wheel 格式版本、生成器和标签。`RECORD` 列出归档内文件，带哈希和大小信息。 它自己的那行不记哈希和大小。
 PEP 427 还要求安装器校验 `RECORD` 里的哈希。这个细节让 wheel 同时服务安装速度和自动化安装流程。
 安装分两步：unpack 和 spread
 PEP 427 把安装过程拆成两个阶段。
@@ -38,11 +38,11 @@ PEP 427 明确提到：wheel 是安装格式，egg 更像可导入格式。
 从 ZIP 里直接 import 某些纯 Python wheel 在技术上可能可行，但 PEP 不鼓励这样做。wheel 的职责是交给安装器处理，而不是当运行时模块路径用。
 这个边界很重要。它让构建、分发、安装三件事可以拆开优化。
 今天怎么用
-日常项目里，你大概率通过这些命令接触 wheel：
+以下是命令示意。第一行要替换成你要安装的包名；后两行在可构建的项目根目录运行，分别需要环境里装有 pip 和 build：
 python -m pip install some-package
 python -m pip wheel .
 python -m build --wheel
-当项目依赖 C 扩展时，wheel 的价值会更明显。没有 wheel，用户机器上可能要装编译器、系统头文件和一堆平台依赖。有 wheel，安装器只要下载与当前环境匹配的构建产物。
+当项目依赖 C 扩展时，wheel 的价值会更明显。没有 wheel，用户机器上可能要装编译器、系统头文件和一堆平台依赖。有匹配的 wheel 可以免去本地编译，但仍可能依赖系统动态库。
 维护项目时要关注两件事：能否构建 wheel，以及 wheel 元数据是否准确。依赖、Python 版本要求、入口点、包数据都会进入安装体验。
 示例
 示例文件：

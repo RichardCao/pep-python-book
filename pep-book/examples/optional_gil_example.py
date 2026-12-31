@@ -1,5 +1,6 @@
 import concurrent.futures
 import sys
+import sysconfig
 import time
 
 
@@ -23,15 +24,18 @@ def cpu_task(size: int) -> int:
 def run_threads(workers: int, size: int) -> float:
     started = time.perf_counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(cpu_task, [size] * workers))
+        results = list(pool.map(cpu_task, [size] * 4))
+        assert len(set(results)) == 1
     return time.perf_counter() - started
 
 
 def main() -> None:
     print(sys.version.split()[0])
+    print("Py_GIL_DISABLED", sysconfig.get_config_var("Py_GIL_DISABLED"))
     print(gil_status())
-    elapsed = run_threads(workers=2, size=200_000)
-    print("threaded_cpu_seconds", f"{elapsed:.4f}")
+    for workers in (1, 2):
+        samples = [run_threads(workers, 200_000) for trial in range(3)]
+        print("workers", workers, "seconds", [round(value, 4) for value in samples])
 
 
 if __name__ == "__main__":

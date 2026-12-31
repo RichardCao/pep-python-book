@@ -1,12 +1,12 @@
-# 第 36 节 PEP 405：Python 虚拟环境
+# 第 36 章 PEP 405：Python 虚拟环境
 
-## 1. 本节问题
+## 1. 本章问题
 
 Python 项目里最容易失控的，往往是解释器环境：哪个项目装了哪个包，哪个脚本到底用的是哪个 Python。
 
 PEP 405 的标题是 `Python Virtual Environments`，目标版本是 Python 3.3。
 
-从本节开始，书稿进入“打包、依赖与项目结构”部分。venv 是这部分最底层的一块：先有可隔离的解释器环境，后面的 wheel、版本约束、构建后端才有稳定落点。
+从本章开始，书稿进入“打包、依赖与项目结构”部分。venv 是这部分最底层的一块：先有可隔离的解释器环境，后面的 wheel、版本约束、构建后端才有稳定落点。
 
 ## 2. 资料卡
 
@@ -49,7 +49,7 @@ print(sys.prefix)
 print(sys.base_prefix)
 ```
 
-`sys.prefix` 指向 venv，`sys.base_prefix` 指向基础解释器。
+在 CPython 3.11 的标准 `venv` 里，正常启动会加载 `site`，`sys.prefix` 指向虚拟环境，`sys.base_prefix` 指向基础解释器。加 `-S` 跳过 `site`，这两个值可能相同。CPython 3.14 改在路径初始化时设置前缀，同样的虚拟环境测试即使加 `-S` 也能看出区别。
 
 判断是否在 venv 中：
 
@@ -57,7 +57,7 @@ print(sys.base_prefix)
 in_venv = sys.prefix != sys.base_prefix
 ```
 
-这个判断常用于调试、工具输出和环境诊断。
+因此，拿第 43 章的 `-S` 实验诊断环境时，先记下 Python 版本和启动参数，再比较前缀。
 
 ## 5. 路径拆分
 
@@ -82,7 +82,7 @@ site-packages
 
 ## 6. activation 的角色
 
-激活脚本主要修改 shell 环境：
+以下命令以 Bash 和 POSIX 路径为例，假设当前目录已有要运行的 `app.py`。激活脚本主要修改 shell 环境：
 
 ```bash
 source .venv/bin/activate
@@ -113,7 +113,7 @@ include-system-site-packages = true
 
 ## 8. 多版本环境
 
-本项目允许在当前目录安装需要的 Python 版本，并通过 venv 切换版本。
+要并用两个版本，先准备好对应的基础解释器，再分别创建环境。激活已有环境不会就地升级其中的 Python。
 
 示例：
 
@@ -130,6 +130,18 @@ python3.12 -m venv .venv-3.12
 ```
 
 这比只依赖 `python` 命令更容易复现。
+
+### 装好了，导入却失败了
+
+接下来的教学项目叫 `reading-card`，可导入的模块叫 `card`。先不激活环境，直接在仓库根目录核对目标：
+
+```bash
+.venv-3.11/bin/python -c "import sys; print(sys.executable, sys.prefix, sys.base_prefix)"
+.venv-3.11/bin/python -m pip --version
+.venv-3.11/bin/python -m pip show packaging
+```
+
+第一行指明进程和环境，第二行列出这个解释器找到的 pip，第三行看本书示例依赖的安装位置。若终端里的 `pip show` 有结果，编辑器运行第二、三行却找不到包，先比较两边的 `sys.executable`。还没必要卸载任何东西。第 39 章另建临时环境，把这两个名字不同的发行包和模块放进去。
 
 ## 9. 示例
 
@@ -153,19 +165,13 @@ PEP 405 让虚拟环境成为标准库的一部分。它通过 `pyvenv.cfg` 和 
 
 PEP 405 是标准库 venv 的设计来源；当前互操作细节应同时看 Python `venv` 文档和 PyPA 的 Python Virtual Environments 规范。
 
-## 11. 读完应能判断
+## 练习：提示符显示已激活，仍有可能装错吗？
 
-读完这一节，我们应该能判断：
+脚本写死了另一个解释器的绝对路径，激活后它会跟着变吗？
 
-```text
-当前解释器是否运行在虚拟环境里
-pyvenv.cfg、sys.prefix、sys.base_prefix 分别说明什么
-激活脚本和直接调用 .venv/bin/python 的差别
-什么时候应该保持系统 site-packages 隔离
-多 Python 版本项目为什么要显式指定解释器路径
-```
+对照答案：不会。激活主要调整当前 shell 的搜索路径。用脚本实际调用的解释器查前缀和 `-m pip`，再决定是换入口还是换安装目标。
 
-## 12. 参考资料
+## 参考资料
 
 - PEP 405: https://peps.python.org/pep-0405/
 - Python venv docs: https://docs.python.org/3/library/venv.html

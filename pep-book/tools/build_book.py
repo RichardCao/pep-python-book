@@ -42,7 +42,10 @@ PROJECT_URL = "https://github.com/RichardCao/pep-python-book"
 BOOK_TITLE = "读懂 Python"
 BOOK_SUBTITLE = "从 PEP 看语言设计"
 BOOK_FULL_TITLE = f"{BOOK_TITLE}：{BOOK_SUBTITLE}"
-BUILD_DATE = "2026-07-13"
+EDITION = " / ".join(
+    line.split("：", 1)[1] for line in TITLE_FILE.read_text(encoding="utf-8").splitlines()
+    if line.startswith(("版本：", "生成日期："))
+)
 
 PAGE_WIDTH, PAGE_HEIGHT = A4
 FONT_REGULAR = "BookSans"
@@ -165,21 +168,36 @@ def build_markdown() -> str:
 
     title = read_text(TITLE_FILE).strip()
     preface = read_text(PREFACE_FILE).strip()
-    toc = read_text(TOC_FILE).strip()
+    contents = ['<a id="contents"></a>', "# 目录"]
+    for part in parts:
+        contents.append(f"### {part.title}")
+        for chapter in part.chapters:
+            contents.append(f"- [第 {chapter.number} 章 {chapter.title}](#chapter-{chapter.number}) · [练习](#exercise-{chapter.number})")
+    toc = "\n\n".join(contents)
 
     chunks: list[str] = [title, preface, toc]
     for part in parts:
         chunks.append(f"# {part.title}\n\n{part.intro}".strip())
         for chapter in part.chapters:
-            chunks.append(transform_chapter(chapter))
+            body = transform_chapter(chapter).replace(
+                "### 练习：", f'<a id="exercise-{chapter.number}"></a>\n\n### 练习：', 1
+            )
+            chunks.append(f'<a id="chapter-{chapter.number}"></a>\n\n{body}\n[返回目录](#contents)')
     return "\n\n".join(chunk.strip() for chunk in chunks if chunk.strip()) + "\n"
 
 
 def inline_markdown(text: str) -> str:
-    escaped = html.escape(text)
-    escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    spans = []
+
+    def protect(match: re.Match[str]) -> str:
+        spans.append(f"<code>{match[1]}</code>")
+        return f"\x00{len(spans) - 1}\x00"
+
+    escaped = re.sub(r"`([^`\n]+)`", protect, html.escape(text).replace("\x00", "\ufffd"))
+    escaped = re.sub(r"(?<!\()(https?://[a-zA-Z0-9./_#@-]+)(?=$|\s)", r'<a href="\1">\1</a>', escaped)
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
-    return escaped
+    return re.sub(r"\x00(\d+)\x00", lambda match: spans[int(match[1])], escaped)
 
 
 def split_table_row(line: str) -> list[str]:
@@ -188,7 +206,7 @@ def split_table_row(line: str) -> list[str]:
         stripped = stripped[1:]
     if stripped.endswith("|"):
         stripped = stripped[:-1]
-    return [cell.strip() for cell in stripped.split("|")]
+    return [cell.strip().replace(r"\|", "|") for cell in re.split(r"(?<!\\)\|", stripped)]
 
 
 def is_table_separator(line: str) -> bool:
@@ -274,6 +292,13 @@ def markdown_to_html(markdown: str) -> str:
             body.append("</tbody></table></div>")
             continue
 
+        if re.fullmatch(r'<a id="(?:contents|(?:chapter|exercise)-\d+)"></a>', line):
+            flush_paragraph()
+            close_list()
+            body.append(line)
+            i += 1
+            continue
+
         heading = re.match(r"^(#{1,6})\s+(.+)$", line)
         if heading:
             flush_paragraph()
@@ -286,7 +311,7 @@ def markdown_to_html(markdown: str) -> str:
             i += 1
             continue
 
-        list_item = re.match(r"^-\s+(.+)$", line)
+        list_item = re.match(r"^(?:-|\d+\.)\s+(.+)$", line)
         if list_item:
             flush_paragraph()
             if not in_list:
@@ -346,7 +371,8 @@ li {
   margin: 0.25em 0;
 }
 a {
-  color: #245f9e;
+  color: #145677;
+  overflow-wrap: anywhere;
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -401,6 +427,17 @@ th code {
 .chapter-title {
   break-before: page;
 }
+h2.chapter-title {border-top: 3px solid #226078; padding-top: 1em;}
+h3 {color: #174958;}
+h1, h2, h3, h4, p, li {overflow-wrap: anywhere;}
+h1, h2, h3, h4 {break-after: avoid;}
+pre, tr, li {break-inside: avoid;}
+pre.language-text {border-left: 3px solid #277367;}
+@media (max-width: 540px) {
+  main {padding: 24px 16px;}
+  h1:first-child {font-size: 1.8rem;}
+  table {min-width: 440px;}
+}
 @media print {
   body {
     background: white;
@@ -447,10 +484,13 @@ def register_pdf_fonts() -> None:
 
 def pdf_html(markdown: str, title: str) -> str:
     base = markdown_to_html(markdown)
+    if "<h3>练习：" in base:
+        base = base.replace("<h3>练习：", '<section class="exercise"><h3>练习：', 1)
+        base = base.replace("</main>", "</section></main>", 1)
     extra_css = """
 @page {
   size: A4;
-  margin: 25mm 22mm 25mm 22mm;
+  margin: 23mm 22mm 23mm 22mm;
 }
 body {
   background: white;
@@ -466,9 +506,22 @@ h1, h2.chapter-title, h1.part-title {
   break-before: auto;
 }
 pre {
+  padding: 9px 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+"""
+    extra_css += """
+p, li {font-size: 15px; line-height: 1.68; orphans: 2; widows: 2;}
+h2.chapter-title {margin: 0 0 1em;}
+h3 {margin-top: 1.3em;}
+.table-wrap {overflow: visible;}
+table {break-inside: avoid;}
+p:has(+ pre) {break-after: avoid;}
+.exercise {break-inside: avoid;}
+.exercise li {font-size: 13px; line-height: 1.5;}
+a {text-decoration: none;}
+pre code {font-size: 12px; line-height: 1.48;}
 """
     return base.replace("</style>", extra_css + "\n</style>").replace(
         f"<title>{html.escape(BOOK_FULL_TITLE)}</title>",
@@ -481,6 +534,8 @@ def chrome_to_pdf(html_path: Path, pdf_path: Path) -> None:
         [
             "google-chrome",
             "--headless",
+            f"--user-data-dir={html_path.parent / 'chrome'}",
+            "--disable-background-networking",
             "--disable-gpu",
             "--no-sandbox",
             "--no-pdf-header-footer",
@@ -488,6 +543,7 @@ def chrome_to_pdf(html_path: Path, pdf_path: Path) -> None:
             html_path.resolve().as_uri(),
         ],
         check=True,
+        timeout=90,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -523,7 +579,8 @@ def render_title_pdf(path: Path) -> None:
     c.setFont(FONT_REGULAR, 11)
     c.drawString(35 * mm, 156 * mm, f"{AUTHOR_NAME} / {AUTHOR_EMAIL}")
     c.drawString(35 * mm, 148 * mm, PROJECT_URL)
-    c.drawString(35 * mm, 140 * mm, f"电子书预发布版 / {BUILD_DATE}")
+    c.linkURL(PROJECT_URL, (35 * mm, 147 * mm, 142 * mm, 152 * mm))
+    c.drawString(35 * mm, 140 * mm, EDITION)
 
     c.setFillColor(colors.HexColor("#e2e8f0"))
     c.roundRect(116 * mm, 44 * mm, 60 * mm, 86 * mm, 6, fill=1, stroke=0)
@@ -531,10 +588,10 @@ def render_title_pdf(path: Path) -> None:
     c.setFont(FONT_MONO, 8)
     y = 116 * mm
     for line in [
-        "PEP Draft",
-        "Status: Accepted",
-        "Type: Standards",
-        "Python-Version: 3.x",
+        "PEP 343",
+        "Status: Final",
+        "Type: Standards Track",
+        "Python-Version: 2.5",
         "+ design notes",
         "- rejected syntax",
         "Rationale:",
@@ -612,7 +669,7 @@ def draw_toc_line(
     page_width = pdfmetrics.stringWidth(page_text, font_name, size)
     page_x = x + width - page_width
     title_max = page_x - title_x - 18 * mm
-    clean_title = fit_text(title, font_name, size, title_max)
+    clean_title = fit_text(title.replace("`", ""), font_name, size, title_max)
     c.drawString(title_x, y, clean_title)
     c.drawRightString(x + width, y, page_text)
 
@@ -674,13 +731,17 @@ def make_overlay(page_width: float, page_height: float, header: str, page_number
     c = canvas.Canvas(buffer, pagesize=(page_width, page_height))
     c.setFillColor(colors.HexColor("#64748b"))
     c.setFont(FONT_REGULAR, 8)
-    safe_header = fit_text(header, FONT_REGULAR, 8, page_width - 44 * mm)
+    show_return = header not in ("目录", "前言")
+    header = f"{header}  ·  {EDITION}"
+    safe_header = fit_text(header.replace("`", ""), FONT_REGULAR, 8, page_width - 44 * mm)
     c.drawRightString(page_width - 18 * mm, page_height - 11 * mm, safe_header)
     c.setStrokeColor(colors.HexColor("#e2e8f0"))
     c.setLineWidth(0.4)
     c.line(18 * mm, page_height - 15 * mm, page_width - 18 * mm, page_height - 15 * mm)
     c.setFillColor(colors.HexColor("#64748b"))
     c.drawRightString(page_width - 18 * mm, 10 * mm, str(page_number))
+    if show_return:
+        c.drawString(18 * mm, 10 * mm, "返回目录")
     c.save()
     buffer.seek(0)
     return PdfReader(buffer)
@@ -802,6 +863,19 @@ def build_pdf_book() -> None:
             overlay = make_overlay(width, height, header_by_page.get(index, ""), index)
             page.merge_page(overlay.pages[0])
 
+        writer.add_metadata({"/Title": f"{BOOK_FULL_TITLE} · {EDITION}", "/Author": AUTHOR_NAME})
+        writer.add_outline_item("前言", preface_start - 1)
+        writer.add_outline_item("目录", toc_start - 1)
+        part_outline = None
+        for segment in segments_with_starts:
+            label = segment.title.replace("`", "")
+            if segment.toc_level == 0:
+                part_outline = writer.add_outline_item(label, segment.start_page - 1)
+            else:
+                writer.add_outline_item(label, segment.start_page - 1, parent=part_outline)
+
+        for page_number in range(toc_start + toc_pages, len(writer.pages) + 1):
+            add_link(writer, page_number, (18 * mm, 6 * mm, 38 * mm, 14 * mm), toc_start)
         for link in toc_links:
             add_link(writer, link.toc_page, link.rect, link.target_page)
 

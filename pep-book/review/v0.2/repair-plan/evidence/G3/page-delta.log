@@ -1,0 +1,68 @@
+R00 vs final v0.2 245 253
+前言 3 2 -> 3 2
+目录 5 2 -> 5 2
+第一部分：读 PEP 之前 7 1 -> 7 1
+第 1 章 读 PEP 的方法 8 6 -> 8 6
+第 2 章 PEP 1：PEP 怎么工作 14 7 -> 14 7
+第 3 章 PEP 20：Pythonic 是怎样被说出来的 21 5 -> 21 6
+第 4 章 PEP 8：代码风格为什么是协作接口 26 5 -> 27 5
+第 5 章 PEP 257：文档字符串的长期习惯 31 5 -> 32 5
+第 6 章 PEP 387：兼容性如何约束语言演进 36 6 -> 37 6
+第二部分：控制流与语言表达 42 1 -> 43 1
+第 7 章 PEP 255：生成器让状态留在函数里 43 5 -> 44 5
+第 8 章 PEP 342：生成器开始接收值和异常 48 5 -> 49 5
+第 9 章 PEP 343：with 语句和清理协议 53 5 -> 54 5
+第 10 章 PEP 380：yield from 怎样拆生成器 58 5 -> 59 5
+第 11 章 PEP 318：装饰器把包装放回声明处 63 5 -> 64 5
+第 12 章 PEP 498：f-string 何时求值 68 5 -> 69 5
+第 13 章 PEP 572：海象表达式的争议和边界 73 5 -> 74 5
+第 14 章 PEP 570：位置专用参数怎样保护 API 78 5 -> 79 5
+第 15 章 PEP 634/635/636：结构化模式匹配 83 6 -> 84 6
+第 16 章 PEP 654：异常组和并发失败 89 5 -> 90 6
+第三部分：模块、导入与运行时 94 1 -> 96 1
+第 17 章 PEP 302：import hook 的旧入口 95 4 -> 97 5
+第 18 章 PEP 328：绝对导入与相对导入 99 4 -> 102 4
+第 19 章 PEP 420：namespace package 怎样拆开包 103 5 -> 106 5
+第 20 章 PEP 451：ModuleSpec 让导入过程有了对象 108 5 -> 111 5
+第 21 章 PEP 393：灵活字符串表示 113 4 -> 116 4
+第 22 章 PEP 492：async 和 await 成为语法 117 5 -> 120 5
+第 23 章 PEP 525/530：异步生成器与异步推导式 122 6 -> 125 5
+第 24 章 PEP 567：contextvars 和 async 上下文 128 6 -> 130 6
+第 25 章 PEP 703：可选 GIL 与 free-threaded Python 134 5 -> 136 5
+第四部分：类型系统的扩张 139 1 -> 141 1
+第 26 章 PEP 484：类型提示 140 5 -> 142 6
+第 27 章 PEP 526：变量注解 145 6 -> 148 6
+第 28 章 PEP 544：Protocol 和结构化子类型 151 5 -> 154 5
+第 29 章 PEP 585：内建集合也能写泛型 156 4 -> 159 4
+第 30 章 PEP 589：TypedDict 160 5 -> 163 6
+第 31 章 PEP 604：Union 类型的 | 写法 165 4 -> 169 4
+第 32 章 PEP 612：ParamSpec 和装饰器类型 169 4 -> 173 5
+第 33 章 PEP 646：可变长泛型 173 4 -> 178 4
+第 34 章 PEP 673：Self 类型 177 4 -> 182 5
+第 35 章 PEP 695：类型参数语法 181 5 -> 187 6
+第五部分：打包、构建与项目元数据 186 1 -> 193 1
+第 36 章 PEP 405：venv 和项目环境 187 5 -> 194 5
+第 37 章 PEP 427：wheel 格式 192 4 -> 199 4
+第 38 章 PEP 440/508：版本号与依赖说明 196 5 -> 203 5
+第 39 章 PEP 517/518：构建后端和 pyproject.toml 201 6 -> 208 6
+第 40 章 PEP 621：项目元数据 207 4 -> 214 4
+第 41 章 PEP 660：editable install 的现代接口 211 4 -> 218 4
+第 42 章 PEP 668：externally managed environment 215 3 -> 222 4
+第 43 章 PEP 723：脚本内联元数据 218 4 -> 226 4
+第 44 章 PEP 735/751：依赖组与 lock file 222 4 -> 230 4
+第六部分：发布节奏、治理与生态边界 226 1 -> 234 1
+第 45 章 PEP 13：Python 治理机制 227 3 -> 235 3
+第 46 章 PEP 602：年度发布周期 230 3 -> 238 3
+第七部分：失败的 PEP 也值得读 233 1 -> 241 1
+第 47 章 Rejected PEP 怎么读 234 4 -> 242 4
+第 48 章 Superseded PEP 怎么读 238 3 -> 246 3
+第 49 章 Withdrawn PEP 怎么读 241 2 -> 249 2
+第 50 章 两次 @ 提案，四份设计评审 243 3 -> 251 3
+70 str.format() 支持 __format__ 协议，但常有重复。以下短例用 value = 42 、name = "Ada" 、age = 8 ，date 取 datetime.date(2015, 8, 1) （先 import datetime ）： "The value is {value}.".format(value=value) f-string： f"The value is {value}." 它把表达式放在字符串出现的位置。 4.
+75 设 pattern 是带一个捕获组的正则表达式，data 是输入字符串。 group = pattern.search(data).group(1) if pattern.search(data) else None 命中时，条件和取组各搜一次；失配时只搜一次。用 := 保存搜索结果，两条路径都只搜一 次： if (match := pattern.search(data)) is not None: group = match.group(1) else
+76 4.3 comprehension 复用 设 items 是输入序列，normalize 返回处理结果或 None 。可先用 items = [0, None, 1] 和 normalize = lambda item: item 试试。 filtered = [ value for item in items if (value := normalize(item)) is not None ] 这类代码要注意复杂度。如果 comprehension 已
+166 这表示整体默认可以缺 key，但 name 必须存在。这个能力属于 PEP 589 之后的演进，当前细 节应看 typing specs 和 Python 文档。 7. 继承 TypedDict 可以继承 TypedDict： class BookBasedMovie(Movie): based_on: str 不能混合继承普通类。 字段类型不能在子类型里随意改写。 8. 结构兼容 TypedDict 使用结构兼容。 先看可写的必填项。假设来源的 name
+183 4. Self 写法 from typing import Self class Shape: def __init__(self, scale: float = 1.0) -> None: self.scale = scale @classmethod def from_config(cls, config: dict[str, float]) -> Self: return cls(config["scale"]) def set_scale(self
+191 10. 示例 文件： pep-book/examples/type_parameter_syntax_example.py 运行： .venv-3.11/bin/python pep-book/examples/type_parameter_syntax_example.py 示例在 3.11 确认 SyntaxError ，在 3.12 及以上执行新声明，并核对 Box.value 为 42。 从语法检查走到第一次调用 同一段 def first[Ite
+222 第 42 章 PEP 668：externally managed environment 1. 本章位置 PEP 405 让项目可以拥有自己的虚拟环境。PEP 668 从另一侧补上边界：系统 Python 由发行版 或外部包管理器维护时，Python 安装器不应该默认进去改文件。 PEP 668 的标题是 Marking Python base environments as "externally managed" 。 它和 PEP 405 共同描述环
+228 注释不会替你安装包 第 39 章实验最后生成另一份小脚本： # /// script # dependencies = ["packaging==26.4"] # /// import packaging print(packaging.__version__) 用普通解释器加 -S 隔离掉常规站点路径，这次实验在导入时报 ModuleNotFoundError 。本 轮直接用工作区的 CPython 3.11.13 运行却打印 26.2：能找到模块，不等

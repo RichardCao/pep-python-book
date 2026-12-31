@@ -1,6 +1,6 @@
-# 第 32 节 PEP 612：ParamSpec
+# 第 32 章 PEP 612：ParamSpec
 
-## 1. 本节问题
+## 1. 本章问题
 
 装饰器常常声称自己只是“包一层”，但类型检查器看到的可能是一段丢失参数信息的新函数。PEP 612 要解决的是：高阶函数怎样保留被包装 callable 的参数形状。
 
@@ -24,6 +24,9 @@ PEP 页面提示当前规范应看 typing specs。
 ## 3. Callable 的限制
 
 ```python
+from typing import Callable, TypeVar
+
+R = TypeVar("R")
 Callable[[int, str], bool]
 ```
 
@@ -47,7 +50,6 @@ from typing import Callable, ParamSpec, TypeVar
 P = ParamSpec("P")
 R = TypeVar("R")
 
-
 def trace(func: Callable[P, R]) -> Callable[P, R]:
     ...
 ```
@@ -58,7 +60,7 @@ def trace(func: Callable[P, R]) -> Callable[P, R]:
 
 ## 5. P.args 和 P.kwargs
 
-wrapper 内部：
+第 4 节只给出了签名。沿用那里的导入、`P` 和 `R`，这次把转发逻辑补全：
 
 ```python
 def trace(func: Callable[P, R]) -> Callable[P, R]:
@@ -76,14 +78,15 @@ def trace(func: Callable[P, R]) -> Callable[P, R]:
 `Concatenate` 表达参数列表前缀。
 
 ```python
+from typing import Concatenate
+
 class Request:
     ...
-
 
 Callable[Concatenate[Request, P], R]
 ```
 
-表示 callable 第一个参数是 `Request`，后面接参数列表 `P`。
+这里沿用前面的 `P`、`R` 和 `Callable`。调用者可以按位置先传 `Request`，再传 `P` 中的参数。这个前缀没有承诺参数名，不能指望只写 `request=...` 也能调用。
 
 这适合依赖注入装饰器。
 
@@ -101,6 +104,36 @@ Callable[Concatenate[X, P], R]
 ```
 
 不能像普通类型变量一样随便放进 `list[P]`。
+
+### 交换一次实参
+
+第 11 章的日志层需要转交实参时，最省力的类型写法是 `Callable[..., str]`。代价由下一位调用者承担。让两个包装器共享实现，区别只放在公开签名里。
+
+```python
+from functools import wraps
+from typing import Callable, ParamSpec
+
+Params = ParamSpec("Params")
+
+def format_pep(number: int, title: str) -> str:
+    return f"PEP {number}: {title}"
+
+def trace(func: Callable[Params, str]) -> Callable[Params, str]:
+    @wraps(func)
+    def call(*args: Params.args, **kwargs: Params.kwargs) -> str:
+        return func(*args, **kwargs)
+    return call
+
+def loose(func: Callable[..., str]) -> Callable[..., str]:
+    return trace(func)
+
+print(loose(format_pep)("ParamSpec", 612))
+print(trace(format_pep)("ParamSpec", 612))
+```
+
+两行都打印 `PEP ParamSpec: 612`，包装后的名字也都是 `format_pep`。先给 `trace` 正确的 `(612, "ParamSpec")`，检查通过；调换位置，mypy 在 `trace` 的调用上分别指出两个 `arg-type`，却放过了 `loose`。
+
+`wraps` 留下了 `__wrapped__` 等运行时线索，`inspect.signature` 默认可以沿这条线找到原签名。`ParamSpec` 则把一组参数从输入联到输出；没有它，检查器只能按宽泛的声明办事。两件事都没有给函数加上运行时验参。
 
 ## 8. 示例
 
@@ -135,19 +168,13 @@ ParamSpec 解决的是静态类型关系。
 
 签名保留效果，需要用 mypy、pyright 这类型检查器观察错误提示。
 
-## 10. 读完应能判断
+## 练习：删掉 wraps
 
-读完这一节，我们应该能判断：
+保留 `trace` 的类型签名，删掉 `@wraps(func)`。错序调用还会被发现吗？再执行 `print(trace(format_pep).__name__)`，名字是什么？
 
-```text
-Callable[..., R] 什么时候太松
-ParamSpec 表达的是参数列表而不是普通类型值
-P.args 和 P.kwargs 只能在哪类 wrapper 场景里使用
-Concatenate 适合表达哪种参数注入或剥离
-什么时候 callback Protocol 比 ParamSpec 更清楚
-```
+对照答案：静态约束还在。运行时现在看到的是 `call`，也不能再靠这个装饰器设置的回链取原签名。
 
-## 11. 参考资料
+## 参考资料
 
 - PEP 612: https://peps.python.org/pep-0612/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html

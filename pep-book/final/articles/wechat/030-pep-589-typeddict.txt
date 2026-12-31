@@ -36,7 +36,7 @@ print(type(m))
 isinstance(m, Movie)
 这不被支持。PEP 589 的理由很实际：字典值里可能有 `list[str]` 等 PEP 484 类型，运行时 `isinstance()` 本来就不能完整检查。
 total=False
-默认情况下，所有 key 都是 required。
+以下各段独立试验，沿用 `TypedDict` 的导入。这里两个键默认都必填。
 class Movie(TypedDict):
     name: str
     year: int
@@ -46,7 +46,7 @@ class PartialMovie(TypedDict, total=False):
     year: int
 这表示 `name` 和 `year` 都可以缺失。
 PEP 589 时代只有 `total` 这个粗粒度开关。后来的 typing 规范继续增加了更细粒度能力，比如 Required/NotRequired。
-例如现代写法可以表达“整体可选，但某些 key 必须存在”：
+Python 3.11 起可从 `typing` 导入 `Required`，表达“整体可选，但某些键必须存在”：
 from typing import Required, TypedDict
 class MoviePatch(TypedDict, total=False):
     name: Required[str]
@@ -85,6 +85,7 @@ TypedDict 给静态工具画结构边界。运行时校验仍要靠解析器、s
 .venv-3.11/bin/python pep-book/examples/typeddict_example.py
 示例展示 TypedDict 创建后仍是普通 `dict`，以及 `__annotations__` 中保存的 key 类型。
 PEP 589 是历史设计文档。TypedDict 的当前规范，包括 Required、NotRequired 等后续能力，应以 typing specs 和 Python `typing.TypedDict` 文档为准。
+第 15 篇的点击事件少了 y，TypedDict 可以在源码赋值处帮忙挑错。网络送来的普通字典仍要由程序核对。
 参考资料
 PEP 589: https://peps.python.org/pep-0589/
 Typing TypedDict spec: https://typing.python.org/en/latest/spec/typeddict.html

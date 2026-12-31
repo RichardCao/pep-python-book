@@ -1,10 +1,8 @@
-# 第 20 节 PEP 451：ModuleSpec
+# 第 20 章 PEP 451：ModuleSpec
 
-## 1. 本节位置
+## 1. 本章位置
 
-PEP 451 的标题是 `A ModuleSpec Type for the Import System`，目标版本是 Python 3.4。
-
-它继续整理 PEP 302 之后的导入系统，把模块导入信息集中到 `ModuleSpec` 对象中。
+查找器找到了模块，加载器怎么知道该从哪里读、它是不是包？PEP 451 在 Python 3.4 引入 `ModuleSpec`，把这份导入信息交给一个对象携带。
 
 ## 2. 资料卡
 
@@ -79,7 +77,7 @@ PEP 451 讨论的 location 是更具体的可定位资源；在 `ModuleSpec` 上
 
 ## 7. __spec__
 
-导入后的模块会有：
+在解释器里先执行 `import json as module`。查看这个模块的导入信息：
 
 ```python
 module.__spec__
@@ -97,7 +95,7 @@ module.__spec__.submodule_search_locations
 
 ## 8. create_module 和 exec_module
 
-PEP 451 配合现代 loader 协议：
+现代加载器的两个方法如下。这里列的是方法签名，不是独立的函数调用：
 
 ```python
 create_module(spec)
@@ -108,9 +106,24 @@ exec_module(module)
 
 这比旧 `load_module()` 更容易维护，因为 import machinery 可以统一设置模块属性和缓存行为。
 
+### 一次没能完成的导入
+
+假想你的插件在导入时要先装载字典，然后读一份损坏的配置。修好配置再试，字典需要重新装载吗？本章脚本用内存模块代替插件和字典，第一次故意让插件初始化失败。
+
+```text
+查找 broken → spec → 创建对象 → 先登记 broken
+  → 执行 broken → 导入 virtual → 登记、执行成功
+               → 抛 RuntimeError
+  → 移除 broken；保留 virtual
+```
+
+看 `exec_module` 开头的两行 `registered True`，它们说明在执行模块代码前，模块已经能用自己的名字找到自己。随后 `after failure False True` 按顺序查 `pep451_broken` 和 `pep451_virtual`。普通首次导入失败，撤掉的是失败模块的缓存项。依赖已经成功，甚至可能做过文件写入，导入系统不会替你撤销。
+
+如果字典反过来导入插件，它能拿到登记过的对象，却未必读得到插件稍后才定义的属性。面对“部分初始化”错误，我会先画出定义和读取的先后，再决定是否把共享定义移到第三个模块。
+
 ## 9. package 和 namespace package
 
-package 的 spec 会设置：
+包的 spec 用下面这个字段记录搜索位置。可接着查看 `module.__spec__.submodule_search_locations`：
 
 ```python
 submodule_search_locations
@@ -152,20 +165,15 @@ pep-book/examples/modulespec_example.py
 
 `ModuleSpec` 是 import 系统的计划对象。它让模块导入从隐式约定转向结构化数据。
 
-## 12. 读完应能判断
+## 练习：只重试失败的模块
 
-读完这一节，我们应该能判断：
+同一进程、尚未执行脚本的最终清理时，再导入一次损坏的插件。哪个模块会再次执行？
 
-```text
-ModuleSpec 描述的是模块本身还是导入计划
-origin、has_location、cached 和 __file__ 各自能说明什么
-什么时候应该检查 module.__spec__ 而不是只看 __file__
-create_module 和 exec_module 分别承担什么职责
-submodule_search_locations 如何描述 package 和 namespace package
-```
+对照答案：插件要重建，仍会报错；已成功的字典命中缓存。若主动重载、清理缓存或启动另一个进程，这个预测就不再适用。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 451: https://peps.python.org/pep-0451/
 - Python ModuleSpec: https://docs.python.org/3/library/importlib.html#importlib.machinery.ModuleSpec
 - Python import system: https://docs.python.org/3/reference/import.html
+- 加载与失败清理： https://docs.python.org/3.11/reference/import.html#loading

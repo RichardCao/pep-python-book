@@ -1,6 +1,6 @@
-# 第 41 节 PEP 660：editable install 也走 wheel 协议
+# 第 41 章 PEP 660：editable install 也走 wheel 协议
 
-## 1. 本节位置
+## 1. 本章位置
 
 上一组打包章节已经把 wheel、构建 backend 和项目元数据连起来。PEP 660 接着处理开发时最常见的一条命令：`pip install -e .`。
 
@@ -38,10 +38,8 @@ PEP 660 增加：
 def build_editable(wheel_directory, config_settings=None, metadata_directory=None):
     ...
 
-
 def get_requires_for_build_editable(config_settings=None):
     ...
-
 
 def prepare_metadata_for_build_editable(metadata_directory, config_settings=None):
     ...
@@ -73,6 +71,18 @@ backend 可以选择不同机制：
 
 frontend 不需要理解每种实现细节，只处理 backend 交付的 editable wheel。
 
+### 把三种改动分开验收
+
+`packaging_lab.py` 在临时环境中可编辑安装 `reading-card`。这里的 pip 是 26.1.2，后端转交给 setuptools 84.2.1。直接运行该环境的命令，避免终端命中另一份安装。
+
+| 改动 | 不重装就试 | 再次可编辑安装后 |
+| --- | --- | --- |
+| 把 card.py 的 first 改成 second | 新进程打印 second | 仍打印 second |
+| 把 read-card 更名为 new-card | 新入口不存在 | new-card 打印 second |
+| 增加 wheel==0.48.0 作为应用需求 | 导入 wheel 失败 | 可以读取版本 0.48.0 |
+
+实验特意从没有 wheel 包的环境起步。源码变了，指向源码的路径仍可用；入口文件要由安装器再生成，新增需求也得重新处理。长驻进程还可能持有第 17 章的模块缓存，不能拿一次文件保存当成热更新保证。
+
 ## 8. 示例
 
 文件：
@@ -93,19 +103,13 @@ pep-book/examples/editable_install_hooks_example.py
 
 PEP 660 把 editable install 纳入现代构建协议。用户仍使用 `pip install -e .`，backend 通过标准 hook 交付一次性 editable wheel。调试时应关注 backend 支持、源码路径映射、入口点和元数据一致性。
 
-## 10. 读完应能判断
+## 练习：发布包也改了吗？
 
-读完这一节，我们应该能判断：
+可编辑环境的新进程已经打印 `second`。现在另建一个空虚拟环境，装入第 39 章修改源码前打好的普通 wheel。启动新进程运行 `read-card`，会看到哪个词？
 
-```text
-editable install 为什么不能只靠把源码目录塞进 sys.path
-哪些改动通常能立即生效，哪些改动需要重新安装或重新构建
-editable wheel 为什么是临时通信产物，不能发布或缓存
-frontend 和 backend 在 editable install 中各自负责什么
-调试 `pip install -e .` 时应该先看 backend 支持、源码路径、入口点还是元数据
-```
+对照答案：在另一干净环境安装旧 wheel 仍得到 first。要把修改交付给用户，需要重新构建、按发行政策更新版本，再更新锁定记录。
 
-## 11. 参考资料
+## 参考资料
 
 - PEP 660: https://peps.python.org/pep-0660/
 - PEP 517: https://peps.python.org/pep-0517/

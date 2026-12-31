@@ -1,0 +1,17 @@
+2026-12-30 Codex，CPython 3.11.13，仓库根目录，以下片段均取自刊载文本，退出 0。
+W001:23–24 临时工作目录，预写 UTF-8 notes.txt 内容“测试”，exec 后断言 text == "测试" and f.closed，通过。
+W001:47–53、W002:102–110 联网，各用单独命名空间。复做：
+sed -n '47,53p' pep-book/final/articles/wechat/001-*.txt | .venv-3.11/bin/python -
+sed -n '102,110p' pep-book/final/articles/wechat/002-*.txt | .venv-3.11/bin/python -
+预期两次 status/type 合计相同，缺失 topic 归 none；不要求以后条数不变。实测：
+750
+status Final 377 Rejected 132 Withdrawn 75 Draft 53 Active 38 Deferred 36 Superseded 25 Accepted 13 Provisional 1
+type Standards Track 590 Informational 107 Process 53
+topic none 545 packaging 103 typing 47 release 27 governance 24 "governance, packaging" 2 "packaging, typing" 1 "governance, typing" 1
+I33 PEP 1 §PEP Editor Responsibilities & Workflow 明列特殊编号；3000 §PEP Numbering 分配专段。API created 3000=05-Apr-2006，517=30-Sep-2015。不能按编号推出提交先后。
+I34 PEP 1 §PEP Review & Resolution 的合入场景与 735 §Installing Dependency Groups 区分；PEP 209 页首 Withdrawn 的主体包括 sponsor，未给出撤回原因。联查 C01/C02/C49、W049。735 的三角色及落款与 C02 相同。
+urllib.request.urlopen 新增文献逐个读响应；首项另断言存在 id="pep-numbering"。
+https://peps.python.org/pep-3000/#pep-numbering 200
+https://peps.python.org/pep-0343/ 200
+https://peps.python.org/pep-0735/ 200
+https://discuss.python.org/t/39233/312 200

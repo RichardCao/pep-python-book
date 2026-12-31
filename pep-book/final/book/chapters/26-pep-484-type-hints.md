@@ -1,17 +1,16 @@
-# 第 26 节 PEP 484：类型提示
+# 第 26 章 PEP 484：类型提示
 
-## 1. 本节问题
+## 1. 本章问题
 
 前面我们看过运行时和并发模型。接下来进入类型系统：Python 仍然是动态语言，但大型项目需要让接口约定更容易被人和工具共同理解。
 
-类型提示最容易被误解成运行时门禁。写了 `x: int`，Python 就会拒绝字符串。
+“写了 `x: int`，Python 就会拒绝字符串。”这个猜想用一次调用就能检验。
 
 先看一个反例：
 
 ```python
 def add(x: int, y: int) -> int:
     return x + y
-
 
 print(add("a", "b"))
 ```
@@ -65,7 +64,6 @@ def repeat(text: str, count: int) -> str:
 ```python
 from typing import Any
 
-
 def dump(value: Any) -> str:
     return repr(value)
 ```
@@ -74,17 +72,43 @@ def dump(value: Any) -> str:
 
 这不是类型系统失败。它是渐进采用的前提。类型检查器遇到 `Any` 时，会在相关位置放宽检查。没有 `Any`，项目容易被迫在“全部精确”和“干脆不写”之间选择。
 
+### 同一个 3，写成数字还是字符串？
+
+```python
+from typing import Any
+
+def double(count: int) -> int:
+    return count * 2
+
+external: Any = "3"
+print(double(3), double("3"), double(external))
+```
+
+先执行，得到 `6 33 33`。再看 `type_lab.py` 第 26 章那一组：mypy 2.5.0 对直接传入字符串报 `arg-type`，却放过来自 `Any` 的同一个值。解释器用字符串的重复运算，连异常都没有留下。若把结果交给下游做结算，这一行看似顺利才麻烦。
+
+接第 15 章的事件时，先给输入标上 `object`，检查器就会拦住直接下标。但一旦用 `isinstance(raw, dict)` 确认它是字典，mypy 2.5.0 默认会把 `raw["x"]` 推断成 `Any`。试着把字段本身也标成 `object`：
+
+```python
+def double_x(raw: object) -> int:
+    if not isinstance(raw, dict) or "x" not in raw:
+        raise ValueError("missing x")
+    value: object = raw["x"]
+    if not isinstance(value, int):
+        raise ValueError("expected an integer")
+    return value * 2
+```
+
+删掉第二个 `if` 和它的异常分支，乘法就会触发 `operator` 诊断。保留它，字符串会在运行时被拒绝。这里的 `isinstance` 仍接受布尔值，第 30 章的坐标检查更严格。
+
 ## 5. Union、Optional 与有限分叉
 
-有些函数本来就允许多种输入，或者不总能返回有效值：
+有些函数允许多种输入，或者不总能返回有效值。这里只读签名，省略号不是函数实现：
 
 ```python
 from typing import Optional, Union
 
-
 def parse(raw: str) -> Optional[int]:
     ...
-
 
 def normalize(value: Union[str, bytes]) -> str:
     ...
@@ -99,9 +123,7 @@ def normalize(value: Union[str, bytes]) -> str:
 ```python
 from typing import TypeVar
 
-
 T = TypeVar("T")
-
 
 def first(items: list[T]) -> T:
     return items[0]
@@ -109,7 +131,7 @@ def first(items: list[T]) -> T:
 
 这里用的是现代 Python 写法。PEP 484 时代常见的是 `typing.List[T]`；内置集合支持 `list[T]` 是后续 PEP 585 带来的写法。
 
-`T` 表达的是：列表元素是什么类型，返回值就是什么类型。
+对非空列表，`T` 把静态元素类型和返回类型联系起来。传入空列表，取首项仍会抛 `IndexError`。
 
 这种关系如果只写在文档里，很容易和代码漂移。写进签名后，检查器有机会发现调用方的误解。
 
@@ -119,7 +141,6 @@ Python 里函数经常作为值传递。只说“这里需要一个函数”不�
 
 ```python
 from collections.abc import Callable
-
 
 def run(task: Callable[[str], int], name: str) -> int:
     return task(name)
@@ -168,19 +189,13 @@ pep-book/examples/type_hints_example.py
 
 运行后重点观察：注解存在时，普通运行时仍按 Python 原有语义执行；类型信息主要服务读者、IDE、检查器和文档工具。
 
-## 11. 读完应能判断
+## 练习：把输入换成列表
 
-读完这一节，我们应该能判断：
+`double([3])` 会抛异常吗？如果先把列表赋给 `Any` 呢？
 
-```text
-类型提示是否在表达协作边界，而不是装饰代码
-某个位置是否应该暂时使用 Any
-泛型是否表达了真实的输入输出关系
-复杂类型表达是否已经伤害可读性
-是否需要配合类型检查器让注解保持可信
-```
+对照答案：两次执行都得到 `[3, 3]`。直接传参违背静态约定，经 `Any` 则可能漏报。要拒绝列表，必须在运行时检查。
 
-## 12. 参考资料
+## 参考资料
 
 - PEP 484: https://peps.python.org/pep-0484/
 - Python typing documentation: https://docs.python.org/3/library/typing.html

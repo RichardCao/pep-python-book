@@ -1,0 +1,81 @@
+编号,优先级,章号或范围,基线定位,发现或待查风险,执行办法,复验条件,联查入口,执行状态,证据与新位置,复核人及日期
+I01,P0,C15,第3节第42行,守卫条件的表述易使读者关注后续分支,核对语言参考 8.6.3，分别给捕获分支和后继分支加守卫,两份完整代码分别编译，能指出合法顺序和报错位置,015 文章、示例与练习,已验收,F15-3/4、M15，两处 choose，错误落在 captured,Codex 2026-12-30
+I02,P0,C15,第4节两段 describe,缺 y 时旧版抛 KeyError，新版返回 unknown，重构的输入契约未交代,先决定保留原异常还是有意改变，正文给对照表,完整、缺键、多键和非映射四组输入都有两版预期及实测,C30、015 文章、模式匹配示例,已验收,logs/fences.txt 搜 C15 before 和 describe；S15、S30,Codex 2026-12-30
+I03,P0,C24,第9节第143至154行,将可序列化与可变映射两项延期归入被拒绝,逐项查 PEP 567 子节正文并核余下两项，注明当时处置与今日接口,各条能指向具体原段，区分整个 PEP 状态与备选方案的处置,C02、C47、C49、024 文章,已验收,S24，C24 §9；M24，logs/fences.txt,Codex 2026-12-30
+I04,P0,C44,第7至8节及 dependency_groups_lock_file_example.py,正文散列用占位符，脚本的包只有名字和版本，读者可能误用,区分结构节选与安装样本，核 pylock 规范、来源、散列与目标环境,凡声称可复装的示例须给出工具生成物和干净安装记录，节选标明省略项,C38–40、044 文章,已验收,C44 §6–8；P44、logs/clean-pack.txt 末段,Codex 2026-12-30
+I05,P0,工具,pep-book/tools/validate_outputs.py 第170和222行,final 检查无条件读取被忽略的旧修订清单,限定旧清单适用范围，用可入库的目录和示例引用核最终版完整性,仅用候选跟踪文件通过 final 校验，故意去掉一章或一个引用脚本能报错,.gitignore、README、CONTRIBUTING,已验收,logs/probes.txt，缺章及缺脚本均拦截；无旧清单的新环境通过,Codex 2026-12-30
+I06,P0,C38,requirements.txt 与 version_dependency_specifier_example.py 第5行,脚本直接依赖 packaging，安装清单漏列,列出直接依赖并标清示例、构建、静态检查各自的安装入口,从空环境按说明安装，运行脚本并核候选版本结果,038 文章、README、PYTHON_ENV,已验收,requirements.txt，R38、F38-1、干净环境 packaging 26.4,Codex 2026-12-30
+I07,P0,C04,pep8_import_layout_example.py 第10行及校验器第136行,外层20秒先于联网30秒超时，写文件还会改动数据目录,用本地小样本演示导入和输出，实时请求单独测，使用临时输出,断网跑基础校验，模拟请求超时能定位原因，运行前后对照跟踪文件,C01、C02、004 文章、README,已验收,R04 默认打印 2；probes 超时夹具；实网单测查询成功,Codex 2026-12-30
+I08,P0,发布,已提交 README 的 latest/download/full-book.pdf,上次核对发布附件名为 pep-python.pdf，本地存在未提交链接修正,收录本地差异，核标签、附件名、旧版链接和新版候选说明,每个声称已发布的链接可下载且内容摘要与所指版本相符,公众号介绍两处链接、GitHub 发布说明,已验收,README 及两处书介同指 v0.1.0；重新下载摘要匹配，见对比报告,Codex 2026-12-30
+I09,P0,构建,build_book.py 第45和526行、check_book_production.py 第18和29行,旧版日期、预发布字样和报告路径会随重建进入候选版,统一从版次元数据读取，分别记录生成日、来源复核日和报告,用两个不同版次参数试建，书名页、页眉、报告及检查对象指向各自版本,title.md、导读、README、风格处理记录,已验收,扉页和页眉共用 EDITION；probes 试建第二版次，生产检查核 PDF 元数据,Codex 2026-12-30
+I10,P1,C01 C09,首章练习1及第9章第4节,练习中的小节名与 PEP 343 不完全对应，语义翻译省略退出路径,定位 Rejected Options，补旧语法与协议选择，再重做退出轨迹,仅凭首章能回查原段，读第9章能解释返回值分离与异常路径,C08、C10、001 和 009 文章,已验收,C01 §1、C09 §3–4，M01/M09,Codex 2026-12-30
+I11,P1,C26–35,paramspec_example.py、variadic_generics_example.py、type_parameter_syntax_example.py,运行输出或跳过编译无法证明静态推断,各章选一对正反输入，加入检查器实测与目标解释器记录,报告逐项标注检查、编译、执行、预期失败与跳过，诊断对应指定行,C11、C15、026–035 文章,已验收,实验表 T26–35；3.11 和 3.12、3.14 解释器分开，详 logs,Codex 2026-12-30
+I12,P1,C16–50,后35章无独立练习栏，前15章缺统一反馈,只凭章末问题难以检验迁移能力,复核旧题，后35章逐章安排应用题，配解题线索或可核结果,50章各有可作答任务及反馈，查找题有出处，代码题说明失败条件,全书导读、题目索引、示例,已验收,readthrough 的 C01–50；每章练习及对照答案，反向校验见 probes,Codex 2026-12-30
+I13,P1,全书,50章重复读完应能判断，旧校验器硬查标题,通用问句和清单削弱连续阅读,先建立学习任务与引用的结构检查，再试行不同收尾，保留有用复习入口,从任意一章可找到结论、任务及依据，删掉必要入口能被检查发现,风格指南、validate_outputs.py、成书导读,已验收,blocks.csv 搜旧标题，专门练习替换同名结尾,Codex 2026-12-30
+I14,P1,C47–50,第47章至第50章,复盘容易把后续演化写成当年决策原因,按提案、决议、后续、作者推断四类查证，主案聚焦两次 @,四章各回答独立问题，终章案例可回查原始决议或明确材料缺口,C01、C02、C05、C12、C45、047–050 文章,已验收,S47–50、M50，撤回原因留空，原文和推断分列,Codex 2026-12-30
+I15,P1,电子书,旧 PDF 第93、141、190页及目录，整书 Markdown 目录,孤页、无书签、参考网址缺外链注释，整书目录暴露仓库路径,统一正文锚点和引用渲染，设置书签与分页规则，核对章与节称谓,重分页后按内容追查旧例，逐目标核链接，检查窄屏和跨页代码,toc.md、build_book.py、MD、HTML、PDF,已验收,pages.csv、对比报告：新 p.88、133、180，书签和窄屏复查,Codex 2026-12-30
+I16,P1,C25 C35 C38–46,旧版时效说明及 Python 3.11 示例环境,历史时间点和当前工具行为可能在重修时混用,为每个时间敏感判断记录版本、文档与执行日期，冻结前复查,旧结论有历史日期，新结论有指定版本与实测依据或适用限制,C06、C12、C17、C21、C27、涉及文章与导读,已验收,S25、35、38–46，版本与支持状态见各章及技术记录,Codex 2026-12-30
+I17,P1,全书,正文机制图缺口及配套代码,复杂时序只靠清单，读者难以追踪执行与控制权,先试排资源退出、导入、任务上下文、构建流程图，图中步骤对应日志或原文,能从图中找到异常路径并回到案例，纯文字入口与窄屏可读,C09、C20、C24、C39、构建器,已验收,C09、20、24、39 的路径图与对应实验；纯文本保留可复制入口,Codex 2026-12-30
+I18,P1,C28,原第7节泛型 Reader,只读协议使用不变类型变量且脚本异质列表使检查器推断成 object,标明协变和资源列表类型,mypy 检查四个脚本通过,028 文章,已验收,C28 §7 和 logs/clean-type.txt；四个脚本另跑见报告,Codex 2026-12-30
+I19,P1,全书及文章,评分规则第47行,完整逐句溯源与非独立片段的语境证明尚缺,沿 blocks.csv 对照原稿和当前规范逐条复验,每章均有全量证据后重新打分,50章及50篇,已验收,repair-plan/evidence/claims.csv、scores.csv、G3/signoff.log；双稿及元信息10209项对读、355项字段核对、261项导航，待核0；案头复核非外审,Codex 2026-12-30
+I20,P0,C10,v0.2 源稿 L54 / PDF p.59,blocker：“若子迭代器支持 throw()，将异常送入子迭代器”漏掉 GeneratorExit，它走子 close；上行也要把 send(None) 单列为 next。,区分委托时的退出信号与普通异常,记录子迭代器调用顺序：next、next、send、throw、close；外层最后收到 GeneratorExit,010:38、46 同样泛化；回扫 C08,已验收,chapter-audit/README.md C10；PEP 380 · Proposal / Formal Semantics；探针 C10；repair-plan/evidence/C10.md L55,Codex 2026-12-30
+I21,P0,C11,v0.2 源稿 L52 / PDF p.64,blocker：“等价于”对应用顺序成立，对绑定过程不成立。装饰器执行时原函数并未先绑定给 func；手写展开却已绑定，装饰器读全局同名变量时能观察到差异。,将嵌套调用的等价范围限定为应用顺序,让装饰器观察旧同名全局值；语法版可见旧值，手写版可见新函数,011:48、92 同样写等价；联查 C32,已验收,chapter-audit/README.md C11；语言参考 · Function definitions；探针 C11；repair-plan/evidence/C11.md L63,Codex 2026-12-30
+I22,P0,C12,v0.2 源稿 L70 / PDF p.69,blocker：从 expensive() 直接转到参数机制会暗示它也能推迟实参求值。关闭 DEBUG 时，换成占位符仍会调用一次，延迟的只是格式化。,分离延迟格式化与跳过昂贵计算,关闭 DEBUG，三条路径对昂贵函数的调用数分别是 1、1、0,012:36 同样易误导；联查 C48,已验收,chapter-audit/README.md C12；Logging guide · Optimization；探针 C12；repair-plan/evidence/C12.md L75,Codex 2026-12-30
+I23,P0,C13,v0.2 源稿 L45 / PDF p.74,blocker：正则改写漏了未命中路径。原式将 group 设为 None，改写后可能保留旧值或根本没绑定，成功用例测不出。,补未匹配分支，明确只有命中才会查两遍,令 group 初值为 old 并令正则失配；改前、改后都必须设为 None,013:22–30 普通赋值保留 else，海象版漏掉；联查 C15,已验收,chapter-audit/README.md C13；F13-2/3；探针 C13；repair-plan/evidence/C13.md L50,Codex 2026-12-30
+I24,P0,C16,v0.2 源稿 L147 / PDF p.92,blocker：“except* block 中禁止”过宽。不能用跳转离开处理子句，但子句内自己创建的循环能 break 和 continue。嵌套异常树的答案成立。,按跳转是否离开处理子句解释限制,内层循环可 break、continue；试图跳出处理子句要编译失败,016:72 同样泛化；联查 C22,已验收,chapter-audit/README.md C16；语言参考 · except*；asyncio.TaskGroup；探针 C16；repair-plan/evidence/C16.md L147,Codex 2026-12-30
+I25,P0,C17,v0.2 源稿 L56 / PDF p.96,blocker：“导入开始时，解释器会先遍历它”与第 121 行冲突。正常导入先看 sys.modules，未命中才询问元路径查找器；值为 None 又不同。,明确模块缓存检查在元路径搜索之前,查找器列表为空但缓存命中仍成功；显式 None 报 ModuleNotFoundError,017:24 同样写先问 finder；联查 C18、C20,已验收,chapter-audit/README.md C17；语言参考 · The module cache / The meta path；探针 C17；repair-plan/evidence/C17.md L54,Codex 2026-12-30
+I26,P0,C18,v0.2 源稿 L65 / PDF p.100,blocker：“从 sys.path 可达”错误限定了绝对导入。绝对指从顶层名字开始，不要求目录可达；内置模块及上一章的内存模块均是反例。,按名字起点定义绝对导入，而非按搜索路径定义,用 C17 内存模块和内置 sys 说明不依赖 sys.path；再运行双入口例,018:32 同样把顶层归给 sys.path；联查 C17,已验收,chapter-audit/README.md C18；语言参考 · Searching；C17 内存模块；探针 C18；repair-plan/evidence/C18.md L63,Codex 2026-12-30
+I27,P0,C26,v0.2 源稿 L89 / PDF p.142,"blocker：object 能阻止直接下标，却不能保证检查器逼你核实每个字段。mypy 2.5.0 默认模式经 isinstance(raw, dict) 收窄后，raw[""x""] 是 Any，直接乘二通过。",说明 object 收窄为未参数化 dict 的精度损失,默认 mypy 对下标推断 Any；将字段另标 object 后，未经收窄的乘法应报错,026 以 add 为例，未见同一 raw 断言；联查 C30,已验收,chapter-audit/README.md C26；T26；补测 C26；第 30 章入口；repair-plan/evidence/C26.md L89,Codex 2026-12-30
+I28,P0,C27,v0.2 源稿 L38 / PDF p.146,"blocker：“AST 不能直接表达”需区别历史限制和现行解析选项。3.11 的 ast.parse(..., type_comments=True) 能取到 Assign.type_comment 的字符串，但不是 AnnAssign 节点。局部未绑定和两版注解时机正确。",限定 AST 的历史与解析选项,默认 type_comment 为 None，打开 type_comments 后取得 List[int]；不混同 AnnAssign,027:8 说不好处理，未说不能；联查 C26,已验收,chapter-audit/README.md C27；ast.parse；探针 C27；F27-8；repair-plan/evidence/C27.md L44,Codex 2026-12-30
+I29,P0,C30,v0.2 源稿 L146 / PDF p.163,blocker：“value type 是 invariant”只适用于这里的可写项。目标为 ReadOnly 的字段允许相应子类型，不能把不变性写成所有 TypedDict 字段的现行规则。,把值不变性限定在可写项,只读目标 object 接受来源 str；改成可写目标的同一赋值应失败,030:55 后讲继承与 dict，未见同一断言；联查 C28,已验收,chapter-audit/README.md C30；Typing spec · Subtyping between TypedDict types；C30；T30；补测 C30；repair-plan/evidence/C30.md L149,Codex 2026-12-30
+I30,P0,C34,v0.2 源稿 L76 / PDF p.178,blocker：按前文执行，重定义 Shape 不会改变已定义 Circle 的基类，找不到 from_config；即使重建子类，Circle.from_config() 仍遗漏必填 config。,先定义带工厂的 Shape，再声明 Circle；提供 config,按书中顺序调用 Circle.from_config 并给 scale，所得对象是 Circle；保留错误工厂反例,034:45–51 也重新定义基类，调用用省略号；联查 self_type_example.py,已验收,chapter-audit/README.md C34；探针 C34；self_type_example.py；T34；repair-plan/evidence/C34.md L74,Codex 2026-12-30
+I31,P0,C38,v0.2 源稿 L64 / PDF p.197,blocker：并列说两个版本“不能直接当作”公共版本，混淆了非规范拼法与本地段。1.0.0-alpha 本身能按公共预发布版本解析，规范化为 1.0.0a0；1.0.0+build 才带本地段。,拆分规范化和本地段两种情形,核对两项的规范形式、public 和 local，分别得到 1.0.0a0 / None 与 1.0.0 / build,038:33 有类似概括；联查 C37、C39,已验收,chapter-audit/README.md C38；PyPA · Pre-release separators / spelling / Implicit pre-release number；探针 C38；repair-plan/evidence/C38.md L74,Codex 2026-12-30
+I32,P0,C35、全书渲染,改前 HTML 及二轮首次重建 PDF 第190页,blocker：行内泛型函数签名被当作 Markdown 链接，丢失参数并产生伪 URI,先保护行内代码再处理链接，保留含代码的链接标题；负测检查签名,HTML、PDF 保留签名，目录第31章及全部锚点可达，伪 URI 消失,C31、C33、C35、C42；构建与成书检查工具,已验收,repair-plan/evidence/G3-before-I32/negative.log；G3-I32-first/production.log；G3/inline.log、navigation.log、production.log；最终PDF第191页,Codex 2026-12-30
+I33,P0,W001,原文章 L10,blocker：断言编号只说明提交顺序,用特殊号段说明编号用于检索,3000 的创建早于 517；查 3000 的 PEP Numbering 和 1 的编辑职责,C01、C02、W002、C50,已验收,repair-plan/evidence/C01.md；G1-01.log,Codex 2026-12-30
+I34,P0,W002,原文章 L70、72,blocker：把 Final 解释成一律合入主线且将撤回主体限于作者,区分语言实现和生态规范并补发起方,735 的 Final 不列工具支持；209 页首不能证明撤回原因,C01、C02、C49、W001、W049,已验收,repair-plan/evidence/C02.md；G1-01.log,Codex 2026-12-30
+I35,P0,W003,原文章 L24、37,blocker：引用频率无根据；协议和约定名对立,改为 PEP 8 实际引用和管理器协议,PEP 8 一致性小节可回查；with 仍按协议名找方法,C03、C04、C09、W004,已验收,repair-plan/evidence/C03.md；G1-03.log,Codex 2026-12-30
+I36,P0,W004,原文章 L29、48–49、82,blocker：未限定名称改写范围；双端下划线不一定是方法；联网条件自相矛盾,修正名称与联网条件，注明示意依赖和分组,模块与类内 __value 不同且 __doc__ 未改；两种联网入口都发请求,C03、C04、C05、W003、W005,已验收,repair-plan/evidence/C04.md；G1-03.log,Codex 2026-12-30
+I37,P0,W005,原文章 L50–54、66–69、77–78,blocker：示例未说明空行被省且 Path 未导入、读函数无实现,注明补空行规则，给出可运行的文件读取,独立执行读到 UTF-8 文本并与书中函数相同；复查正常与优化模式,C04、C05、W004、W006,已验收,repair-plan/evidence/C05.md；G1-03.log,Codex 2026-12-30
+I38,P0,C06、W006,首条告警及配套 L57–66,blocker：驱动代导入 warnings，原片段单跑 NameError；文中缺调用层,书稿补导入，文章给函数宿主和 -Wd 指令,移除驱动的隐式导入；独立运行并核告警指向调用方,C05、C07、387及411状态,已验收,repair-plan/evidence/G1-06.log；G3/fences.log；C06.md,Codex 2026-12-30
+I39,P0,C08、W008,生成器上下文管理器,blocker：驱动代导入装饰器，原片段单跑 NameError,两稿均补 contextlib 导入并撤销预置,从空作用域定义并在块内抛错，文件关闭且异常传播,C07、C09及W009,已验收,repair-plan/evidence/G1-06.log；G3/fences.log；C08.md,Codex 2026-12-30
+I40,P0,W007、W009、W010,文章007 L19、34；009 L18、36；010 L37、89、91,blocker：回调和生成器签名混淆；非空值与非 None 混用；异步宿主缺失,区分伪代码、给出宿主和可迭代条件、补假值,0、空串和False可透传；分别调用两个producer和两个协程宿主,C07至C10、W008、C22,已验收,repair-plan/evidence/G1-06.log；C07.md、C09.md、C10.md,Codex 2026-12-30
+I41,P0,C11、W011,文章L12、56、74,blocker：函数名出现次数错误且装饰器不一定换对象；候选语法未警示,补宿主且限定赋值行计数,两种旧候选分别编译失败；恒等装饰器和wrapper均验证,C10、C12、C32,已验收,repair-plan/evidence/C11.md；G1-11.log,Codex 2026-12-30
+I42,P0,C12、C48,文末最后一行和 C12 的参数示意,blocker：重复文献和缺省前置变量,各删重复文献一条；给定格式化操作数,保留所有不同网址；重建及回测格式化和模板,C11、C13、C47、C49、W012,已验收,repair-plan/evidence/C12.md、C48.md；G1-11.log,Codex 2026-12-30
+I43,P0,C13、W013,文章L62,blocker：不用赋值表达式未必只能重复或改循环,补map途径及两端宿主,0不应过滤；失配回归与空输入对照，分清记号和语句,C12、C14、C15、W014、W015,已验收,repair-plan/evidence/C13.md；G1-11.log,Codex 2026-12-30
+I44,P0,W016,文章 L68–70,blocker：处理单个和组的二分歧义,指出普通except也能整组捕获,试全匹配和只剩OSError的两路,C15至C17,已验收,repair-plan/evidence/G1-16.log、G3/fences.log,Codex 2026-12-30
+I45,P0,W017,文章 L41–50,blocker：把导入属性放在登记之后且把路径查找当必经,限定普通首次导入并调整顺序,内存查找器设置spec时未登记、执行时已登记,C17、C18、C20,已验收,repair-plan/evidence/G1-16.log；3.11 import Loading,Codex 2026-12-30
+I46,P0,C19、W019,与动态路径示例相邻,blocker：未说明第三级项目布局和sys；只约束下级目录的初始化标志,补项目树和宿主前置,路径2变3并能导入gamma,C18至C20,已验收,repair-plan/evidence/G1-16.log、G3/examples.log,Codex 2026-12-30
+I47,P0,C20、W020,文章 L55、70,blocker：查到spec不等于能成功执行，False True并非最后一行,标出失败阶段和观察位置并说明字段宿主,确认json是包且失败后仍有三行依赖信息,C17、C19、C21,已验收,repair-plan/evidence/G1-16.log、G3/examples.log,Codex 2026-12-30
+I48,P1,W021,宽度表,表的索引易误读为逐字符选择,说明按整串最大码点,调换A和表情不改变宽度,C21,已验收,repair-plan/evidence/G1-21.log；PEP 393,Codex 2026-12-30
+I49,P0,C22、W022,await 和警告,blocker：暗示必暂停、未等待必报警,限定等待及回收条件,同步返回且显式关闭不报警,C23,已验收,repair-plan/evidence/G1-21.log；G3/fences.log,Codex 2026-12-30
+I50,P0,C23、W023,异步迭代,blocker：未区分调用和推进并省略宿主,补等待条件与清理版本,等待前未进入事务而退出后已释放,C22、C24,已验收,repair-plan/evidence/G1-21.log,Codex 2026-12-30
+I51,P0,C24、W024,局部示例,blocker：缺导入和函数绑定、误导可变对象安全性,撤隐藏预置并补安全边界,串值和两种默认值均已验证,C23、C25,已验收,repair-plan/evidence/G1-21.log；G3/fences.log,Codex 2026-12-30
+I52,P1,C25,样本表,旧中位数无逐次原始记录,换成本次有原始记录的样本,四组分别取排序第二位,C24,已验收,repair-plan/evidence/G1-25-sample.log,Codex 2026-12-30
+I53,P1,C26、W026,泛型与签名,未注明非空前提及省略号用途,分开示意签名和可调用实现,空表报IndexError,C25、C27,已验收,repair-plan/evidence/G1-26.log,Codex 2026-12-30
+I54,P1,C27、W027,变量注解,未区分调用和定义、缺绑定,明确新模块、实例和解包宿主,局部读取仅调用时报错,C26、C28,已验收,repair-plan/evidence/G1-26.log,Codex 2026-12-30
+I55,P1,C28、W028,协议,示例缺基类、obj和读写限制,补齐类、实例并区分派生协议,普通连接通过检查,C27、C29,已验收,repair-plan/evidence/G1-26.log,Codex 2026-12-30
+I56,P1,C29、W029,泛型别名,value和检查目标未给全,明确列表样本、签名示意,参数化检查报TypeError,C28、C30,已验收,repair-plan/evidence/G1-26.log,Codex 2026-12-30
+I57,P1,C30、W030,键必需性,缺导入版本、重名示例混读,分开试验并标明3.11门槛,构造时仍能漏掉必填键,C29、C31,已验收,repair-plan/evidence/G1-26.log,Codex 2026-12-30
+I58,P1,C31、W031,联合类型,缺typing与替身T,撤隐式T并补导入说明,整数短路而空表报错,C30、C32,已验收,repair-plan/evidence/G1-31.log,Codex 2026-12-30
+I59,P1,C32、W032,装饰器,可调用实例不保证有函数名,增加名称回退和删装饰器对照,无名可调用对象仍能转发,C31、C33,已验收,repair-plan/evidence/G1-31.log,Codex 2026-12-30
+I60,P1,C33、W033,可变参数,类型示意与可执行示例混淆,标出占位符和所需导入,展开声明能加载,C32、C34,已验收,repair-plan/evidence/G1-31.log,Codex 2026-12-30
+I61,P1,C34、W034,Self,签名示意及scale未赋值,补返回实现、属性初始化前提,同尺度比较为真,C33、C35,已验收,repair-plan/evidence/G1-31.log,Codex 2026-12-30
+I62,P1,C35、W035,类型参数,混用反例由测试器补导入,反例自带导入并指明推断案例,3.12定义类时如期TypeError,C34、C36,已验收,repair-plan/evidence/G3/fences.log；G3/typing.log,Codex 2026-12-30
+I63,P1,C36、W036,激活,命令省略宿主及基础版本,标出Bash路径和原始解释器,两版-S前缀对照不同,C35、C37,已验收,repair-plan/evidence/G1-36.log,Codex 2026-12-30
+I64,P1,C37、W037,标签与清单,匹配标签不足以断言可安装,限定兼容条件并指出清单自身例外,实测两组标签一收一拒,C36、C38,已验收,repair-plan/evidence/G1-36.log,Codex 2026-12-30
+I65,P1,C38、W038,版本比较,字典序结论不明确且extras易与依赖组混读,并列两种顺序与组的用途,兼容约束、标记及需求均已解析,C37、C39,已验收,repair-plan/evidence/G1-36.log,Codex 2026-12-30
+I66,P1,C39、W039,构建钩子,默认后端和直接执行旧命令混读,区分回退路径与可选钩子,四个TOML片段可分别解析,C38、C40,已验收,repair-plan/evidence/G1-36.log,Codex 2026-12-30
+I67,P1,C40、W040,元数据,多个同名表容易直接拼接,明确节选和extra的发布去向,重复表实测解析失败,C39、C41,已验收,repair-plan/evidence/G1-36.log,Codex 2026-12-30
+I68,P1,C41、W041,源码更新,未限制导入缓存,限定新进程与可能需要重建的改动,新进程可见second而旧包仍为first,C40、C42,已验收,repair-plan/evidence/G3/packaging.log,Codex 2026-12-30
+I69,P1,C42、W042,标记查询,驱动隐式预置sysconfig,加显式导入并说明-S前提,查询路径与项目目录不同,C41、C43,已验收,repair-plan/evidence/G1-41.log,Codex 2026-12-30
+I70,P0,C43、W043,元数据块,blocker：配套块缩进使工具读不到,移到行首并对照工作区和隔离环境,旧段返回None，新段解析两项依赖，断供后解析依赖失败,C42、C44,已验收,repair-plan/evidence/G1-41.log,Codex 2026-12-30
+I71,P1,C44、W044,依赖组和文件头,片段重名和锁字段不完整,标明替换项和必填字段,TOML片段分开解析成功,C43、C45,已验收,repair-plan/evidence/G1-41.log,Codex 2026-12-30
+I72,P1,C45、W045,治理字段,Resolution重复且Delegate不是完整字段名,去重并恢复PEP-Delegate,保留一项Resolution并复算五票门槛,C44、C46,已验收,repair-plan/evidence/G1-41.log,Codex 2026-12-30
+I73,P1,C46、W046,发布起点,发布间隔与开发时长混读,写清起点及重叠,页首目标3.9,C45、C47,已验收,repair-plan/evidence/G1-46.log,Codex 2026-12-30
+I74,P1,C47、W047,失败方案,四篇状态容易混读,明确三拒一替代,204示意无法编译,C46、C48,已验收,repair-plan/evidence/G1-46.log,Codex 2026-12-30
+I75,P1,C48、W048,替代关系,旧提案链接不保证新接口稳定,将原因改成待查问题,215明确指向292,C47、C49,已验收,repair-plan/evidence/G1-46.log,Codex 2026-12-30
+I76,P1,C49、W049,撤回记录,把动机猜想写得像定论,按样本主题列举并保留空白,四案均撤回但不能由此推定原因,C48、C50,已验收,repair-plan/evidence/G1-46.log,Codex 2026-12-30
+I77,P1,C50、W050,历史语法,暗示后续机制均为替代而设计,区分现行行为和个人推断,列表相乘失败，类无自动属性说明,C49、C50,已验收,repair-plan/evidence/G1-46.log,Codex 2026-12-30
+I78,P1,目录和排版,导读和版面约定,旧版导读长度与制作要求不符且页序回跳说明过期,补足七段导读并改写版面约定,逐段检查150至300字符及目录和页脚,全书,已验收,repair-plan/check_round.py；G3/targets.log,Codex 2026-12-30
+I79,P1,介绍稿,编号及下载说明,旧稿仍将编号等同时间顺序,改用检索用途并标出旧下载版本,旧附件可达且不指称候选已发布,C01、W001,已验收,repair-plan/evidence/G1-meta.log；G1-01.log,Codex 2026-12-30
+I80,P0,W043、校验器,脚本元数据与标题识别,blocker：正确的行首元数据被误报为Markdown标题,限定识别完整脚本块并对照刊载元数据和非法输入,实际两项依赖可读且标题与损坏块仍被拦截，双构建严格校验通过,C43、W043、全部文章,已验收,repair-plan/evidence/G3/negative-I80.log、articles.log、validation.log,Codex 2026-12-30

@@ -21,12 +21,12 @@ PEP 342 的 Motivation 指出，PEP 255 的生成器“几乎是 coroutine，但
 try/finally 里的清理还不够可靠。
 如果只做 producer，这些问题不明显。
 一旦要写事件循环、协作式调度、异步 I/O，这些缺口马上出现。任务需要把控制权交给 scheduler，稍后再收到结果继续执行。
-PEP 342 里的例子已经接近后来 async 代码的形状：
+把 PEP 342 的例子略作简化。下面一行在生成器函数体内，读操作由调度器接手，三个名字由外层提供：
 data = (yield nonblocking_read(sock, nbytes))
 现在看这行，会觉得像 `await` 的祖先。
 `yield` 变成表达式
 PEP 255 中，`yield` 是 statement。
-PEP 342 后，它可以出现在赋值右侧：
+PEP 342 后，它可以出现在生成器函数的赋值右侧：
 value = yield total
 这行有两个方向。
 `yield total` 把 `total` 交出去。
@@ -62,7 +62,7 @@ def worker():
 外部可以：
 g = worker()
 print(next(g))
-print(g.throw(RuntimeError))
+print(g.throw(RuntimeError()))
 异常会被注入到生成器暂停处，不在 caller 这一侧直接处理。
 这一步让生成器和调度器之间有了双向控制流。
 `close()` 和 GeneratorExit
@@ -83,7 +83,8 @@ def read_chunks(file):
 PEP 342 也允许垃圾回收时调用 `close()`，但不同 Python 实现的时机不一样。不要把关键清理只押在“对象没人引用后马上关闭”上。
 这和 `with` 的关系
 PEP 342 和 PEP 343 挨得很近。
-PEP 343 想让生成器能写成资源管理模板：
+PEP 343 想让生成器能写成资源管理模板。先从标准库导入装饰器：
+from contextlib import contextmanager
 @contextmanager
 def opened(path):
     f = open(path)
@@ -91,7 +92,7 @@ def opened(path):
         yield f
     finally:
         f.close()
-这要求生成器能在异常进入 `with` 块时接收到异常，并要求 `finally` 能可靠执行。PEP 342 提供了 `throw()`、`close()`、`GeneratorExit`。
+如果 `with` 主体抛错，管理器会把异常送回停在 `yield` 的生成器，随后这里的 `finally` 关闭文件。PEP 342 提供了 `throw()`、`close()` 和 `GeneratorExit`。
 没有 PEP 342，`contextlib.contextmanager` 很难有今天的样子。
 PEP 342 的代价
 增强生成器很强，但也会让代码更难读。

@@ -1,6 +1,6 @@
 PEP 604：X | Y 把 Union 写回表达式
 作者按：Union 本来是在说“几种可能”。PEP 604 的变化，是让这个意思更像普通 Python 表达式。
-PEP 484 时代，联合类型要这样写：
+下面只比较签名，省略号处未写实现。PEP 484 时代可以这样标注：
 from typing import Optional, Union
 def parse(value: Union[int, str]) -> Optional[int]:
     ...
@@ -17,7 +17,7 @@ Topic: Typing
 Python-Version: 3.10
 PEP 页面也提醒：它是历史文档，当前 canonical 文档在 Python 的 Union Type 文档中。
 语法变化
-PEP 604 给类型对象加了 `|` 运算：
+PEP 604 给类型对象加了 `|` 运算。要试下面两组等式，先 `import typing`：
 int | str
 它等价于：
 typing.Union[int, str]
@@ -35,7 +35,7 @@ int | int == int
 PEP 604 和 PEP 585 放在一起时，类型表达式更接近普通 Python：
 def normalize(items: list[int | str]) -> dict[str, int | None]:
     ...
-旧写法会更重：
+旧写法要多引入几个名字，签名可以写成 `def normalize(items: List[Union[int, str]]) -> Dict[str, Optional[int]]: ...`，先导入：
 from typing import Dict, List, Optional, Union
 PEP 604 也让嵌套类型更容易扫读，少 import 只是附带收益。
 isinstance 和 issubclass

@@ -1,0 +1,58 @@
+记录号,章号或对象,旧位置及短引,原审或问题号,严重度,保留或修改理由,新位置,证据号,文章影响,复核结论
+D01,C01,p.7 起 / §6 阅读卡片,I10 R0-001-W-01 R0-001-W-02,修订,保留阅读卡。用第9章的资源包装器示范从疑问到查证，压缩索引操作,p.8 起 / 1. 借来的是谁的文件？,S01,联改 pep-book/final/articles/wechat/001-how-to-read-a-pep.txt,题面通过；逐句审核另计
+D02,C02,p.14 起 / §5 PEP 的角色,I03,修订,保留迷你提案。沿一份有决议的提案复原角色和时间线,p.14 起 / 11. 从提案页走到决定现场,S02,联改 pep-book/final/articles/wechat/002-pep-1-purpose-and-guidelines.txt,题面通过；逐句审核另计
+D03,C03,p.22 起 / §5 显式接口,I12 I13,修订,保留代码评审问题表。用一次接口改动展示两条格言冲突,p.21 起 / 一处默认值，两个调用者,S03,保留 pep-book/final/articles/wechat/003-pep-20-pythonic.txt,题面通过；逐句审核另计
+D04,C04,p.28 起 / §10 示例文件,I07 B01-004-BOTH-01 B01-004-BOTH-02,修订,保留局部一致性的讨论。把联网计数从导入排版演示中拆出,p.26 起 / 10. 一份需要拆开的补丁,S04,联改 pep-book/final/articles/wechat/004-pep-8-style-guide.txt,题面通过；逐句审核另计
+D05,C05,p.34 起 / §3 docstring 的定义,I12 I13 B01-005-BOTH-01,修订,保留运行时观察。对照函数文档、注释、属性后的字符串,p.31 起 / 编译选项也会影响说明文字,S05,联改 pep-book/final/articles/wechat/005-pep-257-docstring.txt,题面通过；逐句审核另计
+D06,C06,p.40 起 / §9 warning 示例,I12 I13 B02-006-B-01,修订,保留库维护者视角。用一次参数更名贯穿警告与迁移,p.36 起 / 给一个关键字改名,S06,保留 pep-book/final/articles/wechat/006-pep-387-backwards-compatibility.txt,题面通过；逐句审核另计
+D07,C07,p.47 起 / §8 树遍历示例,I12 I13 B02-007-BOTH-01 B02-007-B-01,修订,保留树遍历和旧方案比较。先逐步遍历再引入委托,p.43 起 / 只借第一个节点,S07,保留 pep-book/final/articles/wechat/007-pep-255-simple-generators.txt,题面通过；逐句审核另计
+D08,C08,p.52 起 / §5 `send()` 的语义,I10 B02-008-BOTH-01,修订,保留双向通信。让同一生成器依次经历启动、注入和关闭,p.48 起 / 第一次暂停以后,S08,保留 pep-book/final/articles/wechat/008-pep-342-enhanced-generators.txt,题面通过；逐句审核另计
+D09,C09,p.57 起 / §4 语义翻译,I10 I17 B02-009-BOTH-01 B02-009-BOTH-02,修订,保留手写类和生成器两例。补 PEP 310、340、343 的设计分叉,p.53 起 / 3. 交出文件，留下包装器,S09,联改 pep-book/final/articles/wechat/009-pep-343-with-statement.txt,题面通过；逐句审核另计
+D10,C10,p.62 起 / §6 Refactoring Principle,I10 B02-010-BOTH-01,修订,保留重构原理。让同一调用方对照 for 转发与 yield from,p.58 起 / 把转发器当成黑盒,S10,保留 pep-book/final/articles/wechat/010-pep-380-yield-from.txt,题面通过；逐句审核另计
+D11,C11,p.67 起 / §4 装饰器语义,I12 I13 B03-011-BOTH-01 B03-011-B-01,修订,保留声明位置争论。追踪两个带参数的装饰器,p.63 起 / 第一次失败，第二次成功,S11,保留 pep-book/final/articles/wechat/011-pep-318-decorators.txt,题面通过；逐句审核另计
+D12,C12,p.72 起 / §7 转义和边界,I12 I13 B03-012-BOTH-01,修订,保留格式化协议。让同一对象穿过模板、format 和 f-string,p.68 起 / 同一行源码，两个失败位置,S12,联改 pep-book/final/articles/wechat/012-pep-498-f-strings.txt,题面通过；逐句审核另计
+D13,C13,p.77 起 / §7 作用域,I12 I13 B03-013-BOTH-01,修订,保留真实代码动机。展示一次减少重复计算和一次可读性倒退,p.73 起 / 展开时别漏掉最后一次赋值,S13,保留 pep-book/final/articles/wechat/013-pep-572-assignment-expressions.txt,题面通过；逐句审核另计
+D14,C14,p.82 起 / §4 参数名作为公共 API,I12 I13 B03-014-BOTH-01,修订,保留参数名兼容性。让同一接口跨一次改名,p.78 起 / 让同一个名字走两条路,S14,保留 pep-book/final/articles/wechat/014-pep-570-positional-only.txt,题面通过；逐句审核另计
+D15,C15,p.87 起 / §3 从 case x 开始,I01 I02 R0-015-BOTH-01 R0-015-W-01,blocker 已修,保留裸名字开场。拆开守卫位置和事件缺字段两个问题,p.83 起 / 用删除一个键的办法验收重构,S15,联改 pep-book/final/articles/wechat/015-pep-634-635-636-structural-pattern-matching.txt,题面通过；逐句审核另计
+D16,C16,p.94 起 / §7 递归匹配,I12 I13 B04-016-W-01 B04-016-BOTH-01,修订,保留并发失败动机。用嵌套异常组代替只看顶层计数,p.89 起 / 剪去一片叶子,S16,保留 pep-book/final/articles/wechat/016-pep-654-exception-groups.txt,题面通过；逐句审核另计
+D17,C17,p.101 起 / §9 import 的大致流程,I17 B04-017-BOTH-01,修订,保留旧协议背景。用一个只记录查询的 finder 跟踪导入,p.95 起 / 9. 第二次查询去哪了？,S17,联改 pep-book/final/articles/wechat/017-pep-302-import-hooks.txt,题面通过；逐句审核另计
+D18,C18,p.106 起 / §8 `__name__` 和 `-m`,I17 B04-018-BOTH-01,修订,保留包内相对导入。并排运行文件入口和模块入口,p.99 起 / 10. 自己运行两个入口,S18,联改 pep-book/final/articles/wechat/018-pep-328-absolute-relative-imports.txt,题面通过；逐句审核另计
+D19,C19,p.111 起 / §8 和 regular package 的差异,I17,修订,保留多目录包。加入常规包遮蔽的反例,p.103 起 / 一份空文件让插件消失了,S19,联改 pep-book/final/articles/wechat/019-pep-420-namespace-packages.txt,题面通过；逐句审核另计
+D20,C20,p.116 起 / §8 create_module 和 exec_module,I17,修订,保留 ModuleSpec 属性。把查找、创建、登记、执行串成时序图,p.108 起 / 一次没能完成的导入,S20,联改 pep-book/final/articles/wechat/020-pep-451-modulespec.txt,题面通过；逐句审核另计
+D21,C21,p.121 起 / §9 Python 层观察,I12 I13 B05-021-BOTH-01,修订,保留内存观察。用不同码点的等长文本区分表示和编码,p.113 起 / 一行文本，三种长度,S21,联改 pep-book/final/articles/wechat/021-pep-393-flexible-string-representation.txt,题面通过；逐句审核另计
+D22,C22,p.125 起 / §4 async def,I12 I13 B05-022-W-01,修订,保留从委托到协程的过渡。追踪一次调用与调度,p.117 起 / 三声招呼的先后,S22,保留 pep-book/final/articles/wechat/022-pep-492-async-await.txt,题面通过；逐句审核另计
+D23,C23,p.130 起 / §7 清理与关闭,I12 I13 B05-023-BOTH-01,修订,保留异步推导式。用提前停止的异步数据流检验清理,p.122 起 / 只读第一条记录,S23,联改 pep-book/final/articles/wechat/023-pep-525-530-async-generators-comprehensions.txt,题面通过；逐句审核另计
+D24,C24,p.136 起 / §9 被拒绝的方案,I03 I17,blocker 已修,保留请求串值例。补嵌套恢复、创建任务时机与提案原文裁定,p.128 起 / 8. 复制发生在哪一行？,S24,联改 pep-book/final/articles/wechat/024-pep-567-contextvars.txt,题面通过；逐句审核另计
+D25,C25,p.142 起 / §9 示例,I16 R0-025-BOTH-01 B05-025-BOTH-01 B05-025-BOTH-02,修订,保留复杂度分配问题。分开构建、进程状态、扩展和工作负载,p.134 起 / 9. 在同一份解释器上改一个开关,S25,联改 pep-book/final/articles/wechat/025-pep-703-optional-gil.txt,题面通过；逐句审核另计
+D26,C26,p.148 起 / §4 Any：给动态边界留出口,I11 B06-026-BOTH-01,修订,保留动态边界。让同一输入同时经过检查器和解释器,p.140 起 / 同一个 3，写成数字还是字符串？,S26,保留 pep-book/final/articles/wechat/026-pep-484-type-hints.txt,题面通过；逐句审核另计
+D27,C27,p.153 起 / §6 __annotations__,I11 B06-027-BOTH-01 B06-027-BOTH-02 B06-027-BOTH-03,修订,保留未初始化变量。补模块、类、局部注解及求值版本差异,p.145 起 / 一个能看见的求值时刻,S27,联改 pep-book/final/articles/wechat/027-pep-526-variable-annotations.txt,题面通过；逐句审核另计
+D28,C28,p.158 起 / §8 runtime_checkable,I11 I18 B06-028-BOTH-01 B06-028-B-01,修订,保留关闭资源协议。添加同名但签名错误的实现,p.151 起 / 有门把手，未必拧得动,S28,联改 pep-book/final/articles/wechat/028-pep-544-protocols.txt,题面通过；逐句审核另计
+D29,C29,p.163 起 / §6 isinstance 边界,I11 B06-029-BOTH-01 B06-029-B-01,修订,保留 GenericAlias 观察。加参数化类型与实例检查反例,p.156 起 / 沿着一个名字查三次,S29,保留 pep-book/final/articles/wechat/029-pep-585-builtin-generics.txt,题面通过；逐句审核另计
+D30,C30,p.168 起 / §5 运行时行为,I02 I11 B06-030-BOTH-01 B06-030-BOTH-02,修订,保留字典事件。沿用第15章输入，增加外部数据缺键,p.160 起 / 找回那条坏掉的点击事件,S30,联改 pep-book/final/articles/wechat/030-pep-589-typeddict.txt,题面通过；逐句审核另计
+D31,C31,p.174 起 / §7 isinstance 和 issubclass,I11 B07-031-BOTH-01 B07-031-BOTH-02,修订,保留联合类型写法和元类例外。增加顺序反例,p.165 起 / 换一边，还是同一个集合吗？,S31,保留 pep-book/final/articles/wechat/031-pep-604-union-types.txt,题面通过；逐句审核另计
+D32,C32,p.178 起 / §8 示例,I11 B07-032-BOTH-01,修订,保留透明装饰器。让宽泛签名与 ParamSpec 包装同一函数,p.169 起 / 交换一次实参,S32,联改 pep-book/final/articles/wechat/032-pep-612-paramspec.txt,题面通过；逐句审核另计
+D33,C33,p.182 起 / §9 示例,I11 B07-033-BOTH-01 B07-033-BOTH-02,修订,保留 Shape。用一条增删批次维的 API 替换纯别名展示,p.173 起 / 3. 给一张照片加上批次轴,S33,联改 pep-book/final/articles/wechat/033-pep-646-variadic-generics.txt,题面通过；逐句审核另计
+D34,C34,p.186 起 / §6 classmethod,I11 B07-034-BOTH-01 B07-034-BOTH-02,修订,保留链式调用。对照返回基类、类型变量和 Self,p.177 起 / 一行代码就能拆穿工厂的承诺,S34,保留 pep-book/final/articles/wechat/034-pep-673-self-type.txt,题面通过；逐句审核另计
+D35,C35,p.191 起 / §10 示例,I11 I16 B07-035-BOTH-01 B07-035-BOTH-02,修订,保留迁移讨论。给同一泛型库做新旧语法对照,p.181 起 / 从语法检查走到第一次调用,S35,联改 pep-book/final/articles/wechat/035-pep-695-type-parameter-syntax.txt,题面通过；逐句审核另计
+D36,C36,p.198 起 / §6 activation 的角色,I12 I13 B08-036-BOTH-01,修订,保留前缀观察。追踪一次装错环境的问题,p.187 起 / 装好了，导入却失败了,S36,保留 pep-book/final/articles/wechat/036-pep-405-venv.txt,题面通过；逐句审核另计
+D37,C37,p.203 起 / §9 示例,I12 I13 B08-037-BOTH-01,修订,保留手工拆 wheel。加真实构建物作为对照,p.192 起 / 对照一次真实产物,S37,保留 pep-book/final/articles/wechat/037-pep-427-wheel.txt,题面通过；逐句审核另计
+D38,C38,p.207 起 / §9 示例,I06 B08-038-BOTH-01 B08-038-BOTH-02,修订,保留版本排序。把组合约束代入候选表，修复依赖声明,p.196 起 / 先算一遍，再请工具核对,S38,保留 pep-book/final/articles/wechat/038-pep-440-508-version-dependency-specifiers.txt,题面通过；逐句审核另计
+D39,C39,p.212 起 / §9 示例,I17 R0-039-B-01 B08-039-BOTH-01 B08-039-BOTH-02,修订,保留构建引导难题。让同一个最小包经历构建失败与修复,p.201 起 / 实验：装过的包怎么又找不到了？,S39,联改 pep-book/final/articles/wechat/039-pep-517-518-build-backend-pyproject.txt,题面通过；逐句审核另计
+D40,C40,p.218 起 / §7 dynamic,I12 I13 B08-040-BOTH-01 B08-040-BOTH-02,修订,保留动态字段边界。将同一项目配置和生成元数据逐项对照,p.207 起 / 对着 wheel 找回声明,S40,保留 pep-book/final/articles/wechat/040-pep-621-project-metadata.txt,题面通过；逐句审核另计
+D41,C41,p.223 起 / §8 示例,I12 I13 B09-041-BOTH-02,修订,保留 editable 协议。用真实可编辑安装比较改动可见性,p.211 起 / 把三种改动分开验收,S41,联改 pep-book/final/articles/wechat/041-pep-660-editable-install.txt,题面通过；逐句审核另计
+D42,C42,p.227 起 / §4 安装器检查,I12 I13 B09-042-BOTH-01 B09-042-BOTH-02,修订,保留安装器判断。用夹具模拟外部管理标记,p.215 起 / 同一块标记，换一个安装目标,S42,保留 pep-book/final/articles/wechat/042-pep-668-externally-managed-environment.txt,题面通过；逐句审核另计
+D43,C43,p.231 起 / §5 解析规则,I12 I13 B09-043-BOTH-01,修订,保留脚本元数据。加入重复块、普通解释器与支持工具的对照,p.218 起 / 注释不会替你安装包,S43,联改 pep-book/final/articles/wechat/043-pep-723-inline-script-metadata.txt,题面通过；逐句审核另计
+D44,C44,p.235 起 / §7 packages,I04 B09-044-BOTH-01,blocker 已修,保留依赖组对比。用工具产物替换作为安装依据的残缺样例,p.222 起 / 6. 从测试组到两个文件,S44,联改 pep-book/final/articles/wechat/044-pep-735-751-dependency-groups-lock-file.txt,题面通过；逐句审核另计
+D45,C45,p.240 起 / §7 读 PEP 时的用途,I16 B09-045-BOTH-01 B09-045-BOTH-02,修订,保留治理问题。沿一项可追溯决议还原授权与表决,p.227 起 / 先看落款，再查授权,S45,联改 pep-book/final/articles/wechat/045-pep-13-python-governance.txt,题面通过；逐句审核另计
+D46,C46,p.243 起 / §3 年度发布,I16 B10-046-BOTH-01 B10-046-BOTH-02,修订,保留年度节奏。让一个库维护者做一次版本下线决定,p.230 起 / 给 reading-card 定最低版本,S46,联改 pep-book/final/articles/wechat/046-pep-602-annual-release-cycle.txt,题面通过；逐句审核另计
+D47,C47,p.247 起 / §2 先看一个小例子：PEP 204,I14 B10-047-BOTH-02,修订,保留区间字面量。复原支持者最强理由与拒绝证据,p.234 起 / 连同保留意见一起抄进卡片,S47,联改 pep-book/final/articles/wechat/047-rejected-peps-how-to-read.txt,题面通过；逐句审核另计
+D48,C48,p.252 起 / §3 典型例子,I14 B10-048-BOTH-02,修订,保留字符串插值路线。对照旧提案、模板与后续插值的目标,p.238 起 / 4. 把模板交给谁,S48,联改 pep-book/final/articles/wechat/048-superseded-peps-how-to-read.txt,题面通过；逐句审核另计
+D49,C49,p.255 起 / §2 状态含义,I14 B10-049-BOTH-02,修订,保留多维数组案例。查清撤回理由能追到何处,p.241 起 / 2. 一张故意留空的时间表,S49,联改 pep-book/final/articles/wechat/049-withdrawn-peps-how-to-read.txt,题面通过；逐句审核另计
+D50,C50,p.258 起 / §4 PEP 211,I14 B10-050-BOTH-02,修订,保留四案复盘。以两次 @ 提案为主案，其余三案用于检验解释,p.243 起 / 3. 把 @ 两边的对象换掉,S50,联改 pep-book/final/articles/wechat/050-first-rejected-syntax-peps-review.txt,题面通过；逐句审核另计
+D51,title.md,title.md,I05 I06 I08 I09 I15,修订,版次和生成日期,title.md,logs/probes.txt；pages.csv,出版入口,复验通过
+D52,preface.md,preface.md,I05 I06 I08 I09 I15,修订,操作说明和主题、PEP,preface.md,logs/probes.txt；pages.csv,出版入口,复验通过
+D53,toc.md,toc.md,I05 I06 I08 I09 I15,修订,七篇导读与章名,toc.md,logs/probes.txt；pages.csv,出版入口,复验通过
+D54,build_book.py,build_book.py,I05 I06 I08 I09 I15,修订,目录、页眉、页脚与书签,build_book.py,logs/probes.txt；pages.csv,出版入口,复验通过
+D55,requirements.txt,requirements.txt,I05 I06 I08 I09 I15,修订,显式依赖,requirements.txt,logs/probes.txt；pages.csv,出版入口,复验通过
+D56,validate_outputs.py,validate_outputs.py,I05 I06 I08 I09 I15,修订,摆脱忽略清单,validate_outputs.py,logs/probes.txt；pages.csv,出版入口,复验通过
+D57,README.md,README.md,I05 I06 I08 I09 I15,修订,区别旧附件和本地候选,README.md,logs/probes.txt；pages.csv,出版入口,复验通过

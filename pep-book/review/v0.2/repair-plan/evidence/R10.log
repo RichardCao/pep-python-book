@@ -1,0 +1,134 @@
+3.15
+PEP 790
+bugfix
+2026-10-09
+2031-10
+Hugo van Kemenade
+3.14
+PEP 745
+bugfix
+2025-10-07
+2030-10
+Hugo van Kemenade
+3.13
+PEP 719
+security
+2024-10-07
+2029-10
+Thomas Wouters
+3.12
+PEP 693
+security
+2023-10-02
+2028-10
+Thomas Wouters
+3.11
+PEP 664
+security
+2022-10-24
+2027-10
+Pablo Galindo Salgado
+Unsupported versions¶
+Branch
+Schedule
+Status
+First release
+End of life
+Release manager
+3.10
+PEP 619
+end-of-life
+2021-10-04
+2026-10-01
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0602_.txt:2 years of full support, 3 more years of security fixes
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0602_.txt:2 years of full support, 3 more years of security fixes
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0602_.txt:Note: 2 years of full support start with
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0602_.txt:3.9 - 3.12 operate on a calendar with 1½ year of full support, followed
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Paul Barrett <barrett at stsci.edu>, Travis Oliphant <oliphant at ee.byu.edu>
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Withdrawn
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:03-Jan-2001
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:This PEP has been withdrawn.
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Enhanced array indexing syntaxThe extended slicing syntax was added to Python to provide greater
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:step-sizes greater than 1.  This syntax works well as a shorthand
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:array indexing syntax would allow 1-D arrays to be arguments.
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Does slicing syntax default to copy or view behavior?The default behavior of Python is to return a copy of a sub-list
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:or tuple when slicing syntax is used, whereas Numeric 1 returns a
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Does item syntax default to copy or view behavior?A similar question arises with the item syntax.  For example, if
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:slicing syntax returns a copy.  Should Numeric 2 behave the same
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:syntax and semantics of how they are to be accessed and
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:particular)?It is not clear to the proposers (Paul Barrett and Travis
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Slicing syntax returns a copyThe slicing syntax in Numeric 1 returns a view into the original
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:by Guido van Rossum and David Ascher
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0215_.txt:Superseded
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0215_.txt:Superseded-By:
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0215_.txt:This PEP has been superseded by PEP 292.
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0215_.txt:to allow easier string formatting.  The suggested syntax change
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0215_.txt:BDFL = GUIDO
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:confusion between ranges and slice syntax, raised enough questions
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:for Guido not to accept it for Python 2.0, and later to reject the
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:proposal altogether. The new syntax and its intentions were deemed
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:[ TBD: Guido, amend/confirm this, please. Preferably both; this
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:is a PEP, it should contain all the reasons for rejection
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:Consistency: There already is a syntax that is used to denote
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:ranges, as shown below.  This syntax uses the exact same
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:logical to extend this syntax to ranges, to form “range
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:The third “argument” to the slice syntax is exactly the same as
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:perfectly valid and applicable syntax to denote ranges in a way
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:It is clearer, more concise syntax, which has already proven to
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:Because it is built-in syntax, instead of a builtin function, it
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:The proposed implementation of range-literals combines the syntax
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0204_.txt:for list literals with the syntax for (extended) slices, to form
+C05 None True False
+not started
+ready
+retry
+release
+C08 closed before first yield
+ready None
+[]
+ready 7
+count 2
+[]
+C10 'list_iterator' object has no attribute 'send'
+C10 ['next', 'next', 'send', 'throw', 'close']
+C11 2 sees old binding [True, True]
+C11 3 sees old binding [False, False]
+C12 30 0 ['compute', 'format']
+C12 30 1 ['compute']
+C12 30 2 []
+C12 10 0 ['compute', 'format']
+C12 10 1 ['compute', 'format']
+C12 10 2 ['compute', 'format']
+C13 2 a a 2
+C13 2 b None 1
+C13 3 a a 1
+C13 3 b None 1
+C13 removed else: old
+6 33 33
+C15 echo(0) = 0
+C16 return SyntaxError
+C16 continue SyntaxError
+C16 break SyntaxError
+C16 inner loop accepted; outer: 'break', 'continue' and 'return' cannot appear in an except* block
+find pep302_virtual
+find pep302_virtual
+C17/C18 memory: 1 1 1 (blocked) 2
+C18 built-in False
+C27 None List[int] AnnAssign
+C30 <class 'NoneType'> bad coordinates
+C30 {'type': 'click', 'x': 2, 'y': 0}
+C30 <class 'bool'> bad coordinates
+C30 <class '__main__.types_and_factories.<locals>.Coordinate'> bad coordinates
+C32 typing.Concatenate
+Circle 2.0 4.0
+C34 Circle 2.0 4.0
+Shape
+C38 1.0.0-alpha 1.0.0a0 1.0.0a0 None
+C38 1.0.0+build 1.0.0+build 1.0.0 build
+['1.2', '1.8']
+['1.2', '1.8', '1.9rc1']
+[False, True]
+Ada: 007
+C48 'number' Ada: $number
+C50 unsupported operand type(s) for @: 'list' and 'list'
+['Re: [Python-Dev] PEP 465: A dedicated infix operator for matrix\tmultiplication - Python-Dev - python.org', 'Re: [Python-Dev] PEP 465: A dedicated infix operator for matrix\tmultiplication', 'Guido van Rossum', 'April 7, 2014', "I'm now accepting the PEP, so you all can stop joking around.", 'On Mon, Apr 7, 2014 at 3:37 PM, Larry Hastings <larry@hastings.org> wrote:', '...On 04/07/2014 03:16 PM, Alexander Belopolsky wrote:', 'On Mon, Apr 7, 2014 at 5:58 PM, Larry Hastings <larry@hastings.org> wrote:', 'https://mail.python.org/mailman/options/python-dev/guido%40python.org', '--Guido van Rossum (python.org/~guido)']

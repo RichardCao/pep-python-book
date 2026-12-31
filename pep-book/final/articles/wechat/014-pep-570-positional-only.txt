@@ -20,7 +20,7 @@ def name(positional_only, /, positional_or_keyword, *, keyword_only):
 中间部分两种都可以。
 这不是新语义，只是新语法
 Python 里早就有 positional-only 语义。
-很多内置函数本来就不接受关键字参数。当前 Python 文档里的例子包括：
+很多内置函数本来就不接受关键字参数。下面是文档里的签名，不是调用代码：
 len(obj, /)
 你不能写：
 len(obj=[1, 2, 3])
@@ -49,7 +49,7 @@ PEP 399 要求 C 加速模块和纯 Python 实现尽量保持接口一致。没�
 `/` 让纯 Python 也能表达同样接口。
 逻辑顺序
 有些函数的参数顺序本身就是接口的一部分。
-比如 `range(start, stop, step)`。如果允许任意关键字顺序：
+比如 `range(start, stop, step)`。假想它允许任意关键字顺序（实际运行下行会报 TypeError）：
 range(stop=5, start=0, step=2)
 读者可能反而要重新排序。
 positional-only 强制调用者按函数设计的顺序读。

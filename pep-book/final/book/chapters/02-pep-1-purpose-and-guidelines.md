@@ -1,6 +1,6 @@
-# 第 2 节 PEP 1：提案系统本身
+# 第 2 章 PEP 1：提案系统本身
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 1 的标题是 `PEP Purpose and Guidelines`。它是一篇 Active 状态的 Process PEP。
 
@@ -90,20 +90,16 @@ Steering Council 是 Python 当前治理结构中的最高决策权威。
 
 ## 6. 从想法到归档
 
-PEP 1 描述的流程可以压成一条状态线：
+顺着 PEP 735 的页首往下读，能看见草案走向接受的一条路。另一些提案在草案阶段就停了。下面只画几个常见分支：
 
 ```text
-idea
-  -> discussion
-  -> draft PEP
-  -> editor review
-  -> numbered PEP
-  -> public discussion
-  -> decision
-  -> accepted / final / rejected / withdrawn / superseded
+Draft → 讨论与审查 → Accepted → Final（如 PEP 735）
+                   → Rejected
+Draft → Withdrawn（如 PEP 209）
+Draft → Deferred（暂停，日后可能恢复）
 ```
 
-实际过程会更曲折。一个 PEP 可能被多次修改，可能延期，可能被后继 PEP 替代，也可能因为讨论后发现方向不合适而撤回。
+撤回不必先投票否决。PEP 209 的状态是 `Withdrawn`，单凭这个词说不出作者为什么撤回。`Superseded` 另记一件事：原提案后来有了替代者。读到它要追后继文档。
 
 对读者来说，背流程没什么价值。更该看的是每篇 PEP 停在了哪一站。
 
@@ -192,27 +188,13 @@ Migration:
 
 把失败方案写进去，不是补门面。未来的维护者会少绕一次旧路。
 
-## 11. 小实验：查看 PEP 分布
+## 11. 从提案页走到决定现场
 
-可以用官方 API 快速看 PEP 的整体形状：
+拿 PEP 735 做一次小调查。Stephen Rosen 想给项目里的测试等任务声明一组依赖。第一页有三个名字：作者 Stephen Rosen、发起支持人 Brett Cannon、受托人 Paul Moore。到底该把“同意”这两个字记在谁名下？
 
-```python
-import json
-from collections import Counter
-from urllib.request import urlopen
+打开 Resolution。2024 年 10 月 10 日，Paul Moore 发帖接受这个提案，特别肯定它把问题收在有限的范围内。今天页首的 Final 说明此刻的流程状态，不能拿来给接受那天的工具列兼容清单。第 44 章会实际展开一个测试组，看看还有哪些事留给安装器做。
 
-peps = json.load(urlopen("https://peps.python.org/api/peps.json"))
-
-for field in ["status", "type", "topic"]:
-    print(field)
-    counter = Counter((pep.get(field) or "none") for pep in peps.values())
-    for name, count in counter.most_common():
-        print(f"  {name}: {count}")
-```
-
-跑这段代码能看到：PEP 不是语言特性清单。它同时包含流程、治理、发布、typing、packaging、失败方案和历史包袱。
-
-这也是本书按主题读，而不是按编号读的原因。
+要统计提案分布，可从第 1 章的索引取数。索引适合找出同类提案，至于某个备选为什么搁置，仍须翻正文。第 24 章就是一篇 Final 提案里仍有延期事项的例子。
 
 ## 12. 小结
 
@@ -222,11 +204,11 @@ PEP 1 定义了 PEP 系统的入口规则。
 
 后面的章节会继续沿用这个顺序。我们不只看 Python 加了什么，也看它拒绝了什么。
 
-## 练习
+## 练习：给会议纪要署名
 
-1. 选一篇你熟悉的 PEP，标出它的 Type 和 Status。
-2. 找到它的 Motivation 和 Rejected Ideas，各写三句话摘要。
-3. 给你正在维护的一个项目写一份 1 页以内的 mini-PEP，必须包含 Rejected Ideas。
+把“Brett Cannon 批准了 PEP 735，因此所有安装器都能还原环境”改成一条可核实的记录。
+
+对照答案：Paul Moore 作为受托人在 2024 年 10 月 10 日接受了 Stephen Rosen 的提案。Brett Cannon 是 Sponsor。能否还原还要看解析结果、目标环境和工具支持。
 
 ## 参考资料
 
@@ -234,23 +216,6 @@ PEP 1 定义了 PEP 系统的入口规则。
 - PEP 13: https://peps.python.org/pep-0013/
 - PEP 387: https://peps.python.org/pep-0387/
 - PEP API: https://peps.python.org/api/peps.json
-
-## 13. 资料卡
-
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 1, PEP 8, PEP 13, PEP 20, PEP 343, PEP 387 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
-
-## 14. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-一个想法是否需要进入 PEP 级别的正式流程
-Standards Track、Informational、Process 三类 PEP 应该怎样读
-Author、Sponsor、PEP editors、Steering Council / PEP-Delegate 分别承担什么责任
-Draft、Accepted、Provisional、Final、Active、Rejected、Withdrawn、Superseded、Deferred 分别改变了什么读法
-Final PEP 何时应回到官方文档或生态规范确认当前行为
-```
+- PEP 735: https://peps.python.org/pep-0735/
+- 接受帖： https://discuss.python.org/t/39233/312
+- PEP 209: https://peps.python.org/pep-0209/

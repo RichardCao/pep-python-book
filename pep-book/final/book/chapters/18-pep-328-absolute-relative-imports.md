@@ -1,17 +1,15 @@
-# 第 18 节 PEP 328：绝对导入与显式相对导入
+# 第 18 章 PEP 328：绝对导入与显式相对导入
 
-## 1. 本节位置
+## 1. 本章位置
 
-PEP 328 的标题是 `Imports: Multi-Line and Absolute/Relative`。
-
-它处理两个导入语句问题：
+同一个 `foo`，是顶层模块还是包内邻居？PEP 328 用点号标出后者，也顺带解决了长导入的排版问题。
 
 | 问题 | 方案 |
 | --- | --- |
 | 长导入难换行 | 允许括号分组 |
 | 包内导入有歧义 | 默认绝对导入，显式点号相对导入 |
 
-本节关注第二个问题，因为它直接影响包结构和重构。
+本章关注第二个问题，因为它直接影响包结构和重构。
 
 ## 2. 资料卡
 
@@ -27,7 +25,7 @@ PEP 328 的标题是 `Imports: Multi-Line and Absolute/Relative`。
 
 ## 3. 括号导入
 
-PEP 328 允许：
+PEP 328 允许用括号换行。这里用 Python 3 的模块名，运行需要安装 Tk 支持：
 
 ```python
 from tkinter import (
@@ -62,13 +60,13 @@ PEP 328 选择让裸 `import foo` 指向绝对导入。
 import foo
 ```
 
-表示从 `sys.path` 可达的顶层模块或包导入 `foo`。
+这里的 `foo` 从顶层名字开始解析。只有进入基于路径的查找步骤时才看 `sys.path`。内置模块 `sys` 和上一章的内存模块 `pep302_virtual` 都能用绝对导入，却不需要在目录中找到对应文件。
 
 这让跨包依赖更清楚，也降低内部模块遮蔽外部模块的风险。
 
 ## 6. 显式相对导入
 
-包内依赖写点：
+下面假设当前包有提供 `normalize` 的 `helpers` 模块，上一级包有提供 `registry` 的 `core` 模块：
 
 ```python
 from .helpers import normalize
@@ -120,25 +118,20 @@ python -m package.module
 
 这些规则让重构成本更可控。
 
-## 10. 示例
-
-文件：
-
-```text
-pep-book/examples/relative_import_example.py
-pep-book/examples/pep_328_demo/app.py
-pep-book/examples/pep_328_demo/helpers.py
-```
-
-运行：
+## 10. 自己运行两个入口
 
 ```bash
 .venv-3.11/bin/python pep-book/examples/relative_import_example.py
 ```
 
-示例用 `runpy.run_module()` 模拟 `python -m pep_328_demo.app`，展示显式相对导入。
+脚本在 `pep-book/examples` 启动两个 CPython 3.11 子进程。各自执行 `pep_328_demo/app.py`，在 `from .helpers import format_title` 前记录现场。
 
-示例会临时修改 `sys.path`，并在结束时恢复。它用于演示包内运行方式，不是推荐长期依赖全局路径修改。
+| 入口 | __name__ | __package__ | 搜索路径首项 |
+| --- | --- | --- | --- |
+| 文件 | __main__ | None | pep_328_demo 目录 |
+| -m pep_328_demo.app | __main__ | pep_328_demo | examples 目录 |
+
+文件入口报 `ImportError`，连相对导入的起点都不知道。模块入口能打印 PEP 328 的标题。两次 `__name__` 完全一样，只看它会把线索丢掉。还可以看 `__spec__.parent`，但按文件运行时 `__spec__` 本身可能就是 `None`。
 
 ## 11. 工程结论
 
@@ -148,21 +141,15 @@ PEP 328 的长期影响是把导入边界写进语法。
 
 当代码库进入多包、多服务或插件结构后，这条规则能减少命名冲突和重构误伤。
 
-绝对/相对导入解决“名字从哪里开始找”。下一节的 namespace package 会继续讨论：一个 package 可以由哪些搜索位置共同组成。
+绝对/相对导入解决“名字从哪里开始找”。下一章的 namespace package 会继续讨论：一个 package 可以由哪些搜索位置共同组成。
 
-## 12. 读完应能判断
+## 练习：换个工作目录
 
-读完这一节，我们应该能判断：
+从包目录内部执行 `python -m pep_328_demo.app`，项目没安装，父目录也不在搜索路径上。还能工作吗？
 
-```text
-裸 import 在现代 Python 中从哪里开始找名字
-点号相对导入表达的是哪一层 package 关系
-包内模块什么时候应该用 python -m 运行
-绝对导入和显式相对导入分别降低哪类重构风险
-团队导入规则是否避免依赖当前工作目录的偶然路径
-```
+对照答案：找不到顶层包，失败会比相对导入更早。回到包含包的目录，或按第 41 章把项目安装到正在使用的环境。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 328: https://peps.python.org/pep-0328/
 - Python import system: https://docs.python.org/3/reference/import.html

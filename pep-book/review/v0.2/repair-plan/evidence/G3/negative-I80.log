@@ -1,0 +1,4 @@
+ERROR: pep-book/final/articles/wechat/043-pep-723-inline-script-metadata.txt: wechat txt must not contain Markdown headings
+Checked files: 100
+Errors: 1
+Warnings: 0

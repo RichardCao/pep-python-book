@@ -65,16 +65,16 @@ except ValueError:
 except* TypeError:
     ...
 这是语法错误。
-下面这类 `except*` 片段不能和普通 `except` 写在同一个 `try` 里；需要同时处理两种模型时，用嵌套 `try`。
-原因很直接：一个 `try` 要么处理单个异常模型，要么处理异常组模型。混用会让未处理部分和控制流变得很难解释。
-如果确实需要两层模型，可以嵌套 `try`。
+普通 `except ExceptionGroup` 可以接住整个组，但它不会自动按叶子的类型拆分。
+想先按类型处理一部分，再看看剩下的整组异常，可以嵌套两个 `try`。
+内层用 `except* ValueError`，外层用 `except ExceptionGroup`。这样就能在外层看到还没处理的那部分。
 控制流限制
-`except*` 代码块里不能使用 `return`、`break`、`continue`。
+不能用 `return`、`break`、`continue` 跳出 `except*` 子句。但把整个循环写在子句里，跳到下一轮或结束这个内层循环都合法。
 它处理的是一组独立异常。某个 handler 提前改变整个函数控制流，会影响其他异常的处理机会。
 这条规则看着硬，但能保持每个匹配组都有被处理的机会。
 和 asyncio 的关系
 PEP 654 的动机之一是结构化并发。
-`asyncio.TaskGroup` 需要表达多个任务失败。Python 3.11 之后，多个任务异常可以通过 exception group 传播，调用者用 `except*` 按类型处理。
+Python 3.11 的 `asyncio.TaskGroup` 遇到非取消异常通常会取消其他任务，等它们结束再汇集失败。`KeyboardInterrupt` 和 `SystemExit` 则在等待后原样重抛。
 这比“收集结果列表再自己分拣”更像 Python 异常系统。
 代码评审看什么
 看到 `ExceptionGroup` 时，可以问：

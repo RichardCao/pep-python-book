@@ -1,0 +1,6 @@
+Edition: v0.2 修订候选版 / 2026-12-30
+ERROR: unexpected link in inline code
+ERROR: damaged inline signature: def first[Item](items: list[Item]) -> Item: ...
+Checked content files: 7
+Errors: 2
+Warnings: 0

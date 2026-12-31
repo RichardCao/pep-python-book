@@ -1,12 +1,8 @@
-# 第 6 节 PEP 387：向后兼容政策
+# 第 6 章 PEP 387：向后兼容政策
 
-## 1. 本节位置
+## 1. 本章位置
 
-PEP 387 的标题是 `Backwards Compatibility Policy`。它是 Active 状态的 Process PEP。
-
-本节关注 Python 如何处理旧代码。这个问题会贯穿后续所有语言特性和标准库变更。一个设计进入 Python 后，不只带来新能力，也带来维护承诺。
-
-PEP 387 是理解这些承诺的入口。
+旧关键字已经有了替代品，为什么还要留在签名里？PEP 387 让 Python 核心语言和标准库的维护者在动手前先回答两个问题：哪些行为已经许给了用户，迁移要留多久？
 
 ## 2. 资料卡
 
@@ -104,15 +100,19 @@ PEP 387 的基本判断包括：
   -> 到声明版本后移除或改变默认行为
 ```
 
-PEP 387 规定弃用期至少持续两年，并让 warning 出现在至少两个同一主版本的 minor 版本中；另一条路径是等到旧主版本里的一个 minor 版本，例如从 Python 3.10 开始 warning，到 Python 4.0 才改变。当前政策还偏好在移除前等待 5 年，除非 Steering Council 批准例外。
+按年度发布节奏，PEP 387 要求常规弃用期至少两年。再看告警覆盖的版本：同一主版本至少两个次版本；跨主版本则至少在旧主版本的一个次版本中告警。例如从 3.10 开始警告，同主版本路线最早到 3.12 才能改，跨主版本路线举的是 4.0。
+
+移除前最好等五年，这是政策偏好，并不意味着满两年但不满五年就一定得另求批准。若要缩短规定的最低期限，则须由指导委员会在极端情形下批准例外。
 
 warning 应包含预计改变的版本，并提供反馈入口。对于类型检查生态，PEP 702 的 `@deprecated` 能让用户在静态检查阶段看到弃用信息。
 
 ## 9. warning 示例
 
-简陋 warning：
+用 `python -Wd` 运行下面的脚本。先看一条信息不足的告警：
 
 ```python
+import warnings
+
 warnings.warn("deprecated", DeprecationWarning)
 ```
 
@@ -122,7 +122,6 @@ warnings.warn("deprecated", DeprecationWarning)
 
 ```python
 import warnings
-
 
 def old_reader() -> str:
     warnings.warn(
@@ -142,6 +141,27 @@ def old_reader() -> str:
 ```bash
 .venv-3.11/bin/python pep-book/examples/deprecation_warning_example.py
 ```
+
+### 给一个关键字改名
+
+设教学库 1.4 把 `charset` 改名为 `encoding`，旧接口只接收关键字，`None` 原本就表示未指定。1.4 同时接受两种拼法，1.5 继续告警，2.0 才计划删除。团队另约定至少留十二个月；若 2.0 提早发布，旧入口跟着保留。这个期限属于示例库，不能写进 Python 的政策。
+
+```python
+import warnings
+
+def export(*, encoding=None, charset=None):
+    if charset is not None:
+        if encoding is not None:
+            raise TypeError("choose one spelling")
+        warnings.warn("use encoding; removal planned for 2.0; see issue 17",
+                      DeprecationWarning, stacklevel=2)
+        encoding = charset
+    return encoding or "utf-8"
+
+print(export(charset="ascii"))
+```
+
+用 `python -Wd` 运行脚本，告警应指向最后一行。等迁移完成，在 CI 中把这一类告警变成错误，再删兼容分支。
 
 ## 10. 对新特性的约束
 
@@ -174,13 +194,13 @@ PEP 387 解释了 Python 为什么不能只按“更干净”演进。
 
 后续阅读语法和标准库 PEP 时，可以一直追问：这个设计会给未来留下哪些公共承诺？
 
-下一节开始进入生成器。表面上它是控制流新能力，背后仍然绕不开这一节的问题：一个新语法会怎样改变旧代码、旧工具和旧读法。
+下一章开始进入生成器。表面上它是控制流新能力，背后仍然绕不开这一章的问题：一个新语法会怎样改变旧代码、旧工具和旧读法。
 
-## 练习
+## 练习：两套日历
 
-1. 找一个你维护的函数，判断它的公共 API 包括哪些行为和异常。
-2. 给一个旧函数写 `DeprecationWarning`，包含替代方案和 `stacklevel`。
-3. 选择一个内部对象，用命名和文档明确它不是公共 API。
+库的 2.0 在首次告警后八个月发布，能按上例删旧关键字吗？如果旧接口的 `None` 是有效值呢？
+
+对照答案：仍差四个月，保留入口并更新移除通知。若必须区分显式的 `None` 和缺省，用唯一哨兵对象检测是否传参；否则旧调用会悄悄改变意思。
 
 ## 参考资料
 
@@ -188,15 +208,3 @@ PEP 387 解释了 Python 为什么不能只按“更干净”演进。
 - PEP 411: https://peps.python.org/pep-0411/
 - PEP 602: https://peps.python.org/pep-0602/
 - PEP 702: https://peps.python.org/pep-0702/
-
-## 13. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-一个名字、行为或异常是否已经成为公共 API 承诺
-某个不兼容变化是否有足够收益和可修复路径
-什么时候应该 hard deprecation，什么时候只适合 soft deprecation
-warning 是否给了替代方案、目标版本和反馈入口
-新增功能会不会把未来维护成本锁进公共 API
-```

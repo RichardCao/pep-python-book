@@ -1,6 +1,6 @@
-# 第 29 节 PEP 585：内置集合泛型
+# 第 29 章 PEP 585：内置集合泛型
 
-## 1. 本节问题
+## 1. 本章问题
 
 早期类型提示让我们在运行时写 `list`，在类型里写 `typing.List`。这种分裂不只是审美问题，它增加了导入、迁移和教学成本。
 
@@ -68,13 +68,25 @@ isinstance(["a"], list[str])
 
 这会抛 `TypeError`。
 
-运行时只检查容器类型：
+试试 `value = [3]`。这次 `isinstance` 只问它是不是列表：
 
 ```python
 isinstance(value, list)
 ```
 
 元素类型仍由静态工具或专门校验代码处理。
+
+### 沿着一个名字查三次
+
+```python
+from typing import get_args
+
+names: list[str] = [3]
+print(get_args(list[str]))
+print(type(names), all(isinstance(item, str) for item in names))
+```
+
+别名的参数是 `str`，对象的类是 `list`，逐项检查却得到 `False`。mypy 在构造列表的那一行报 `list-item`。若数据来自外部，先判断容器，再检查每个元素。拿 `list[str]` 直接当 `isinstance` 的第二个参数会报错，第 31 章会看到一种把错藏起来的方式。
 
 ## 7. 支持范围
 
@@ -145,19 +157,13 @@ PEP 585 让类型语法更接近 Python 本身。
 
 PEP 585 是历史设计文档。今天查运行时细节，应看 Python 文档里的 `types.GenericAlias` 和 `__class_getitem__()` 相关说明。
 
-## 12. 读完应能判断
+## 练习：空列表通过了检查
 
-读完这一节，我们应该能判断：
+`all(isinstance(item, str) for item in [])` 得到什么？能反推出它的声明类型吗？
 
-```text
-什么时候可以把 typing.List 迁移为 list[str]
-为什么 list[str] 在运行时是 GenericAlias
-为什么 list[str] 不能用于 isinstance
-future annotations 能缓解什么，不能改变什么版本边界
-库代码怎样根据最低 Python 版本选择写法
-```
+对照答案：得到 `True`，因为没有反例。既不能还原原始注解，也不能保证以后追加的值符合约定。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 585: https://peps.python.org/pep-0585/
 - Python typing docs: https://docs.python.org/3/library/typing.html

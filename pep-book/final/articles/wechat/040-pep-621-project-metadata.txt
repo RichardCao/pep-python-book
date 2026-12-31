@@ -9,7 +9,7 @@ Title: Storing project metadata in pyproject.toml
 Status: Final
 Type: Standards Track
 Topic: Packaging
-一个简化例子：
+下面分段看字段，不要在同一个 TOML 文件里重复声明 `[project]`。先看一个简化例子：
 [project]
 name = "demo-pkg"
 version = "0.1.0"
@@ -46,7 +46,7 @@ dynamic = ["version"]
 如果字段没有写入 `dynamic`，backend 不能擅自帮你补。PEP 621 还规定 `name` 不能放进 `dynamic`。
 这个规则减少了猜测：没写就是没写，动态生成也得明说。
 依赖和 optional dependencies
-普通依赖：
+普通依赖（仅列相关字段，项目名和版本略）：
 [project]
 dependencies = [
   "requests>=2.31,<3",
@@ -56,7 +56,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
 docs = ["mkdocs>=1.6"]
-这些依赖字符串沿用 PEP 508 语法。上一节读过 PEP 440/508 后，再看这里会很顺。
+这里的字符串采用第 38 篇介绍的依赖声明语法。`optional-dependencies` 里的组可以作为 extras 发布，和本地测试用的 `dependency-groups` 不同。
 scripts 和 urls
 命令行入口：
 [project.scripts]

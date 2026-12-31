@@ -1,6 +1,6 @@
-# 第 24 节 PEP 567：contextvars
+# 第 24 章 PEP 567：contextvars
 
-## 1. 本节问题
+## 1. 本章问题
 
 很多框架都需要“当前请求”“当前 trace id”这类上下文。同步代码里，把它放进线程局部变量通常能工作；asyncio 让这个习惯失效，因为多个 task 可以共享同一个线程。
 
@@ -35,9 +35,12 @@ task A 恢复
 
 线程局部变量无法区分 task A 和 task B。
 
-最小化代码大致是：
+让两个任务在同一线程各调用一次下面的函数：
 
 ```python
+import asyncio
+import threading
+
 local = threading.local()
 
 async def handle(name):
@@ -84,7 +87,7 @@ request_id.reset(token)
 
 token 记录这次设置前的状态，供 `reset()` 恢复。
 
-中间件常见写法：
+下面是异步中间件的函数体，放在 `async def middleware(request_id, current_id, app):` 内。`request_id` 是上下文变量，`app()` 返回可等待对象。
 
 ```python
 token = request_id.set(current_id)
@@ -110,7 +113,7 @@ locale = ContextVar("locale", default="zh-CN")
 locale.get("en-US")
 ```
 
-没有默认值且当前 context 未设置时，`get()` 抛 `LookupError`。
+当前上下文没有绑定时，这次调用得到 `"en-US"`；改成 `locale.get()` 才用创建时的 `"zh-CN"`。两处都没提供默认值，又没有绑定时，`get()` 抛 `LookupError`。
 
 ## 7. Context
 
@@ -124,34 +127,61 @@ import contextvars
 ctx = contextvars.copy_context()
 ```
 
-运行代码：
+例如，在复制的上下文中调用同步函数 `function = locale.get`，读到默认值 `zh-CN`：
 
 ```python
+function = locale.get
 ctx.run(function)
 ```
 
 对业务代码而言，`Context` 通常由框架或调度器管理。
 
-## 8. asyncio 策略
+## 8. 复制发生在哪一行？
 
-创建 asyncio task 时，当前 context 会被复制到新 task。
+同一个请求里，主任务先登记 A，创建审计任务，然后临时切到 B。审计代码读到 A 还是 B？用一扇门控制读取时机，不用猜睡眠多久合适。
 
-之后 task 内对 `ContextVar` 的修改隔离在自己的 context 中。
+```python
+import asyncio
+from contextvars import ContextVar
 
-这让 request id、用户信息、trace id 等数据可以跟随异步调用链。
+request = ContextVar("request", default="-")
+tags = ContextVar("tags")
 
-## 9. 被拒绝的方案
+async def audit(gate):
+    await gate.wait()
+    print("child", request.get(), tags.get())
 
-PEP 567 拒绝了几类方案：
+async def main():
+    gate = asyncio.Event()
+    outer = request.set("A")
+    tags.set(["start"])
+    child = asyncio.create_task(audit(gate))
+    inner = request.set("B")
+    tags.get().append("seen")
+    tags.set(["new"])
+    gate.set()
+    await child
+    print("parent", request.get(), tags.get())
+    request.reset(inner)
+    print(request.get())
+    request.reset(outer)
+    print(request.get())
 
-```text
-完全复制 threading.local 接口
-用 unset 取代 token
-让 Context 成为可变映射
-让 Context 默认可 pickle
+asyncio.run(main())
 ```
 
-这些拒绝方案反映了设计重心：上下文修改应该有清晰入口，task 隔离要比 API 花哨更重要。
+```text
+父：A，列表① → 创建任务 → B → 修改① → 改绑② → 开门 → 等待 → B → A → -
+子：            A，列表① ─────────────────→ 读取① → 结束
+```
+
+子任务打印 `A ['start', 'seen']`，父任务打印 `B ['new']`。在 Python 3.11，不传 `context=` 时，`create_task` 复制当前上下文，复制的是绑定。两个任务起初仍指向同一张列表。追加改变了这张列表，重新绑定只改变父任务以后从哪里读。把创建那一行挪到改绑之后，子任务也会读到 B 和新列表。若异常使等待提前结束，恢复动作应像本章第 5 节那样放在 `finally` 中。
+
+## 9. 标题里的 Rejected Ideas 能替代正文吗？
+
+翻到 PEP 567 的同名小节，逐项看动词。仿照 `threading.local()` 的讨论转引 PEP 550；以 `unset()` 取代令牌没有采用，令牌能把“原来没设值”和“原来有值”一起处理，也为上下文链留了余地。
+
+Making Context objects picklable 写的是推迟到 3.8，Making Context a MutableMapping 写的是推迟到 3.8 或以后。前者牵涉变量的可识别性和值能否序列化；后者会引入另一条修改绑定的路径。延期不保证届时实现。查 3.11 文档，`Context` 提供只读映射接口，业务代码通过变量的 `set` 和 `reset` 改变当前绑定。
 
 ## 10. 示例
 
@@ -191,19 +221,15 @@ request id
 
 contextvars 解决上下文传播，不应替代清晰的参数和依赖边界。
 
-## 12. 读完应能判断
+## 练习：把协程先存起来
 
-读完这一节，我们应该能判断：
+先执行 `pending = audit(gate)`，切换到 B 后才 `create_task(pending)`。门打开时读到哪个请求号？
 
-```text
-为什么 threading.local 不能可靠区分同一线程里的不同 asyncio task
-ContextVar、Token、Context 各自解决哪一层问题
-为什么 reset(token) 比简单 unset 更适合嵌套调用
-哪些请求上下文适合放进 ContextVar，哪些依赖仍应显式传递
-为什么 contextvars 是上下文传播工具，不是隐藏参数系统
-```
+对照答案：默认读取 B。直接调用异步函数只得到协程对象；这里决定初始上下文的是创建任务的时点。若显式传入另一份上下文，要按那份绑定判断。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 567: https://peps.python.org/pep-0567/
 - Python contextvars docs: https://docs.python.org/3/library/contextvars.html
+- 任务的 context 参数： https://docs.python.org/3.11/library/asyncio-task.html#asyncio.create_task
+- PEP 550: https://peps.python.org/pep-0550/

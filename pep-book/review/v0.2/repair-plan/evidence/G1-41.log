@@ -1,0 +1,13 @@
+build_editable (wheel_directory, config_settings=None, metadata_directory=None)
+get_requires_for_build_editable (config_settings=None)
+prepare_metadata_for_build_editable (metadata_directory, config_settings=None)
+$REPO/.local-python/python3.11/usr/lib64/python3.11
+indented None published {'requires-python': '>=3.11', 'dependencies': ['requests<3', 'rich']}
+multiple script metadata blocks
+1 error: No solution found when resolving script dependencies
+  cause: Because packaging was not found in the provided package locations and you require packaging==26.4, we can conclude that your requirements are unsatisfiable.
+
+{'dependency-groups': {'test': ['pytest', 'coverage'], 'docs': ['sphinx', 'sphinx-rtd-theme'], 'typing': ['mypy', 'types-requests'], 'typing-test': [{'include-group': 'typing'}, {'include-group': 'test'}, 'useful-types']}}
+{'lock-version': '1.0', 'requires-python': '>=3.12', 'environments': ["sys_platform == 'linux'"], 'dependency-groups': ['test', 'docs'], 'created-by': 'some-locker'}
+3 True False
+4 True True

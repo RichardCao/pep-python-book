@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Iterator
 
 
@@ -15,11 +16,12 @@ def opened_note(path: Path) -> Iterator[Path]:
 
 
 def main() -> None:
-    path = Path("pep-book/examples/contextlib-output.txt")
-    with opened_note(path) as note:
-        note.write_text(note.read_text(encoding="utf-8") + "inside\n", encoding="utf-8")
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "contextlib-output.txt"
+        with opened_note(path) as note:
+            note.write_text(note.read_text(encoding="utf-8") + "inside\n", encoding="utf-8")
 
-    print(path.read_text(encoding="utf-8").strip())
+        print(path.read_text(encoding="utf-8").strip())
 
 
 if __name__ == "__main__":

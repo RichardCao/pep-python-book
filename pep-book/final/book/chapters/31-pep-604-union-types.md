@@ -1,6 +1,6 @@
-# 第 31 节 PEP 604：Union 类型表达式
+# 第 31 章 PEP 604：Union 类型表达式
 
-## 1. 本节问题
+## 1. 本章问题
 
 PEP 484 让 Python 有了标准的 `Union` 和 `Optional`，但写法偏重。联合类型明明是在表达“几种可能之一”，代码却要先引入 `typing.Union`。
 
@@ -75,7 +75,7 @@ issubclass(bool, int | float)
 
 如果运行时真的要检查到 union 的某一项，那一项本身必须能用于 `isinstance()` 或 `issubclass()`。
 
-不允许：
+以下两句请分开试，都会抛 `TypeError`：
 
 ```python
 isinstance(["x"], list[int])
@@ -85,6 +85,17 @@ isinstance(["x"], int | list[int])
 参数化泛型仍不能做运行时实例检查。
 
 这里有 short-circuit 例外：`isinstance(1, int | list[int])` 会先命中 `int` 并返回 `True`，不会继续检查后面的参数化泛型；`isinstance(["x"], int | list[int])` 才会走到 `list[int]` 并抛 `TypeError`。
+
+### 换一边，还是同一个集合吗？
+
+```python
+print((int | list[int]) == (list[int] | int))
+print(isinstance(1, list[int] | int))
+```
+
+第一行是 `True`，第二行在 CPython 3.11 抛 `TypeError`。联合类型的相等规则不要求按顺序排列，逐个尝试候选的运行过程却可能在到达整数之前出错。实际筛选请把外层写成 `int | list`，再按第 29 章检查元素。
+
+再分清静态问题。`type_lab.py` 给 `int | str` 赋字符串能过，赋 `None` 报 `assignment`。它检验的是可赋值性，不会替你运行上一行。
 
 ## 8. metaclass 边界
 
@@ -113,7 +124,7 @@ pep-book/examples/union_types_example.py
 Python 3.10+ 项目可优先使用：
 
 ```python
-T | None
+int | None
 str | bytes
 list[str | int]
 ```
@@ -124,19 +135,13 @@ PEP 604 让类型表达更像普通 Python 表达式。
 
 工程上依赖它的等价性和 `isinstance()` 支持即可，不要把判断建立在 `type(int | str)` 这类具体运行时表示上；这些表示细节会随 Python 文档演进。
 
-## 11. 读完应能判断
+## 练习：先传一个整数就能验收吗？
 
-读完这一节，我们应该能判断：
+对 `int | list[int]` 先传 1，再传空列表，分别预测结果。
 
-```text
-什么时候可以把 Union[X, Y] 改成 X | Y
-为什么 T | None 等价于 Optional[T]
-为什么 isinstance 可以接受 int | str 却不能接受 list[int]
-最低 Python 版本是否允许直接使用 | 写法
-metaclass 自定义 __or__ 会怎样影响少见边界
-```
+对照答案：1 命中第一项。空列表要检查第二项，仍抛 `TypeError`；问题在参数化别名，和列表里有没有元素无关。
 
-## 12. 参考资料
+## 参考资料
 
 - PEP 604: https://peps.python.org/pep-0604/
 - Python Union Type docs: https://docs.python.org/3/library/stdtypes.html#types-union

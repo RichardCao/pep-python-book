@@ -4,132 +4,201 @@
 
 项目主页：https://github.com/RichardCao/pep-python-book
 
-版本：电子书预发布版
+版本：v0.2.0
 
-生成日期：2026-07-13
+生成日期：2026-12-31
 
 本书面向已经写过 Python、也愿意顺着语言设计往里多看几步的读者。它从 PEP 出发，读语言特性的来路、取舍、版本边界和工程后果。
 
 # 前言
 
-很多人学 Python，会从语法、标准库、框架和项目经验开始。这样学当然有效。写过一段时间后，另一些问题会慢慢冒出来。
+把一串 `if` 换成 `match`，所有测试都过了。第二天，一条少了坐标的点击事件来到服务端。昨天它会报错，今天它悄悄变成了“未知事件”。你愿意合并这次重构吗？
 
-为什么 `with` 要设计成上下文管理协议？为什么生成器后来能通向协程？为什么类型提示进入了动态语言，却没有变成运行时检查？为什么打包工具会围着 `pyproject.toml`、wheel、metadata 这些东西转？为什么一个看起来顺手的语法会被拒绝？
+我喜欢从这样的疑问读 PEP。翻手册可以查到映射模式怎样匹配，读设计讨论才知道，为什么开发者希望把数据的形状写到分支入口。至于这家公司该不该丢掉一条坏数据，语言设计者不会替它决定。
 
-这些问题很难只靠教程回答。教程会告诉我们怎么写，PEP 会留下更早的一层记录：问题怎么被提出，方案怎么被讨论，哪些地方让步了，哪些地方被推迟，哪些方案没能进入语言。
+这本书写给已经用过函数、类和包的 Python 开发者。五十章有两种读法。顺着读，从一份资源借还协议走到一封接受提案的邮件；带着问题来，就沿后面的索引跳读。每章末尾有一道练习。先遮住对照答案，写下自己的预测，再改动一个条件。预测错了，看看遗漏的是版本、输入，还是某段代码根本没执行。
 
-本书的读者最好已经有一些 Python 基础。你不必熟悉 CPython 内部，也不必读过很多规范。只要你写过函数、类、装饰器、包管理，见过类型标注和异步代码，就能顺着这些章节往下读。
+## 怎样运行
 
-这本书不按 PEP 编号完整扫一遍。那样更像索引，读起来会很累。这里选出 50 个单元，按学习路径重新排布：先学怎么读 PEP，再看控制流、导入、运行时、类型系统、打包、治理和失败方案。每一章关心一个问题：这个 PEP 改变了 Python 的哪一块经验？
+第 1、2、45 至 50 章可以先只读材料。其余各章的通用示例以 CPython 3.11 为起点，在仓库根目录按 README 建立 `.venv-3.11`。文中的短片段有时沿用前文定义；独立入口列在章内。明确标作旧提案、语义展开或故意失败的例子，请勿拼在同一文件运行。
 
-读的时候可以慢一点。遇到代码，先运行或至少在脑子里走一遍。遇到版本边界，留意它说的是历史 PEP、现行文档，还是今天工具链里的实际规则。遇到 Rejected、Withdrawn、Superseded，也别急着跳过。失败方案常常比成功方案更能暴露语言的压力点。
+- 语法分界：第 12、35 章另用 3.12。第 25 章需要自由线程构建才能比较开关。第 27 章另查 3.14 的注解求值时机。
+- 静态检查：第 26 至 35 章使用 mypy 2.5.0。目标默认 3.11，第 35 章为 3.12。下方脚本逐项检查正常与错误用例，看到预期诊断是实验的一部分。
+- 打包：第 36 至 44 章共用一项可选实验。按 README 的“专项实验”准备 Linux 环境、固定版本的 pip、uv 和本地 wheel 目录。首次准备需联网，实验在临时目录运行，退出后删除临时项目。想留记录，请重定向标准输出。
 
-我希望这本书提供的是一种读 Python 的角度。PEP 不适合当资料卡背下来。顺着它读，我们能看见语言设计里的约束：旧代码、教学成本、工具兼容、实现复杂度、生态迁移，还有开发者每天写代码时能不能少踩一点坑。
+```bash
+.venv-3.11/bin/python pep-book/tools/type_lab.py
+.venv-3.11/bin/python pep-book/tools/packaging_lab.py wheelhouse
+```
 
-如果某一章让你重新理解了一个已经用过很久的特性，这本书就起作用了。
+## 按现象回查
+
+| 观察到的现象 | 章号与切入点 |
+| --- | --- |
+| 文件没关，清理却打印过 | 7–10、23：找最后一次暂停和实际关闭者 |
+| 一行代码在另一台机器解析失败 | 12、35、46：核最低版本和导入路径 |
+| 事件没报错，数据却丢了 | 15、26、30：比较缺键、类型提示和入口 |
+| 第二次导入看不到日志 | 17–20：查缓存、包路径和失败现场 |
+| 请求号正确，列表却串了 | 16、22–25：区分调度、绑定和共享对象 |
+| 函数名对，参数顺序错 | 11、28、32：查运行时成员和静态签名 |
+| 构建找不到已安装的包 | 36–44：先辨认前端、后端和实际环境 |
+| 文章声称某设计被否决 | 1、2、45、47–50：找署名、日期和原话 |
+
+## PEP 索引与练习入口
+
+以下按提案编号查主案例，箭头后为章号。电子版目录可按章跳转。每章的练习紧挨对照答案，后面就是回查原文的入口。
+
+```text
+1 → 2　·　8 → 4　·　13 → 45　·　20 → 3　·　204 → 47
+209 → 49　·　211 → 50　·　215 → 48　·　224 → 50　·　255 → 7
+257 → 5　·　292 → 48　·　302 → 17　·　310 → 9　·　318 → 11
+328 → 18　·　340 → 1　·　342 → 8　·　343 → 1、9　·　380 → 10
+387 → 6　·　393 → 21　·　405 → 36　·　420 → 19　·　427 → 37
+440 → 38　·　451 → 20　·　465 → 50　·　484 → 26　·　492 → 22
+498 → 12　·　508 → 38　·　517 → 39　·　518 → 39　·　525 → 23
+526 → 27　·　530 → 23　·　544 → 28　·　567 → 24　·　570 → 14
+572 → 13　·　585 → 29　·　589 → 30　·　602 → 46　·　604 → 31
+612 → 32　·　621 → 40　·　623 → 21　·　634 → 15　·　635 → 15
+636 → 15　·　646 → 33　·　649 → 27　·　654 → 16　·　660 → 41
+668 → 42　·　673 → 34　·　695 → 35　·　701 → 12　·　703 → 25
+723 → 43　·　735 → 44　·　751 → 44、45　·　779 → 25
+```
+
+<a id="contents"></a>
 
 # 目录
 
-## 第一部分：读 PEP 之前
+### 第一部分：读 PEP 之前
 
-这一部分先处理读法。PEP 不是普通教程，它同时包含历史、流程、规范、争议和被放弃的方案。读者先知道 PEP 怎么工作，再去看 Pythonic、代码风格、文档字符串和兼容性，后面读语法、类型和打包时会少很多误会。
+- [第 1 章 读 PEP 的方法](#chapter-1) · [练习](#exercise-1)
 
-- 第 1 章 读 PEP 的方法：`pep-book/final/book/chapters/01-how-to-read-a-pep.md`
-- 第 2 章 PEP 1：PEP 怎么工作：`pep-book/final/book/chapters/02-pep-1-purpose-and-guidelines.md`
-- 第 3 章 PEP 20：Pythonic 是怎样被说出来的：`pep-book/final/book/chapters/03-pep-20-pythonic.md`
-- 第 4 章 PEP 8：代码风格为什么是协作接口：`pep-book/final/book/chapters/04-pep-8-style-guide.md`
-- 第 5 章 PEP 257：文档字符串的长期习惯：`pep-book/final/book/chapters/05-pep-257-docstring.md`
-- 第 6 章 PEP 387：兼容性如何约束语言演进：`pep-book/final/book/chapters/06-pep-387-backwards-compatibility.md`
+- [第 2 章 PEP 1：PEP 怎么工作](#chapter-2) · [练习](#exercise-2)
 
-## 第二部分：控制流与语言表达
+- [第 3 章 PEP 20：Pythonic 是怎样被说出来的](#chapter-3) · [练习](#exercise-3)
 
-这一部分从生成器开始。Python 很多语言特性都在解决一个朴素问题：代码如何表达运行过程。生成器、上下文管理器、装饰器、字符串插值、赋值表达式、位置参数、模式匹配和异常组，看起来分散，背后都在调整“意图”和“控制流”的距离。
+- [第 4 章 PEP 8：代码风格为什么是协作接口](#chapter-4) · [练习](#exercise-4)
 
-- 第 7 章 PEP 255：生成器让状态留在函数里：`pep-book/final/book/chapters/07-pep-255-simple-generators.md`
-- 第 8 章 PEP 342：生成器开始接收值和异常：`pep-book/final/book/chapters/08-pep-342-enhanced-generators.md`
-- 第 9 章 PEP 343：with 语句和清理协议：`pep-book/final/book/chapters/09-pep-343-with-statement.md`
-- 第 10 章 PEP 380：yield from 怎样拆生成器：`pep-book/final/book/chapters/10-pep-380-yield-from.md`
-- 第 11 章 PEP 318：装饰器把包装放回声明处：`pep-book/final/book/chapters/11-pep-318-decorators.md`
-- 第 12 章 PEP 498：f-string 为什么会赢：`pep-book/final/book/chapters/12-pep-498-f-strings.md`
-- 第 13 章 PEP 572：海象表达式的争议和边界：`pep-book/final/book/chapters/13-pep-572-assignment-expressions.md`
-- 第 14 章 PEP 570：位置专用参数怎样保护 API：`pep-book/final/book/chapters/14-pep-570-positional-only.md`
-- 第 15 章 PEP 634/635/636：结构化模式匹配：`pep-book/final/book/chapters/15-pep-634-635-636-structural-pattern-matching.md`
-- 第 16 章 PEP 654：异常组和并发失败：`pep-book/final/book/chapters/16-pep-654-exception-groups.md`
+- [第 5 章 PEP 257：文档字符串的长期习惯](#chapter-5) · [练习](#exercise-5)
 
-## 第三部分：模块、导入与运行时
+- [第 6 章 PEP 387：兼容性如何约束语言演进](#chapter-6) · [练习](#exercise-6)
 
-这一部分转向 Python 程序运行起来之后的样子。模块如何被找到、被创建、被执行；字符串如何在内部表示；async 代码如何保存上下文；GIL 的变化会怎样影响并发直觉。这些主题不总是出现在业务代码里，却会决定工具、框架和库的边界。
+### 第二部分：控制流与语言表达
 
-- 第 17 章 PEP 302：import hook 的旧入口：`pep-book/final/book/chapters/17-pep-302-import-hooks.md`
-- 第 18 章 PEP 328：绝对导入与相对导入：`pep-book/final/book/chapters/18-pep-328-absolute-relative-imports.md`
-- 第 19 章 PEP 420：namespace package 怎样拆开包：`pep-book/final/book/chapters/19-pep-420-namespace-packages.md`
-- 第 20 章 PEP 451：ModuleSpec 让导入过程有了对象：`pep-book/final/book/chapters/20-pep-451-modulespec.md`
-- 第 21 章 PEP 393：灵活字符串表示：`pep-book/final/book/chapters/21-pep-393-flexible-string-representation.md`
-- 第 22 章 PEP 492：async 和 await 成为语法：`pep-book/final/book/chapters/22-pep-492-async-await.md`
-- 第 23 章 PEP 525/530：异步生成器与异步推导式：`pep-book/final/book/chapters/23-pep-525-530-async-generators-comprehensions.md`
-- 第 24 章 PEP 567：contextvars 和 async 上下文：`pep-book/final/book/chapters/24-pep-567-contextvars.md`
-- 第 25 章 PEP 703：可选 GIL 与 free-threaded Python：`pep-book/final/book/chapters/25-pep-703-optional-gil.md`
+- [第 7 章 PEP 255：生成器让状态留在函数里](#chapter-7) · [练习](#exercise-7)
 
-## 第四部分：类型系统的扩张
+- [第 8 章 PEP 342：生成器开始接收值和异常](#chapter-8) · [练习](#exercise-8)
 
-Python 的类型系统不是一次设计完成的。它从类型提示开始，逐步加入变量注解、Protocol、内建泛型、TypedDict、Union 语法、ParamSpec、可变长泛型、Self 和新的类型参数语法。读这一部分时，要同时看语言、类型检查器和规范迁移。
+- [第 9 章 PEP 343：with 语句和清理协议](#chapter-9) · [练习](#exercise-9)
 
-- 第 26 章 PEP 484：类型提示：`pep-book/final/book/chapters/26-pep-484-type-hints.md`
-- 第 27 章 PEP 526：变量注解：`pep-book/final/book/chapters/27-pep-526-variable-annotations.md`
-- 第 28 章 PEP 544：Protocol 和结构化子类型：`pep-book/final/book/chapters/28-pep-544-protocols.md`
-- 第 29 章 PEP 585：内建集合也能写泛型：`pep-book/final/book/chapters/29-pep-585-builtin-generics.md`
-- 第 30 章 PEP 589：TypedDict：`pep-book/final/book/chapters/30-pep-589-typeddict.md`
-- 第 31 章 PEP 604：Union 类型的 `|` 写法：`pep-book/final/book/chapters/31-pep-604-union-types.md`
-- 第 32 章 PEP 612：ParamSpec 和装饰器类型：`pep-book/final/book/chapters/32-pep-612-paramspec.md`
-- 第 33 章 PEP 646：可变长泛型：`pep-book/final/book/chapters/33-pep-646-variadic-generics.md`
-- 第 34 章 PEP 673：Self 类型：`pep-book/final/book/chapters/34-pep-673-self-type.md`
-- 第 35 章 PEP 695：类型参数语法：`pep-book/final/book/chapters/35-pep-695-type-parameter-syntax.md`
+- [第 10 章 PEP 380：yield from 怎样拆生成器](#chapter-10) · [练习](#exercise-10)
 
-## 第五部分：打包、构建与项目元数据
+- [第 11 章 PEP 318：装饰器把包装放回声明处](#chapter-11) · [练习](#exercise-11)
 
-打包主题容易让人烦躁，因为它不像语法那样马上可见。可是一个 Python 项目怎样声明环境、怎样构建 wheel、怎样写依赖、怎样暴露元数据、怎样做 editable install，都会影响库作者和使用者的日常体验。这一部分把这些规则放到同一张图里看。
+- [第 12 章 PEP 498：f-string 何时求值](#chapter-12) · [练习](#exercise-12)
 
-- 第 36 章 PEP 405：venv 和项目环境：`pep-book/final/book/chapters/36-pep-405-venv.md`
-- 第 37 章 PEP 427：wheel 格式：`pep-book/final/book/chapters/37-pep-427-wheel.md`
-- 第 38 章 PEP 440/508：版本号与依赖说明：`pep-book/final/book/chapters/38-pep-440-508-version-dependency-specifiers.md`
-- 第 39 章 PEP 517/518：构建后端和 pyproject.toml：`pep-book/final/book/chapters/39-pep-517-518-build-backend-pyproject.md`
-- 第 40 章 PEP 621：项目元数据：`pep-book/final/book/chapters/40-pep-621-project-metadata.md`
-- 第 41 章 PEP 660：editable install 的现代接口：`pep-book/final/book/chapters/41-pep-660-editable-install.md`
-- 第 42 章 PEP 668：externally managed environment：`pep-book/final/book/chapters/42-pep-668-externally-managed-environment.md`
-- 第 43 章 PEP 723：脚本内联元数据：`pep-book/final/book/chapters/43-pep-723-inline-script-metadata.md`
-- 第 44 章 PEP 735/751：依赖组与 lock file：`pep-book/final/book/chapters/44-pep-735-751-dependency-groups-lock-file.md`
+- [第 13 章 PEP 572：海象表达式的争议和边界](#chapter-13) · [练习](#exercise-13)
 
-## 第六部分：发布节奏、治理与生态边界
+- [第 14 章 PEP 570：位置专用参数怎样保护 API](#chapter-14) · [练习](#exercise-14)
 
-语言特性不会自己进入 Python。谁能做决定，版本怎样发布，兼容期如何安排，规范从 PEP 迁到哪里，这些机制会影响每个库、工具和项目。读完这一部分，再回头看前面的语法和打包章节，会更容易理解那些看似保守的决定。
+- [第 15 章 PEP 634/635/636：结构化模式匹配](#chapter-15) · [练习](#exercise-15)
 
-- 第 45 章 PEP 13：Python 治理机制：`pep-book/final/book/chapters/45-pep-13-python-governance.md`
-- 第 46 章 PEP 602：年度发布周期：`pep-book/final/book/chapters/46-pep-602-annual-release-cycle.md`
+- [第 16 章 PEP 654：异常组和并发失败](#chapter-16) · [练习](#exercise-16)
 
-## 第七部分：失败的 PEP 也值得读
+### 第三部分：模块、导入与运行时
 
-Accepted PEP 告诉我们 Python 选择了什么。Rejected、Withdrawn、Superseded PEP 会留下另一种材料：哪些想法被否掉，哪些方案后来换了形式，哪些问题在当时找不到合适的代价结构。本部分不追求补全失败列表，只练一种读法。
+- [第 17 章 PEP 302：import hook 的旧入口](#chapter-17) · [练习](#exercise-17)
 
-- 第 47 章 Rejected PEP 怎么读：`pep-book/final/book/chapters/47-rejected-peps-how-to-read.md`
-- 第 48 章 Superseded PEP 怎么读：`pep-book/final/book/chapters/48-superseded-peps-how-to-read.md`
-- 第 49 章 Withdrawn PEP 怎么读：`pep-book/final/book/chapters/49-withdrawn-peps-how-to-read.md`
-- 第 50 章 第一批失败语法方案复盘：`pep-book/final/book/chapters/50-first-rejected-syntax-peps-review.md`
+- [第 18 章 PEP 328：绝对导入与相对导入](#chapter-18) · [练习](#exercise-18)
+
+- [第 19 章 PEP 420：namespace package 怎样拆开包](#chapter-19) · [练习](#exercise-19)
+
+- [第 20 章 PEP 451：ModuleSpec 让导入过程有了对象](#chapter-20) · [练习](#exercise-20)
+
+- [第 21 章 PEP 393：灵活字符串表示](#chapter-21) · [练习](#exercise-21)
+
+- [第 22 章 PEP 492：async 和 await 成为语法](#chapter-22) · [练习](#exercise-22)
+
+- [第 23 章 PEP 525/530：异步生成器与异步推导式](#chapter-23) · [练习](#exercise-23)
+
+- [第 24 章 PEP 567：contextvars 和 async 上下文](#chapter-24) · [练习](#exercise-24)
+
+- [第 25 章 PEP 703：可选 GIL 与 free-threaded Python](#chapter-25) · [练习](#exercise-25)
+
+### 第四部分：类型系统的扩张
+
+- [第 26 章 PEP 484：类型提示](#chapter-26) · [练习](#exercise-26)
+
+- [第 27 章 PEP 526：变量注解](#chapter-27) · [练习](#exercise-27)
+
+- [第 28 章 PEP 544：Protocol 和结构化子类型](#chapter-28) · [练习](#exercise-28)
+
+- [第 29 章 PEP 585：内建集合也能写泛型](#chapter-29) · [练习](#exercise-29)
+
+- [第 30 章 PEP 589：TypedDict](#chapter-30) · [练习](#exercise-30)
+
+- [第 31 章 PEP 604：Union 类型的 `|` 写法](#chapter-31) · [练习](#exercise-31)
+
+- [第 32 章 PEP 612：ParamSpec 和装饰器类型](#chapter-32) · [练习](#exercise-32)
+
+- [第 33 章 PEP 646：可变长泛型](#chapter-33) · [练习](#exercise-33)
+
+- [第 34 章 PEP 673：Self 类型](#chapter-34) · [练习](#exercise-34)
+
+- [第 35 章 PEP 695：类型参数语法](#chapter-35) · [练习](#exercise-35)
+
+### 第五部分：打包、构建与项目元数据
+
+- [第 36 章 PEP 405：venv 和项目环境](#chapter-36) · [练习](#exercise-36)
+
+- [第 37 章 PEP 427：wheel 格式](#chapter-37) · [练习](#exercise-37)
+
+- [第 38 章 PEP 440/508：版本号与依赖说明](#chapter-38) · [练习](#exercise-38)
+
+- [第 39 章 PEP 517/518：构建后端和 pyproject.toml](#chapter-39) · [练习](#exercise-39)
+
+- [第 40 章 PEP 621：项目元数据](#chapter-40) · [练习](#exercise-40)
+
+- [第 41 章 PEP 660：editable install 的现代接口](#chapter-41) · [练习](#exercise-41)
+
+- [第 42 章 PEP 668：externally managed environment](#chapter-42) · [练习](#exercise-42)
+
+- [第 43 章 PEP 723：脚本内联元数据](#chapter-43) · [练习](#exercise-43)
+
+- [第 44 章 PEP 735/751：依赖组与 lock file](#chapter-44) · [练习](#exercise-44)
+
+### 第六部分：发布节奏、治理与生态边界
+
+- [第 45 章 PEP 13：Python 治理机制](#chapter-45) · [练习](#exercise-45)
+
+- [第 46 章 PEP 602：年度发布周期](#chapter-46) · [练习](#exercise-46)
+
+### 第七部分：失败的 PEP 也值得读
+
+- [第 47 章 Rejected PEP 怎么读](#chapter-47) · [练习](#exercise-47)
+
+- [第 48 章 Superseded PEP 怎么读](#chapter-48) · [练习](#exercise-48)
+
+- [第 49 章 Withdrawn PEP 怎么读](#chapter-49) · [练习](#exercise-49)
+
+- [第 50 章 两次 @ 提案，四份设计评审](#chapter-50) · [练习](#exercise-50)
 
 # 第一部分：读 PEP 之前
 
-这一部分先处理读法。PEP 不是普通教程，它同时包含历史、流程、规范、争议和被放弃的方案。读者先知道 PEP 怎么工作，再去看 Pythonic、代码风格、文档字符串和兼容性，后面读语法、类型和打包时会少很多误会。
+从一份代码评审开始。有人想把资源清理改成 with，顺手改掉一个参数名。先到 PEP 343 查语义，再沿 PEP 1 找到谁能作决定。到第 6 章，试着分别回答：哪几行只是风格，哪几行需要给旧用户留迁移期？假设一个函数有时自己打开文件，有时接手调用者传来的文件。两条路径都能读出相同内容，结束后却未必都该关掉文件。把你愿意向调用者作出的承诺写进文档，再回来看这次改动。
+
+<a id="chapter-1"></a>
 
 ## 第 1 章 读 PEP 的方法
 
-### 1. 本节位置
+### 1. 借来的是谁的文件？
 
-本书不把 PEP 当语法教程读。
+PEP 是 Python Enhancement Proposal（Python 增强提案）的缩写。读它，可以从一行让你拿不准的代码开始。
 
-语法教程负责回答“这段代码怎么写”。PEP 更适合回答另一组问题：这个特性为什么要进 Python？旧方案卡在哪里？哪些设计被否掉？留下来的规则牺牲了什么？
+同事写下 `with opened(path) as handle:`。你想知道，退出时 Python 会去找 `handle.__exit__` 吗？先别查文件对象有哪些方法。把 `opened(path)` 圈起来，再单独圈出 `handle`。两处有必要指向同一个对象吗？
 
-读者已经有 Python 基础时，PEP 的价值会变得明显。它不再是“官方补充材料”，而是一批带时间戳的设计记录。
+到 PEP 343 的 Motivation and Summary 搜 `auto_retry`。PEP 340 的块可能重试，写在里面的扣款也可能执行两次。让读者从块的外观判断它会不会循环，这是设计者放弃那条路的一个理由。再向下找 PEP 310：如果直接把表达式的结果交给变量，负责收尾的包装器就挡在文件前面。PEP 343 让包装器留下，把进入方法的返回值交出去。
 
-本节先给出一套读法。后面的语言特性、类型系统、打包规范和治理流程，都沿用这套读法。
+现在翻语言参考 The with statement，按步骤找两个动作：保存管理器的退出方法，把 `__enter__()` 的结果赋给目标。今天的规则回答了开头的问题。至于为什么值得让两个对象分开，刚才那段设计史更有用。第 9 章再用一次失败的赋值检验这两步。
 
 ### 2. PEP 和官方文档的分工
 
@@ -216,7 +285,7 @@ Python 的演进被大量生产代码牵制。读这一部分能理解为什么�
 
 #### 5.6 Rejected Ideas
 
-看被否掉的方案。
+找没有采用的方案。标题因文而异，比如 PEP 343 用 Rejected Options。第 24 章还会遇到列在这一栏却只写了延期的建议。
 
 这里很适合技术好奇心强的读者。失败方案会暴露边界：解析器不接受什么，用户心智不接受什么，生态迁移不接受什么。
 
@@ -240,33 +309,18 @@ Python-Version:
 
 这张卡片不替代原文，只做索引。后续写文章或查资料时，可以从卡片回到官方 PEP。
 
-示例：
+我的卡片：
 
-```text
-PEP: 343
-问题：try/finally 能做资源管理，但样板多，协议不统一。
-落地规则：with 语句，上下文管理器协议。
-工程影响：文件、锁、事务、临时目录都能暴露成统一资源协议。
-相关 PEP：342、377。
-```
+| PEP 343 · Final · Standards Track · 2.5 | 回查点 |
+| --- | --- |
+| 旧案 | Motivation and Summary：PEP 310 直接绑定管理器，340 的块可能循环 |
+| 选择 | 管理器保存清理责任，进入方法交出资源；主体不隐含循环 |
+| 反例 | 资源没有退出方法，也可以由包装器负责归还 |
+| 现行规则 | 语言参考 The with statement；异常处理见第 9 章 |
 
-### 7. 用 API 管理 PEP 索引
+### 7. 索引只负责带路
 
-PEP 官方提供 JSON API。系统学习时，建议先把索引拉到本地。
-
-```python
-import json
-from collections import Counter
-from urllib.request import urlopen
-
-peps = json.load(urlopen("https://peps.python.org/api/peps.json"))
-
-print("total", len(peps))
-print(Counter(pep["status"] for pep in peps.values()))
-print(Counter(pep["type"] for pep in peps.values()))
-```
-
-有了索引，就能按状态、类型、主题和版本安排阅读。PEP 数量会继续变化，所以这里的统计更适合做临时阅读地图，而不是当成固定事实写进笔记。
+要批量找同一主题时再打开 PEP JSON 索引，按编号取记录，核对状态和决议链接。条目数会变；把查询日和原文位置记在卡上，比记住总数有用。
 
 ### 8. 初始阅读路线
 
@@ -290,11 +344,13 @@ PEP 是 Python 的设计记录。读它时，要先看状态和类型，再看�
 
 本书后续不会把每篇 PEP 翻译一遍，而是围绕问题、取舍和工程后果来读。读者最好保留一点怀疑：每个进入 Python 的设计都解决了问题，也留下了代价。
 
-### 练习
+<a id="exercise-1"></a>
 
-1. 打开 PEP 343，只读页面顶部元数据、Motivation 和 Rejected Ideas，写一张阅读卡。
-2. 找一篇 Rejected PEP，记录它被拒的理由。不要评价对错，只写它暴露了哪类设计风险。
-3. 用 PEP API 统计所有 `typing` 主题 PEP，按状态分组。
+### 练习：追查一次看不见的循环
+
+有人说“`with` 遇到异常可以自动重跑整个主体”。查 PEP 343 的 Motivation and Summary 和 Rejected Options，再查语言参考。哪份材料能支持这句话？
+
+对照答案：两处都不能证明今天有这种语义。重试例属于 PEP 340；现行协议允许退出方法抑制异常，执行会越过这个块。要再次执行，调用方可以显式写循环。
 
 ### 参考资料
 
@@ -304,30 +360,16 @@ PEP 是 Python 的设计记录。读它时，要先看状态和类型，再看�
 - PEP 257: https://peps.python.org/pep-0257/
 - PEP 387: https://peps.python.org/pep-0387/
 - PEP API: https://peps.python.org/api/peps.json
+- PEP 343: https://peps.python.org/pep-0343/
+- The with statement: https://docs.python.org/3.11/reference/compound_stmts.html#the-with-statement
 
-### 10. 资料卡
+[返回目录](#contents)
 
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 1, PEP 8, PEP 13, PEP 20, PEP 257, PEP 343, PEP 387 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
-
-### 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-一篇 PEP 应该先按 Status 和 Type 采用哪种读法
-什么时候读 PEP，什么时候转去语言参考、库文档或 PyPA/Typing 规范
-Motivation、Rationale、Rejected Ideas 分别能回答什么问题
-怎样给一篇 PEP 留下可回查的阅读卡片
-哪些历史记录不能直接当作今天的操作手册
-```
+<a id="chapter-2"></a>
 
 ## 第 2 章 PEP 1：PEP 怎么工作
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 1 的标题是 `PEP Purpose and Guidelines`。它是一篇 Active 状态的 Process PEP。
 
@@ -417,20 +459,16 @@ Steering Council 是 Python 当前治理结构中的最高决策权威。
 
 ### 6. 从想法到归档
 
-PEP 1 描述的流程可以压成一条状态线：
+顺着 PEP 735 的页首往下读，能看见草案走向接受的一条路。另一些提案在草案阶段就停了。下面只画几个常见分支：
 
 ```text
-idea
-  -> discussion
-  -> draft PEP
-  -> editor review
-  -> numbered PEP
-  -> public discussion
-  -> decision
-  -> accepted / final / rejected / withdrawn / superseded
+Draft → 讨论与审查 → Accepted → Final（如 PEP 735）
+                   → Rejected
+Draft → Withdrawn（如 PEP 209）
+Draft → Deferred（暂停，日后可能恢复）
 ```
 
-实际过程会更曲折。一个 PEP 可能被多次修改，可能延期，可能被后继 PEP 替代，也可能因为讨论后发现方向不合适而撤回。
+撤回不必先投票否决。PEP 209 的状态是 `Withdrawn`，单凭这个词说不出作者为什么撤回。`Superseded` 另记一件事：原提案后来有了替代者。读到它要追后继文档。
 
 对读者来说，背流程没什么价值。更该看的是每篇 PEP 停在了哪一站。
 
@@ -519,27 +557,13 @@ Migration:
 
 把失败方案写进去，不是补门面。未来的维护者会少绕一次旧路。
 
-### 11. 小实验：查看 PEP 分布
+### 11. 从提案页走到决定现场
 
-可以用官方 API 快速看 PEP 的整体形状：
+拿 PEP 735 做一次小调查。Stephen Rosen 想给项目里的测试等任务声明一组依赖。第一页有三个名字：作者 Stephen Rosen、发起支持人 Brett Cannon、受托人 Paul Moore。到底该把“同意”这两个字记在谁名下？
 
-```python
-import json
-from collections import Counter
-from urllib.request import urlopen
+打开 Resolution。2024 年 10 月 10 日，Paul Moore 发帖接受这个提案，特别肯定它把问题收在有限的范围内。今天页首的 Final 说明此刻的流程状态，不能拿来给接受那天的工具列兼容清单。第 44 章会实际展开一个测试组，看看还有哪些事留给安装器做。
 
-peps = json.load(urlopen("https://peps.python.org/api/peps.json"))
-
-for field in ["status", "type", "topic"]:
-    print(field)
-    counter = Counter((pep.get(field) or "none") for pep in peps.values())
-    for name, count in counter.most_common():
-        print(f"  {name}: {count}")
-```
-
-跑这段代码能看到：PEP 不是语言特性清单。它同时包含流程、治理、发布、typing、packaging、失败方案和历史包袱。
-
-这也是本书按主题读，而不是按编号读的原因。
+要统计提案分布，可从第 1 章的索引取数。索引适合找出同类提案，至于某个备选为什么搁置，仍须翻正文。第 24 章就是一篇 Final 提案里仍有延期事项的例子。
 
 ### 12. 小结
 
@@ -549,11 +573,13 @@ PEP 1 定义了 PEP 系统的入口规则。
 
 后面的章节会继续沿用这个顺序。我们不只看 Python 加了什么，也看它拒绝了什么。
 
-### 练习
+<a id="exercise-2"></a>
 
-1. 选一篇你熟悉的 PEP，标出它的 Type 和 Status。
-2. 找到它的 Motivation 和 Rejected Ideas，各写三句话摘要。
-3. 给你正在维护的一个项目写一份 1 页以内的 mini-PEP，必须包含 Rejected Ideas。
+### 练习：给会议纪要署名
+
+把“Brett Cannon 批准了 PEP 735，因此所有安装器都能还原环境”改成一条可核实的记录。
+
+对照答案：Paul Moore 作为受托人在 2024 年 10 月 10 日接受了 Stephen Rosen 的提案。Brett Cannon 是 Sponsor。能否还原还要看解析结果、目标环境和工具支持。
 
 ### 参考资料
 
@@ -561,36 +587,19 @@ PEP 1 定义了 PEP 系统的入口规则。
 - PEP 13: https://peps.python.org/pep-0013/
 - PEP 387: https://peps.python.org/pep-0387/
 - PEP API: https://peps.python.org/api/peps.json
+- PEP 735: https://peps.python.org/pep-0735/
+- 接受帖： https://discuss.python.org/t/39233/312
+- PEP 209: https://peps.python.org/pep-0209/
 
-### 13. 资料卡
+[返回目录](#contents)
 
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 1, PEP 8, PEP 13, PEP 20, PEP 343, PEP 387 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
-
-### 14. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-一个想法是否需要进入 PEP 级别的正式流程
-Standards Track、Informational、Process 三类 PEP 应该怎样读
-Author、Sponsor、PEP editors、Steering Council / PEP-Delegate 分别承担什么责任
-Draft、Accepted、Provisional、Final、Active、Rejected、Withdrawn、Superseded、Deferred 分别改变了什么读法
-Final PEP 何时应回到官方文档或生态规范确认当前行为
-```
+<a id="chapter-3"></a>
 
 ## 第 3 章 PEP 20：Pythonic 是怎样被说出来的
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 20 的标题是 `The Zen of Python`。它是 Active 状态的 Informational PEP。
-
-这篇 PEP 不定义语法，不规定标准库 API，也不给格式化规则。它提供的是 Python 设计中的一组偏好。后续阅读语法、标准库、typing 和 packaging PEP 时，这些偏好会反复出现。
-
-本节不逐句解释 PEP 20。更有用的读法，是把它当作一套代码评审里的判断问题。
+评审里有人引用 PEP 20 的“显式优于隐式”，建议把动态属性换成数据类。改完，原来的调用还能跑吗？这些设计偏好能帮我们提出问题，却不会替项目决定接口。
 
 ### 2. 资料卡
 
@@ -634,16 +643,18 @@ Python 的很多选择都围绕读者成本。
 对比：
 
 ```python
+data = {"u": [{"p": "Ada"}]}
 result = data["u"][0]["p"]
 ```
 
 和：
 
 ```python
+data = {"users": [{"profile": "Ada"}]}
 first_user_profile = data["users"][0]["profile"]
 ```
 
-第二段更长，但保留了领域信息。它减少了猜测。
+两段都取到 `Ada`。第二段连字典的键也换了，读起来省事，代价是数据提供方也得配合。若上游格式固定，只改接收变量名就好。
 
 这类判断不靠 PEP 20 直接裁决，但 PEP 20 提供了偏好：代码不应只服务编写者当下的便利。
 
@@ -664,7 +675,6 @@ Python 不排斥约定，但不喜欢关键行为完全藏起来。
 class Config:
     pass
 
-
 config = Config()
 config.timeout = 30
 config.retries = 3
@@ -677,14 +687,21 @@ config.retries = 3
 ```python
 from dataclasses import dataclass
 
-
 @dataclass
 class Config:
     timeout: int
     retries: int
+
+config = Config(timeout=30, retries=3)
 ```
 
-显式不是多写几行。它让承诺浮到源码表面。
+新版把必填项写进构造签名。旧调用 `Config()` 现在会因缺少两个参数抛出 `TypeError`。要保留无参构造，得先商量好默认值。
+
+#### 一处默认值，两个调用者
+
+评审 `export(rows, *, encoding="utf-8")` 时，有人援引“显式优于隐式”，要求去掉默认值。给同一批内部报表反复手填编码，几十处调用都得知道存档约定。保留默认值，才方便集中维护。可是给多家客户导出，错用默认值可能等到对方打开文件才暴露。这时我会在交付接口要求显式传参。
+
+这里还有另一条格言：简单优于复杂。做决定前先回答，调用者掌握的是独立事实，还是在逐字抄写团队约定？下一章再看，若顺手把参数名改得更漂亮，又会牵动谁。
 
 ### 6. 复杂和复杂化
 
@@ -771,11 +788,13 @@ PEP 20 是一组设计偏好，不是规则表。
 
 后续章节遇到具体设计时，会反复回到这些问题。
 
-### 练习
+<a id="exercise-3"></a>
 
-1. 找一段你写过的 Python 代码，指出其中一个隐式依赖。
-2. 把一句“这不 Pythonic”的评审意见改成可执行建议。
-3. 在一个模块里搜索 `from ... import *`，判断它是否有 PEP 8 中提到的公共 API 转发理由。
+### 练习：默认值由谁决定？
+
+内部报表增加一个只能读旧编码的收件人。该修改全局默认值，还是单独传参？
+
+对照答案：先在那一处传参，避免改变其他收件人的文件。若每份报表都有独立的收件约定，就让交付接口要求调用者提供编码。
 
 ### 参考资料
 
@@ -783,27 +802,15 @@ PEP 20 是一组设计偏好，不是规则表。
 - PEP 8: https://peps.python.org/pep-0008/
 - PEP 257: https://peps.python.org/pep-0257/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-一条 Pythonic 评价能不能落到具体代码后果
-读者成本、显式接口、复杂度和命名空间分别在影响什么
-什么时候短代码反而让后续维护更难
-什么时候显式在暴露公共承诺
-怎样把“不 Pythonic”改写成可执行的评审意见
-```
+<a id="chapter-4"></a>
 
 ## 第 4 章 PEP 8：代码风格为什么是协作接口
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 8 是 Python 最常被引用的 PEP 之一。它的标题是 `Style Guide for Python Code`，状态为 Active，类型为 Process。
-
-它最初面向 Python 标准库代码。今天，很多第三方项目也把它当作默认风格基线。
-
-本节不逐条复述 PEP 8。重点放在风格规范背后的工程目标：降低阅读成本、降低 review 成本、给公共接口留清楚的名字边界。
+PEP 8 最初面向 Python 标准库。第三方项目借用它时，行宽可以商量，导入顺序却可能牵动程序行为。先看看这些约定分别在保护什么。
 
 ### 2. 资料卡
 
@@ -872,13 +879,11 @@ from pep_book.index import load_peps
 
 ### 6. 行宽和 review 工具
 
-PEP 8 建议代码行宽 79，注释和 docstring 72。很多项目会采用 88、99 或 100。
-
-数字本身不是核心。
+PEP 8 建议代码行不超过 79 个字符，长段注释和文档字符串不超过 72 个。由团队独占维护的代码，大家达成一致时可把代码行放宽到 99，注释和文档字符串仍按 72。
 
 问题在于代码如何被读。并排 diff、网页 review、终端编辑器、文档渲染都会受行宽影响。
 
-如果项目使用 Black，88 字符就是工具契约的一部分。PEP 8 允许团队在达成一致时提高行宽限制。
+Black 默认以 88 为目标，遇到其他格式约束时也可能超宽。项目若选 100，就把它写进自己的配置，别说这是 PEP 8 的上限。
 
 风格决策应和工具链一起看。
 
@@ -940,17 +945,15 @@ docstring 部分则指向 PEP 257。公共模块、函数、类、方法应写 d
 
 工具不知道某个名字是否泄露实现，也不知道注释是否只是翻译代码。PEP 8 在工具时代仍有意义，因为它解释这些规则的读者模型。
 
-### 10. 示例文件
+### 10. 一份需要拆开的补丁
 
-本项目有一个小示例：
+有个补丁按标准库、第三方、本地模块重排导入，还把计数器的默认数据源换成远程索引。我会拆成两次评审。第一份按 PEP 8 和仓库的排序约定检查，还要看看导入有没有注册插件之类的副作用。第二份得回答没网怎么办、谁允许写入文件。这些问题没有一项能由格式化工具替我们决定。
 
 ```bash
 .venv-3.11/bin/python pep-book/examples/pep8_import_layout_example.py
 ```
 
-它展示导入分组、函数命名和简单输出。示例不复杂，目的只是给风格规则一个可运行落点。
-
-这个示例会访问官方 PEP API，并默认写入 `pep-book/data/pep-count.txt`。如果只想试运行而不写项目数据，可以给脚本传入临时输出路径。
+默认只读内置的两条样本，打印 2，不创建文件。确实想数线上提案时再加 `--live`。传入输出路径也会联网并覆盖指定文件，试验时请用临时目录。请求超时或解析失败应看到 `PEP index unavailable`，不能把样本数当成线上统计。
 
 ### 11. 小结
 
@@ -960,11 +963,13 @@ PEP 8 不是格式洁癖。
 
 读 PEP 8 时，重点不要停在“该不该 79 字符”。更该问：这个规则降低了谁的成本？
 
-### 练习
+<a id="exercise-4"></a>
 
-1. 找一个旧模块，判断它是否适合单独做风格迁移。
-2. 选一个 public 函数名，判断它反映的是用法还是实现。
-3. 把一个重复代码动作的 inline comment 改成解释约束的注释。
+### 练习：调整导入顺序算不算纯排版？
+
+两个插件导入时都注册名为 `plain` 的渲染器，后注册者覆盖前者。按字母排序会怎样？
+
+对照答案：若顺序反转，最终渲染器就换了。先把注册顺序显式写进初始化函数，或保留原顺序并说明依赖，再单独做排版调整。
 
 ### 参考资料
 
@@ -972,27 +977,15 @@ PEP 8 不是格式洁癖。
 - PEP 20: https://peps.python.org/pep-0020/
 - PEP 257: https://peps.python.org/pep-0257/
 
-### 12. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-何时应优先遵守 PEP 8，何时应优先保持局部一致性
-导入分组、行宽和命名规则分别在降低哪类阅读成本
-公共 API 名字是否暴露了用法，而不是泄露实现
-注释是否提供了代码本身没有表达的约束
-格式化和 lint 工具能解决什么，不能替我们判断什么
-```
+<a id="chapter-5"></a>
 
 ## 第 5 章 PEP 257：文档字符串的长期习惯
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 257 的标题是 `Docstring Conventions`。它是 Active 状态的 Informational PEP。
-
-docstring 看起来只是文档写法，但它在 Python 中有运行时位置。模块、函数、类、方法定义中的第一条字符串字面量会成为对象的 `__doc__` 属性。
-
-本节从这个事实出发，讨论 PEP 257 为什么不只是文案规范。
+模块、函数、类或方法的第一条语句如果是字符串字面量，通常就能从 `__doc__` 读到它。先赋值再写字符串，即使那是全文出现的第一个字符串，也没有这个效果。PEP 257 讨论的文档约定就落在这里。
 
 ### 2. 资料卡
 
@@ -1006,7 +999,7 @@ docstring 看起来只是文档写法，但它在 Python 中有运行时位置�
 
 PEP 257 只管 docstring 的高层结构，不规定内部 markup 语法。
 
-这意味着 reStructuredText、Google style、NumPy style 等格式选择，不是本节重点。先把 docstring 放对位置、写对第一句。
+这意味着 reStructuredText、Google style、NumPy style 等格式选择，不是本章重点。先把 docstring 放对位置、写对第一句。
 
 ### 3. docstring 的定义
 
@@ -1065,6 +1058,7 @@ def normalize(name: str) -> str:
 ```python
 def normalize(name):
     """normalize(name) -> str"""
+    return name.strip().lower()
 ```
 
 普通 Python 函数的签名可以通过 introspection 获得。重复签名会制造漂移风险。
@@ -1084,11 +1078,15 @@ docstring 应补充签名表达不了的信息。
 示例：
 
 ```python
+import json
+
 def load_index(path):
     """Load a PEP index file.
 
     The file must be UTF-8 encoded JSON produced by the local fetch script.
     """
+    with open(path, encoding="utf-8") as source:
+        return json.load(source)
 ```
 
 摘要行要能单独进入索引。空行把摘要和说明拆开。工具和人都依赖这个结构。
@@ -1113,11 +1111,14 @@ PEP 257 对不同对象给出不同方向。
 def parse_pep_number(value: str) -> int:
     """Parse a PEP number.
 
-    Raise ValueError if the input is empty or contains non-digit characters.
+    Raise ValueError for empty input or non-decimal characters.
     """
+    if not value.isdecimal():
+        raise ValueError(value)
+    return int(value)
 ```
 
-这里异常边界比“parse”本身更有信息量。
+试试上标 `²`。它满足 `isdigit()`，却不满足 `isdecimal()`。这里要解析十进制数，所以文档和检查都用 decimal。
 
 ### 8. 类型注解之后的 docstring
 
@@ -1126,9 +1127,9 @@ def parse_pep_number(value: str) -> int:
 ```python
 from pathlib import Path
 
-
 def read_text(path: Path) -> str:
     """Read UTF-8 text from a file."""
+    return path.read_text(encoding="utf-8")
 ```
 
 `Path` 和 `str` 已经在签名中。docstring 可以关注编码、异常、缓存、副作用、路径语义。
@@ -1136,6 +1137,23 @@ def read_text(path: Path) -> str:
 类型注解描述形状。docstring 描述行为。
 
 如果 docstring 重复类型注解，后续修改会出现两份真相。
+
+#### 编译选项也会影响说明文字
+
+把下面几行单独存为 `notes.py`，分别运行 `python notes.py` 和 `python -OO notes.py`。
+
+```python
+class Card:
+    title = "async"
+    """Short heading."""
+
+def read():
+    """Read a card."""
+
+print(read.__doc__, Card.title.__doc__ == str.__doc__)
+```
+
+CPython 3.11 普通模式打印 `Read a card. True`，第二次打印 `None True`。属性后的字符串没有成为这个字符串对象的文档。普通注释同样不能从函数的 `__doc__` 里取回。文档工具如需保留属性说明或注释，就得读源码；第 50 章会看一项试图改变这种关系的提案。
 
 ### 9. 示例文件
 
@@ -1153,11 +1171,13 @@ PEP 257 的重点不是选择某种文档格式。
 
 它先把 docstring 放到 Python 对象模型里看：docstring 是对象的一部分，会被运行时和工具读取。公共 API 的 docstring 应避免重复签名，优先记录调用者要知道的行为边界。
 
-### 练习
+<a id="exercise-5"></a>
 
-1. 找一个公共函数，删除 docstring 中重复类型注解的信息。
-2. 为一个函数补充异常说明，而不是重复函数名。
-3. 在解释器中打印某个类和方法的 `__doc__`，观察 docstring 如何暴露给运行时。
+### 练习：给文档生成器选输入
+
+只交付用 `-OO` 编译的字节码，能据此恢复函数说明和属性后的字符串吗？
+
+对照答案：不能。函数文档已被移除，属性说明本来就没有绑定到属性对象。构建文档时保留源码，或在优化前提取。
 
 ### 参考资料
 
@@ -1165,28 +1185,17 @@ PEP 257 的重点不是选择某种文档格式。
 - PEP 8: https://peps.python.org/pep-0008/
 - PEP 256: https://peps.python.org/pep-0256/ （背景资料，Rejected）
 - PEP 258: https://peps.python.org/pep-0258/ （背景资料，Rejected）
+- -OO 选项： https://docs.python.org/3.11/using/cmdline.html#cmdoption-OO
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-一段字符串是否会成为对象的 __doc__
-docstring 和普通 comment 应该分别承担什么信息
-第一句摘要能否独立出现在 help() 或自动索引里
-docstring 是否重复了函数签名或类型注解
-公共 API 的行为边界、异常、副作用和调用限制是否写进了 docstring
-```
+<a id="chapter-6"></a>
 
 ## 第 6 章 PEP 387：兼容性如何约束语言演进
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 387 的标题是 `Backwards Compatibility Policy`。它是 Active 状态的 Process PEP。
-
-本节关注 Python 如何处理旧代码。这个问题会贯穿后续所有语言特性和标准库变更。一个设计进入 Python 后，不只带来新能力，也带来维护承诺。
-
-PEP 387 是理解这些承诺的入口。
+旧关键字已经有了替代品，为什么还要留在签名里？PEP 387 让 Python 核心语言和标准库的维护者在动手前先回答两个问题：哪些行为已经许给了用户，迁移要留多久？
 
 ### 2. 资料卡
 
@@ -1284,15 +1293,19 @@ PEP 387 的基本判断包括：
   -> 到声明版本后移除或改变默认行为
 ```
 
-PEP 387 规定弃用期至少持续两年，并让 warning 出现在至少两个同一主版本的 minor 版本中；另一条路径是等到旧主版本里的一个 minor 版本，例如从 Python 3.10 开始 warning，到 Python 4.0 才改变。当前政策还偏好在移除前等待 5 年，除非 Steering Council 批准例外。
+按年度发布节奏，PEP 387 要求常规弃用期至少两年。再看告警覆盖的版本：同一主版本至少两个次版本；跨主版本则至少在旧主版本的一个次版本中告警。例如从 3.10 开始警告，同主版本路线最早到 3.12 才能改，跨主版本路线举的是 4.0。
+
+移除前最好等五年，这是政策偏好，并不意味着满两年但不满五年就一定得另求批准。若要缩短规定的最低期限，则须由指导委员会在极端情形下批准例外。
 
 warning 应包含预计改变的版本，并提供反馈入口。对于类型检查生态，PEP 702 的 `@deprecated` 能让用户在静态检查阶段看到弃用信息。
 
 ### 9. warning 示例
 
-简陋 warning：
+用 `python -Wd` 运行下面的脚本。先看一条信息不足的告警：
 
 ```python
+import warnings
+
 warnings.warn("deprecated", DeprecationWarning)
 ```
 
@@ -1302,7 +1315,6 @@ warnings.warn("deprecated", DeprecationWarning)
 
 ```python
 import warnings
-
 
 def old_reader() -> str:
     warnings.warn(
@@ -1322,6 +1334,27 @@ def old_reader() -> str:
 ```bash
 .venv-3.11/bin/python pep-book/examples/deprecation_warning_example.py
 ```
+
+#### 给一个关键字改名
+
+设教学库 1.4 把 `charset` 改名为 `encoding`，旧接口只接收关键字，`None` 原本就表示未指定。1.4 同时接受两种拼法，1.5 继续告警，2.0 才计划删除。团队另约定至少留十二个月；若 2.0 提早发布，旧入口跟着保留。这个期限属于示例库，不能写进 Python 的政策。
+
+```python
+import warnings
+
+def export(*, encoding=None, charset=None):
+    if charset is not None:
+        if encoding is not None:
+            raise TypeError("choose one spelling")
+        warnings.warn("use encoding; removal planned for 2.0; see issue 17",
+                      DeprecationWarning, stacklevel=2)
+        encoding = charset
+    return encoding or "utf-8"
+
+print(export(charset="ascii"))
+```
+
+用 `python -Wd` 运行脚本，告警应指向最后一行。等迁移完成，在 CI 中把这一类告警变成错误，再删兼容分支。
 
 ### 10. 对新特性的约束
 
@@ -1354,13 +1387,15 @@ PEP 387 解释了 Python 为什么不能只按“更干净”演进。
 
 后续阅读语法和标准库 PEP 时，可以一直追问：这个设计会给未来留下哪些公共承诺？
 
-下一节开始进入生成器。表面上它是控制流新能力，背后仍然绕不开这一节的问题：一个新语法会怎样改变旧代码、旧工具和旧读法。
+下一章开始进入生成器。表面上它是控制流新能力，背后仍然绕不开这一章的问题：一个新语法会怎样改变旧代码、旧工具和旧读法。
 
-### 练习
+<a id="exercise-6"></a>
 
-1. 找一个你维护的函数，判断它的公共 API 包括哪些行为和异常。
-2. 给一个旧函数写 `DeprecationWarning`，包含替代方案和 `stacklevel`。
-3. 选择一个内部对象，用命名和文档明确它不是公共 API。
+### 练习：两套日历
+
+库的 2.0 在首次告警后八个月发布，能按上例删旧关键字吗？如果旧接口的 `None` 是有效值呢？
+
+对照答案：仍差四个月，保留入口并更新移除通知。若必须区分显式的 `None` 和缺省，用唯一哨兵对象检测是否传参；否则旧调用会悄悄改变意思。
 
 ### 参考资料
 
@@ -1369,29 +1404,21 @@ PEP 387 解释了 Python 为什么不能只按“更干净”演进。
 - PEP 602: https://peps.python.org/pep-0602/
 - PEP 702: https://peps.python.org/pep-0702/
 
-### 13. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-一个名字、行为或异常是否已经成为公共 API 承诺
-某个不兼容变化是否有足够收益和可修复路径
-什么时候应该 hard deprecation，什么时候只适合 soft deprecation
-warning 是否给了替代方案、目标版本和反馈入口
-新增功能会不会把未来维护成本锁进公共 API
-```
+[返回目录](#contents)
 
 # 第二部分：控制流与语言表达
 
-这一部分从生成器开始。Python 很多语言特性都在解决一个朴素问题：代码如何表达运行过程。生成器、上下文管理器、装饰器、字符串插值、赋值表达式、位置参数、模式匹配和异常组，看起来分散，背后都在调整“意图”和“控制流”的距离。
+只拿到第一个值就离开，谁还在等你？把生成器的暂停、关闭和资源的归还画在同一张纸上。后半程再把位置换到调用者一侧：交换两个装饰器、删掉一个键，会使哪些观察结果改变？把那条坏掉的点击事件留给第 30 章。试着给图上的每次暂停标出下一步动作：谁会再来取值，谁能发出关闭请求？如果处理过程中另一个任务也失败了，日志里该留下几条错误？最后这个问题会把你带到异常组。
+
+<a id="chapter-7"></a>
 
 ## 第 7 章 PEP 255：生成器让状态留在函数里
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 255 的标题是 `Simple Generators`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.2。
 
-本节进入语言核心部分。前面几节讲 PEP 机制、风格、文档和兼容性；从这里开始，我们看 Python 语法如何改变控制流。
+本章进入语言核心部分。前面几章讲 PEP 机制、风格、文档和兼容性；从这里开始，我们看 Python 语法如何改变控制流。
 
 生成器的入口问题是 producer 和 consumer 之间如何分配状态，不只是少写几行代码。
 
@@ -1424,7 +1451,7 @@ PEP 255 的 Motivation 对比了几类旧方案。
 
 ### 4. 基本语义
 
-含有 `yield` 的函数是 generator function。
+在普通的 `def` 中，函数体自身含有 `yield` 就定义了生成器函数。`async def` 中有 `yield` 则是第 23 章的异步生成器。
 
 调用 generator function 时，函数体不会立即执行；调用返回 generator iterator。
 
@@ -1434,7 +1461,6 @@ PEP 255 的 Motivation 对比了几类旧方案。
 def demo():
     yield 1
     yield 2
-
 
 g = demo()
 print(next(g))
@@ -1498,6 +1524,12 @@ def inorder(node):
 
 手写 iterator 也能做到，但需要把调用栈状态搬进对象或列表。
 
+#### 只借第一个节点
+
+在随书脚本 `simple_generator_example.py` 的 `main()` 里，把建树后的 `print(" ".join(inorder(tree)))` 那一行换成 `reader = inorder(tree)`，先别调用 `next`。树已经建好，遍历函数体还没开始。根 B 的左孩子是 A，右孩子是 D。第一次取值，B 先进入左边，A 的空左树立即结束，接着 A 在 `yield node.label` 处停下。B 仍保留着自己的 `node`，等左边结束再交出 B。D 尚未被访问。
+
+先把两个 `yield from` 各改写成 `for label in inorder(...): yield label`，这条取值路线不变。第 10 章会改掉一个条件：让调用者往里发送东西。
+
 ### 9. 设计取舍
 
 PEP 255 的一个争议点是继续使用 `def`。
@@ -1521,11 +1553,13 @@ PEP 255 把“可暂停函数”引入 Python。
 
 它解决 producer/consumer 状态分配问题，同时接入 iterator protocol。它还没有双向通信、可靠清理和委托语义。后续 PEP 342 和 PEP 380 会继续扩展这条线。
 
-### 练习
+<a id="exercise-7"></a>
 
-1. 写一个生成器，逐行读取文件并在遇到空行时停止。
-2. 把一个手写 iterator 类改成 generator function。
-3. 找一个递归遍历问题，比较手写栈和生成器写法。
+### 练习：现在剪掉右枝
+
+在同一缩进下写 `print(next(reader))` 取到 A，再写 `tree.right = None` 和 `print(list(reader))`。还会得到哪些标签？
+
+对照答案：只剩 B。读右孩子的表达式还没执行；若调用前已经用 `list` 遍历完毕，修改树就不会改变那份列表。
 
 ### 参考资料
 
@@ -1534,21 +1568,13 @@ PEP 255 把“可暂停函数”引入 Python。
 - PEP 342: https://peps.python.org/pep-0342/
 - PEP 380: https://peps.python.org/pep-0380/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-什么时候 generator function 比一次性列表、callback 或手写 iterator 更合适
-调用含 yield 的函数时，为什么返回的是 generator iterator 而不是普通返回值
-生成器如何把局部变量、指令位置和求值栈留在暂停点
-consumer 提前停止时，资源清理是否会成为问题
-PEP 255 的能力边界在哪里，哪些问题要等 PEP 342 或 PEP 380
-```
+<a id="chapter-8"></a>
 
 ## 第 8 章 PEP 342：生成器开始接收值和异常
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 342 的标题是 `Coroutines via Enhanced Generators`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.5。
 
@@ -1587,7 +1613,7 @@ PEP 342 加入：
 | --- | --- |
 | yield expression | 让 `yield` 有返回值 |
 | `send(value)` | 把值送回暂停点 |
-| `throw(type, value, traceback)` | 在暂停点抛异常 |
+| `throw(ValueError())` | 在暂停点注入异常实例 |
 | `close()` | 请求生成器退出 |
 | `GeneratorExit` | 关闭生成器时注入的特殊异常 |
 | `yield` in `try/finally` | 允许生成器写清理逻辑 |
@@ -1620,7 +1646,7 @@ counter.send(5)
 
 ### 6. `throw()` 的语义
 
-`throw()` 把异常注入生成器当前暂停点。
+`throw()` 在当前暂停点注入异常。读旧代码时还会遇到 `throw(type, value, traceback)` 这一签名；Python 3.12 起已弃用这种形式，新代码传一个异常实例。
 
 这和 caller 自己抛异常不同。异常会出现在 generator frame 内部，生成器可以捕获、处理、再产出值，或让异常继续传播。
 
@@ -1643,11 +1669,40 @@ def stream(file):
 
 关闭时如果生成器继续 `yield`，会触发 `RuntimeError`。关闭协议的语义是退出，不是再产出一个值。
 
+#### 第一次暂停以后
+
+先预测打印的顺序。这里捕获的是调用者送进来的异常，处理完还有一次暂停。
+
+```python
+def channel():
+    try:
+        try:
+            value = yield "ready"
+        except ValueError:
+            value = "retry"
+        yield value
+    finally:
+        print("release")
+
+stream = channel()
+try:
+    stream.send(3)
+except TypeError:
+    print("not started")
+print(next(stream))
+print(stream.throw(ValueError()))
+stream.close()
+```
+
+输出依次为 `not started`、`ready`、`retry`、`release`。第一次发送时还没有能接收 3 的表达式。改在 `ready` 后调用 `stream.send(3)`，第二个暂停点会交出 3。调用者仅仅停止迭代，仍持有生成器，不能据此断定已经释放资源。
+
 ### 8. 和 PEP 343 的关系
 
 PEP 343 需要一种写法，把生成器用作资源管理模板：
 
 ```python
+from contextlib import contextmanager
+
 @contextmanager
 def opened(path):
     f = open(path)
@@ -1677,11 +1732,13 @@ PEP 342 改变了生成器的信息流。
 
 PEP 255 的生成器从内向外产值。PEP 342 后，外部也能向暂停点送值、送异常、请求关闭。这个协议后来被 `contextlib`、旧式 coroutine 和早期 async 生态大量使用。
 
-### 练习
+<a id="exercise-8"></a>
 
-1. 写一个生成器，用 `send()` 接收数字并输出累计值。
-2. 给生成器加入 `try/finally`，观察 `close()` 是否触发清理。
-3. 用 `throw()` 向生成器注入异常，并在内部捕获它。
+### 练习：清理从哪里开始？
+
+回到 `channel()` 那段程序，保留开头发送 3 的尝试。把从 `print(next(stream))` 到 `stream.close()` 的最后三行换成一次 `stream.close()`，还会打印 `release` 吗？
+
+对照答案：不会。首次发送失败后，函数体还没开始，连外层 `try` 都没进入。换成先 `next(stream)` 再关闭，才会经过这个 `finally`。
 
 ### 参考资料
 
@@ -1689,21 +1746,13 @@ PEP 255 的生成器从内向外产值。PEP 342 后，外部也能向暂停点�
 - PEP 255: https://peps.python.org/pep-0255/
 - PEP 343: https://peps.python.org/pep-0343/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-什么时候需要 send()，什么时候普通 next() 已经足够
-为什么刚创建的生成器不能 send 非 None 值
-throw() 是把异常注入暂停点，而不是在 caller 一侧处理异常
-close()、GeneratorExit 和 finally 怎样补上 PEP 255 的清理缺口
-为什么 PEP 342 能支撑 contextlib.contextmanager 和早期 coroutine
-```
+<a id="chapter-9"></a>
 
 ## 第 9 章 PEP 343：with 语句和清理协议
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 343 的标题是 `The "with" Statement`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.5。
 
@@ -1721,45 +1770,58 @@ PEP 343 的标题是 `The "with" Statement`。它是 Final 状态的 Standards T
 
 Python 2.5 需要 `from __future__ import with_statement`。Python 2.6 起，`with` 和 `as` 成为常规关键字。
 
-### 3. 旧写法
+### 3. 交出文件，留下包装器
 
-典型 `try/finally`：
+用 `try/finally` 打开和关闭文件没有问题。麻烦在于每个调用者都要记得同一份归还约定。PEP 310 的早期设计把表达式的结果直接绑给变量；若它是包装器，调用者还得绕进去找文件。PEP 340 又允许块隐含循环，参看 PEP 343 的 `auto_retry()` 例。把一笔写操作放进去，光看主体就难以断言它只执行一次。
 
-```python
-f = open(path)
-try:
-    data = f.read()
-finally:
-    f.close()
-```
-
-它清楚，但在大量资源管理场景中重复。重复的骨架会让协议细节散落在各处。
-
-`with` 把进入和退出抽成协议：
+试着拆开这两件事。用内存文件代替磁盘文件，故意让包装器没有 `write` 方法。
 
 ```python
-with open(path) as f:
-    data = f.read()
+from io import StringIO
+
+class Loan:
+    def __init__(self, suppress=False, fail=False):
+        self.suppress = suppress
+        self.fail = fail
+
+    def __enter__(self):
+        if self.fail:
+            raise OSError("unavailable")
+        self.file = StringIO()
+        return self.file
+
+    def __exit__(self, kind, error, trace):
+        self.file.close()
+        print("exit", kind)
+        return self.suppress and kind is ValueError
+
+def record(loan, bad=False):
+    with loan as handle:
+        handle.write("order")
+        if bad:
+            raise ValueError("bad order")
+        return handle.getvalue()
+    return "discarded"
+
+print(record(Loan()))
+print(record(Loan(suppress=True), True))
 ```
 
-### 4. 语义翻译
+第一次先打印 `exit None`，再打印 `order`。返回表达式已经求值，函数还没交还控制权，文件就在这段时间里关上了。第二次退出方法认领了 `ValueError`，于是函数走到块外，返回 `discarded`。
 
-PEP 343 给出 `with EXPR as VAR` 的翻译思路：
+### 4. 沿出口找异常
 
-```python
-mgr = EXPR
-exit = type(mgr).__exit__
-value = type(mgr).__enter__(mgr)
-try:
-    VAR = value
-    BLOCK
-finally:
-    ...
+```text
+Loan → __enter__ 失败 → OSError 传出，不调本层 __exit__
+     → 成功交出文件 → 绑定目标 → 主体
+                         ↓ 失败    ↓ 异常
+                         └────────→ __exit__(类型, 值, 回溯)
+正常离开或 return ────────────────→ __exit__(None, None, None)
 ```
 
-关键点：`VAR` 接收的是 `__enter__()` 返回值，不一定是 `EXPR` 本身。
+再试 `record(Loan(fail=True))` 和 `record(Loan(), True)`，分别单独运行。前者没有退出日志；后者先打印异常类型，再向调用方抛出 `ValueError`。图中假定退出方法自身不抛错。若清理也失败，调用方还得面对新的异常。
 
-这让 context manager 可以是包装对象，而 `as` 暴露内部资源。
+把 `as handle` 换成 `as (left, right)`。这个空文件迭代不出两行，解包时就抛出 `ValueError`，主体一行也没执行。进入已经成功，仍由 `loan` 收到异常。若允许抑制，这次连错误的赋值也会被掩盖。
 
 ### 5. Context Management Protocol
 
@@ -1781,7 +1843,7 @@ def __exit__(self, exc_type, exc, traceback):
 
 ### 6. 异常吞掉
 
-如果 `__exit__()` 返回真值，异常会被吞掉。默认返回 `None`，异常会继续传播。
+异常退出时，`__exit__()` 返回真值会抑制异常。若方法没有显式返回值，就返回 `None`，异常会继续传播。
 
 这个设计允许 context manager 主动处理异常，但不会让吞异常成为默认行为。
 
@@ -1801,6 +1863,8 @@ PEP 343 还推动了生成器作为 context manager 模板的写法。
 标准库 `contextlib.contextmanager` 允许：
 
 ```python
+from contextlib import contextmanager
+
 @contextmanager
 def opened(path):
     f = open(path)
@@ -1837,7 +1901,7 @@ PEP 343 提到文件、锁、线程同步原语、decimal context 等都适合 c
 
 第一个示例手写 `__enter__` / `__exit__`。第二个示例使用 `contextlib.contextmanager`。
 
-两个示例都会在 `pep-book/examples/` 下写入演示输出文件，分别是 `context-output.txt` 和 `contextlib-output.txt`。它们只用于观察进入、退出和清理顺序。
+两个示例都在临时目录创建文件，打印结果后清理，不覆盖仓库里的文件。
 
 ### 10. 小结
 
@@ -1845,39 +1909,34 @@ PEP 343 把资源管理从惯用 `try/finally` 推成语言协议。
 
 它的重点不只是“自动 close”。它让进入、退出、异常处理和清理都有统一形状。这个协议后来成为 Python 管理临时运行时环境的主要方式。
 
-下一节会回到生成器本身。PEP 342 让生成器能支撑 `contextmanager`；PEP 380 则继续追问：复杂生成器拆成子生成器后，行为还能不能保持一致？
+下一章会回到生成器本身。PEP 342 让生成器能支撑 `contextmanager`；PEP 380 则继续追问：复杂生成器拆成子生成器后，行为还能不能保持一致？
 
-### 练习
+<a id="exercise-9"></a>
 
-1. 写一个 context manager，进入时记录开始时间，退出时打印耗时。
-2. 写一个 `__exit__()` 返回 `True` 的例子，并说明为什么要吞异常。
-3. 用 `contextlib.contextmanager` 重写一个手写 context manager。
+### 练习：事务回滚后还要报错吗？
+
+把文件换成事务，进入方法交出游标。写入抛错时要求回滚，且上层必须知道失败。退出方法归谁，返回什么？
+
+对照答案：事务管理器持有提交和回滚的权限。收到异常时回滚，返回假值让原异常继续传播；正常退出才提交。若回滚本身失败，不能承诺上层仍只看到原异常。
 
 ### 参考资料
 
 - PEP 343: https://peps.python.org/pep-0343/
 - PEP 342: https://peps.python.org/pep-0342/
 - PEP 310: https://peps.python.org/pep-0310/
+- 语言参考： https://docs.python.org/3.11/reference/compound_stmts.html#the-with-statement
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-with EXPR as VAR 中，VAR 绑定的是 __enter__() 的返回值还是 EXPR 本身
-__enter__() 成功后，哪些离开路径会调用 __exit__()
-__exit__() 返回真值为什么会吞掉异常
-什么时候应该手写类，什么时候适合 contextlib.contextmanager
-清理失败、异常吞掉和资源暴露边界在代码评审中该怎样检查
-```
+<a id="chapter-10"></a>
 
 ## 第 10 章 PEP 380：yield from 怎样拆生成器
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 380 的标题是 `Syntax for Delegating to a Subgenerator`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 3.3。
 
-PEP 255 引入生成器。PEP 342 增强生成器协议。上一节看到这些能力如何支撑 `contextlib.contextmanager`。PEP 380 则回到生成器内部，处理生成器重构：当一段含 `yield` 的代码被抽到子生成器中，外层生成器如何保持行为。
+PEP 255 引入生成器。PEP 342 增强生成器协议。上一章看到这些能力如何支撑 `contextlib.contextmanager`。PEP 380 则回到生成器内部，处理生成器重构：当一段含 `yield` 的代码被抽到子生成器中，外层生成器如何保持行为。
 
 ### 2. 资料卡
 
@@ -1889,7 +1948,7 @@ PEP 255 引入生成器。PEP 342 增强生成器协议。上一节看到这些�
 | Type | Standards Track |
 | Python-Version | 3.3 |
 
-核心语法：
+核心语法如下。放在 `def delegate(EXPR):` 的函数体里，`EXPR` 是传进来的可迭代对象：
 
 ```python
 yield from EXPR
@@ -1922,13 +1981,13 @@ PEP 380 的价值在于完整协议：
 
 | 外部操作 | 委托行为 |
 | --- | --- |
-| `next()` | 推进子迭代器 |
-| `send(value)` | 若子迭代器支持 `send()`，将值送入子迭代器；否则非 `None` 值会报错 |
-| `throw(exc)` | 若子迭代器支持 `throw()`，将异常送入子迭代器；否则异常继续抛出 |
-| `close()` | 关闭子迭代器，如果它有 `close` |
+| `next()` 或 `send(None)` | 调用子迭代器的 `__next__()` |
+| `send(value)`，值非 `None` | 调用子迭代器的 `send(value)`；缺少该方法时报 `AttributeError` |
+| `throw(exc)`，异常不是 `GeneratorExit` | 有 `throw` 就转交；没有则在外层委托点重新抛出 |
+| `close()` 或注入 `GeneratorExit` | 尝试调用子迭代器的 `close()`；没有该方法或正常关闭后，外层继续处理退出信号 |
 | 子生成器 `return value` | 成为 `yield from` 表达式的值 |
 
-这让外层生成器在委托期间像透明通道。
+注意调用者看到的区别：正常关闭时，外层 `close()` 会收下 `GeneratorExit`；直接 `throw(GeneratorExit())`，若生成器没有捕获它，调用者就会收到这个异常。
 
 ### 5. `return value`
 
@@ -1939,7 +1998,6 @@ def section():
     yield "a"
     yield "b"
     return 2
-
 
 def outer():
     count = yield from section()
@@ -1960,6 +2018,32 @@ PEP 380 的 Rationale 强调重构原则。
 
 如果还要保持 `send()`、`throw()`、`close()` 行为，手写转发会变长，并且容易漏边界。`yield from` 把这套协议交给语言。
 
+#### 把转发器当成黑盒
+
+```python
+def source():
+    value = yield "ready"
+    yield value
+    return 2
+
+def forward(child, delegate):
+    if delegate:
+        count = yield from child
+        print("count", count)
+    else:
+        for item in child:
+            yield item
+
+for mode in (False, True):
+    reader = forward(source(), mode)
+    print(next(reader), reader.send(7))
+    print(list(reader))
+```
+
+两个调用者都先读到 `ready`。循环版把 7 送给外层的 `yield item`，却没人接着用；下一次推进子生成器相当于送入 `None`。委托版交出 7。最后两次 `list` 都得到空列表，只有委托版还打印 `count 2`。计数走的是返回通道。
+
+换成第 8 章的 `channel()`，把 `send(7)` 换成 `throw(ValueError())`。两种模式分开跑，每次新建子生成器。循环版的异常从外层冒出，若不捕获，后面的实验就不会运行；委托版能读到子生成器回答的 `retry`。试 `close()` 时另存一份子对象引用，免得回收时的清理日志掩盖循环版没转发关闭信号的事实。
+
 ### 7. 关闭语义
 
 当 delegating generator 在 `yield from` 处被关闭时，如果子迭代器有 `close()`，它也会被调用。
@@ -1972,7 +2056,7 @@ PEP 380 对这个点有讨论：如果子迭代器还有其他引用，关闭它
 
 递归生成器可能形成长链。
 
-如果每层都手写：
+假设 `child()` 返回可迭代对象。如果每一层生成器的函数体都手写成这样：
 
 ```python
 for value in child():
@@ -2008,11 +2092,13 @@ PEP 492 引入 `async` / `await` 后，现代异步代码通常不再直接写�
 
 它是生成器委托语法，负责转发值、异常、关闭信号和返回值。它让生成器代码更容易重构，也为后来的 generator-based coroutine 和 `await` 语义铺了路。
 
-### 练习
+<a id="exercise-10"></a>
 
-1. 用 `for/yield` 写一个委托生成器，再改成 `yield from`。
-2. 写一个子生成器 `return value`，在外层生成器里接收这个值。
-3. 查一段早期 `asyncio` 代码，观察 `yield from` 如何扮演等待子协程的角色。
+### 练习：最后一个值去哪了？
+
+子生成器依次 `yield 8`、`yield 9`、`return 2`。外层只做委托并打印计数。调用者用 `list` 收到什么？
+
+对照答案：收到 `[8, 9]`。第三次推进才结束子迭代，委托表达式得到 2。若外层还想把计数放进列表，就得另写一次 `yield`，这会改变原有接口。
 
 ### 参考资料
 
@@ -2021,27 +2107,19 @@ PEP 492 引入 `async` / `await` 后，现代异步代码通常不再直接写�
 - PEP 342: https://peps.python.org/pep-0342/
 - PEP 492: https://peps.python.org/pep-0492/
 
-### 12. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-yield from 和简单 for/yield 在 next() 之外有什么差别
-send()、throw()、close() 在委托期间会怎样传递
-子生成器的 return value 如何进入 yield from 表达式
-关闭外层生成器时，为什么子迭代器也可能被关闭
-为什么 refactoring principle 是理解 PEP 380 的核心
-```
+<a id="chapter-11"></a>
 
 ## 第 11 章 PEP 318：装饰器把包装放回声明处
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 318 的标题是 `Decorators for Functions and Methods`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.4。
 
-装饰器让函数对象的变换出现在声明现场。本节关注两个问题：为什么变换要挪到 `def` 前面，以及装饰器语法如何映射到普通函数调用。
+装饰器让函数对象的变换出现在声明现场。本章关注两个问题：为什么变换要挪到 `def` 前面，以及装饰器语法如何映射到普通函数调用。
 
-从这一节开始，书稿进入一组语言核心语法。它们共同关心一件事：把原本散在别处的意图，搬到读者第一眼能看到的位置。
+从这一章开始，书稿进入一组语言核心语法。它们共同关心一件事：把原本散在别处的意图，搬到读者第一眼能看到的位置。
 
 ### 2. 资料卡
 
@@ -2077,6 +2155,8 @@ PEP 318 把变换移到函数声明前。
 
 ### 4. 装饰器语义
 
+先设 `f` 和 `g` 都是接收并返回函数的装饰器。只想观察顺序时，可以让它们打印自己的名字，原样返回收到的函数。
+
 ```python
 @g
 @f
@@ -2084,7 +2164,7 @@ def func():
     pass
 ```
 
-等价于：
+只看应用顺序，可把它展开成：
 
 ```python
 def func():
@@ -2093,13 +2173,13 @@ def func():
 func = g(f(func))
 ```
 
-应用顺序从下到上。离 `def` 最近的装饰器先作用。
+离 `def` 最近的 `f` 先作用，`g` 接收它的结果。两段代码的名字绑定却不同。假设全局 `func` 原来是字符串 `"old"`，两个装饰器都去读它。用 `@` 时，两次都读到旧值，最后才绑定装饰结果；手写展开时，两次都已能读到刚定义的函数。
 
 这不是注解语法。装饰器会调用对象，并把返回值重新绑定给函数名。
 
 ### 5. 装饰器工厂
 
-装饰器可以带参数：
+装饰器可以带参数。先用一个假设的重试工厂 `retry` 看调用关系，后面再写能运行的版本：
 
 ```python
 @retry(times=3)
@@ -2107,7 +2187,7 @@ def fetch():
     ...
 ```
 
-它等价于：
+假设 `fetch` 是尚未装饰的原函数。同样只展开调用关系，忽略临时绑定的差别：
 
 ```python
 fetch = retry(times=3)(fetch)
@@ -2116,6 +2196,43 @@ fetch = retry(times=3)(fetch)
 第一层调用生成装饰器，第二层调用装饰函数。
 
 这类结构常用于权限、缓存、重试、注册、路由、测试标记等场景。
+
+#### 第一次失败，第二次成功
+
+先想象两个装饰器工厂。`log("outer")` 和 `retry(2)` 在定义函数时从上往下求值，取得的装饰器再从下往上应用。调用时从最外层进入。要看出差别，让第一次读取超时。
+
+```python
+from functools import wraps
+
+def layer(name):
+    print("make", name)
+    def decorate(func):
+        print("wrap", name)
+        @wraps(func)
+        def call():
+            if name == "log":
+                print("read")
+                return func()
+            try:
+                return func()
+            except TimeoutError:
+                return func()
+        return call
+    return decorate
+
+attempts = iter([False, True])
+
+@layer("log")
+@layer("retry")
+def read():
+    if not next(attempts):
+        raise TimeoutError
+    return "ok"
+
+print(read())
+```
+
+这里用同一个工厂产生两种行为。日志包住整次业务调用，只记一次 `read`。调换两行装饰器，从头运行，日志包在重试内侧，记录两次尝试。若监控系统拿日志算业务量，差了一倍。
 
 ### 6. 语法位置
 
@@ -2136,7 +2253,7 @@ PEP 318 讨论过许多替代方案：
 - 读者在进入函数体前看到变换。
 - `def name(` 仍然容易搜索。
 - 多个装饰器一行一个，扫描清楚。
-- 不把非运行时语义伪装成函数体里的普通语句。
+- 让读者分清执行 `def` 时发生的变换和调用函数时执行的语句。
 
 ### 7. 设计目标
 
@@ -2187,38 +2304,32 @@ PEP 318 把函数对象变换移到声明现场。
 
 装饰器语义本身很普通：调用 callable，并把返回值绑定回函数名。语法争议的核心不在“能不能实现”，而在读者在哪里看到函数语义被改变。
 
-### 练习
+<a id="exercise-11"></a>
 
-1. 写一个装饰器，打印函数调用耗时，并用 `functools.wraps` 保留元数据。
-2. 写两个装饰器，交换顺序后观察结果是否不同。
-3. 找一个项目中的装饰器，判断它是否隐藏了 I/O、权限或异常行为。
+### 练习：上报哪种次数？
+
+需要按后端尝试次数计费，哪一层在外？若每次都超时，第二次失败谁处理？
+
+对照答案：重试在外，每次调用内层记录一次。这个示例只捕获第一次失败，第二次超时传回调用者。`wraps` 保留名字，并不改变这个调用顺序；第 32 章再查签名。
 
 ### 参考资料
 
 - PEP 318: https://peps.python.org/pep-0318/
 - PEP 3129: https://peps.python.org/pep-3129/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
+<a id="chapter-12"></a>
 
-```text
-函数对象是否在声明现场就能看出会被变换
-多个装饰器的应用顺序是否会改变语义
-装饰器是否保留了 __name__、__doc__、__wrapped__ 和可检查签名
-装饰器是否隐藏了 I/O、权限、事务、缓存或异常处理
-什么时候装饰器让意图更靠前，什么时候只是把复杂度藏到了函数体外
-```
+## 第 12 章 PEP 498：f-string 何时求值
 
-## 第 12 章 PEP 498：f-string 为什么会赢
-
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 498 的标题是 `Literal String Interpolation`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 3.6。
 
-f-string 是现代 Python 最常用的字符串格式化方式之一。本节关注它的设计位置：它没有替代所有格式化机制，而是给高频的局部字符串构造提供更贴近表达式现场的语法。
+f-string 是现代 Python 最常用的字符串格式化方式之一。本章关注它的设计位置：它没有替代所有格式化机制，而是给高频的局部字符串构造提供更贴近表达式现场的语法。
 
-上一节的装饰器把函数变换搬到声明现场；这一节的 f-string 把表达式搬回字符串现场。两者都在处理同一个阅读问题：相关信息离得太远，读者就要来回对照。
+上一章的装饰器把函数变换搬到声明现场；这一章的 f-string 把表达式搬回字符串现场。两者都在处理同一个阅读问题：相关信息离得太远，读者就要来回对照。
 
 ### 2. 资料卡
 
@@ -2242,7 +2353,7 @@ Python 已有：
 
 `%` formatting 有类型限制和 tuple 单值陷阱。
 
-`str.format()` 支持 `__format__` 协议，但常有重复：
+`str.format()` 支持 `__format__` 协议，但常有重复。以下短例用 `value = 42`、`name = "Ada"`、`age = 8`，`date` 取 `datetime.date(2015, 8, 1)`（先 `import datetime`）：
 
 ```python
 "The value is {value}.".format(value=value)
@@ -2273,13 +2384,18 @@ f"{name} will be {age + 1}"
 - 它不是模板文件。
 - 它不会延迟到之后求值。
 
-日志场景要注意：
+假设已导入 `logging`，`logger` 是日志器，`expensive()` 负责生成数据。分别试下面三种写法，关掉 DEBUG，哪一种能省下这次计算？
 
 ```python
 logger.debug(f"payload={expensive()}")
+
+logger.debug("payload=%s", expensive())
+
+if logger.isEnabledFor(logging.DEBUG):
+    logger.debug("payload=%s", expensive())
 ```
 
-`expensive()` 会先执行。需要惰性日志时，应使用 logging 的参数机制。
+前两种都要先算出实参。第一种还要当场拼好字符串；第二种把 `%s` 的替换留到日志消息格式化时，关掉 DEBUG 就省了这一步。只有第三种先查级别，连 `expensive()` 也不调用。
 
 ### 5. `__format__` 协议
 
@@ -2296,7 +2412,7 @@ f"{date:%Y-%m-%d}"
 
 ### 6. 表达式和格式说明
 
-f-string 的基本结构：
+这是结构示意，转换和格式说明都可省略，分隔用的空格不要照抄：
 
 ```text
 f"... {expression !conversion :format_spec} ..."
@@ -2313,10 +2429,11 @@ f"{date:%A}"
 格式说明也可以包含表达式：
 
 ```python
-f"{value:{width}.{precision}}"
+value, width, precision = 3.14159, 6, 2
+f"{value:{width}.{precision}f}"
 ```
 
-表达式过复杂时，应先提取变量。
+这里得到宽度为 6、保留两位小数的 `  3.14`。表达式过复杂时，应先提取变量。
 
 ### 7. 转义和边界
 
@@ -2328,7 +2445,18 @@ f"{{value={value}}}"
 
 PEP 498 的 f-string 表达式部分有一些早期限制。后来 PEP 701 继续放宽并正式化 f-string 语法。
 
-在本节只需要记住：f-string 同时受字符串词法、Python 表达式语法和 format specifier 规则约束。
+在本章只需要记住：f-string 同时受字符串词法、Python 表达式语法和 format specifier 规则约束。
+
+#### 同一行源码，两个失败位置
+
+```python
+record = {"count": 7}
+print(f"count={record["count"]:03d}")
+```
+
+在 CPython 3.11，替换字段里复用了外层双引号，解析时就报 `SyntaxError`；3.12 按 PEP 701 的语法打印 `count=007`。把内层改成单引号，两版都能解析。再把 7 换成字符串 `"7"`，整数格式 `d` 不再适用，运行到格式化才报 `ValueError`。
+
+若用 `"{count:03d}".format(**record)`，同样走格式化协议；`string.Template("count=$count").substitute(record)` 只替换成 7，不会自动补零。模板由用户提供时，我会限定可见字段和替换规则，不把输入拼成源码求值。
 
 ### 8. 示例文件
 
@@ -2355,7 +2483,7 @@ PEP 498 的 f-string 表达式部分有一些早期限制。后来 PEP 701 继�
 
 不适合：
 
-- 惰性日志。
+- 日志级别关闭时，希望跳过消息格式化。
 - 用户提供模板。
 - 翻译流程复杂的 i18n 文本。
 - 表达式过长或有副作用。
@@ -2366,11 +2494,13 @@ PEP 498 解决的是表达式和字符串模板分离带来的阅读成本。
 
 f-string 复用 `__format__`，在运行时求值。它不是模板系统，也不适合把复杂逻辑塞进字符串。它最适合短距离、低副作用、可读性明确的字符串构造。
 
-### 练习
+<a id="exercise-12"></a>
 
-1. 把一段 `.format()` 代码改写成 f-string，并观察变量名重复是否减少。
-2. 写一个类，实现 `__format__` 并在 f-string 中使用。
-3. 找一条 logging 语句，判断 f-string 是否会提前执行昂贵表达式。
+### 练习：修引号还是修数据？
+
+3.12 上保留原引号，删掉字典里的 `count`。程序会先报告格式错吗？
+
+对照答案：会先抛 `KeyError`。表达式必须先取到对象，才能执行它的格式化协议。若仍支持 3.11，另须修改引号。
 
 ### 参考资料
 
@@ -2380,27 +2510,19 @@ f-string 复用 `__format__`，在运行时求值。它不是模板系统，也�
 - PEP 701: https://peps.python.org/pep-0701/
 - PEP 387: https://peps.python.org/pep-0387/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-f-string 中的表达式是否会在当前位置立即求值
-日志语句是否需要保留 logging 的惰性参数机制
-格式说明是否应该交给对象的 __format__ 处理
-字符串里的表达式是否已经复杂到应该先命名中间变量
-用户模板、i18n 文本或外部配置是否不该使用 f-string
-```
+<a id="chapter-13"></a>
 
 ## 第 13 章 PEP 572：海象表达式的争议和边界
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 572 的标题是 `Assignment Expressions`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 3.8。
 
-它引入 `NAME := expr`，也就是常说的海象运算符。本节关注它为什么进入 Python，以及它为什么被限制在许多语法位置之外。
+它引入 `NAME := expr`，也就是常说的海象运算符。本章关注它为什么进入 Python，以及它为什么被限制在许多语法位置之外。
 
-上一节把表达式放进字符串现场；这一节更进一步，把名字绑定放进表达式。能力更强，争议也更大。
+上一章把表达式放进字符串现场；这一章更进一步，把名字绑定放进表达式。能力更强，争议也更大。
 
 ### 2. 资料卡
 
@@ -2412,7 +2534,7 @@ PEP 572 的标题是 `Assignment Expressions`。它是 Final 状态的 Standards
 | Type | Standards Track |
 | Python-Version | 3.8 |
 
-基本语法：
+语法记号如下，不能单独当一条语句运行：
 
 ```python
 NAME := expr
@@ -2426,26 +2548,28 @@ PEP 572 强调真实代码。
 
 支持者观察到，开发者有时为了少写一行或少一层缩进，会重复计算表达式。
 
-示例：
+设 `pattern` 是带一个捕获组的正则表达式，`data` 是输入字符串。
 
 ```python
 group = pattern.search(data).group(1) if pattern.search(data) else None
 ```
 
-表达式重复调用。
-
-赋值表达式允许：
+命中时，条件和取组各搜一次；失配时只搜一次。用 `:=` 保存搜索结果，两条路径都只搜一次：
 
 ```python
 if (match := pattern.search(data)) is not None:
     group = match.group(1)
+else:
+    group = None
 ```
 
-它适合“计算一次，并在相邻表达式里复用”的场景。
+试试用 `(a)` 先搜 `a`，再搜 `b`。两种写法都应先得到 `'a'`，再得到 `None`。漏掉 `else`，第二轮就会沿用上一轮的 `'a'`；第一次就失配，`group` 甚至可能还没有绑定。
 
 ### 4. 常见用法
 
 #### 4.1 while 读取
+
+设 `file` 是已打开的文件，`process` 逐块处理读出的内容。小试时可用 `io.StringIO("input")` 和 `print`（先 `import io`）。
 
 ```python
 while chunk := file.read(8192):
@@ -2463,6 +2587,7 @@ while True:
 ```
 
 #### 4.2 正则匹配
+下面两行放在接收 `pattern` 和 `data` 的函数里：
 
 ```python
 if (match := pattern.search(data)) is not None:
@@ -2470,6 +2595,8 @@ if (match := pattern.search(data)) is not None:
 ```
 
 #### 4.3 comprehension 复用
+
+设 `items` 是输入序列，`normalize` 返回处理结果或 `None`。可先用 `items = [0, None, 1]` 和 `normalize = lambda item: item` 试试。
 
 ```python
 filtered = [
@@ -2485,7 +2612,7 @@ filtered = [
 
 PEP 572 禁止一些容易混淆的位置。
 
-例如，顶层表达式语句不能直接写：
+例如，设 `x = 42`、`f = int`，顶层表达式语句不能直接写：
 
 ```python
 y := f(x)
@@ -2533,6 +2660,18 @@ f"{x:=10}"
 - 这个名字是否污染了外层作用域。
 - comprehension 中的使用是否清楚。
 
+#### 展开时别漏掉最后一次赋值
+
+```python
+values = [" a ", " "]
+words = [word for raw in values if (word := raw.strip())]
+print(words, repr(word))
+```
+
+结果是 `['a']` 和 `''`。第二次调用虽然没留下列表元素，却给外层的 `word` 赋了值。展开时要先做 `word = raw.strip()`，再按真假决定是否追加。若把赋值放进成功分支，最后一次清空就丢了。普通 `for` 还会在外层留下 `raw`，这一点也不同。
+
+若过滤、赋值和输出各自还有条件，我宁可把步骤拆开。想在 `for raw in (items := values)` 这个推导式的可迭代部分顺便命名，语法就不允许。
+
 ### 8. 适用边界
 
 适合：
@@ -2564,38 +2703,32 @@ PEP 572 给 Python 增加了表达式内部绑定名字的能力。
 
 它的价值不在炫技，而在少数真实场景中减少重复计算和结构拆散。它的风险也明显：一旦用来压缩多步逻辑，可读性会快速下降。
 
-### 练习
+<a id="exercise-13"></a>
 
-1. 把一个 `while True` 读取循环改成赋值表达式。
-2. 找一个赋值表达式例子，改回普通语句，比较哪一个更清楚。
-3. 在 f-string 中尝试 `x:=10` 和 `(x:=10)`，观察差异。
+### 练习：空输入的旧值
+
+先写 `word = "old"`，把 `values` 改成空列表。执行推导式后两个变量各是什么？
+
+对照答案：`words` 是空列表，`word` 仍为 `"old"`。一次赋值也没发生。若先前没有绑定，在模块顶层读取它将得到 `NameError`。
 
 ### 参考资料
 
 - PEP 572: https://peps.python.org/pep-0572/
 - PEP 498: https://peps.python.org/pep-0498/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-赋值表达式是否真的避免了相邻表达式里的重复计算
-普通赋值语句是否比 := 更清楚
-绑定的名字是否会污染后续作用域或 comprehension 读法
-f-string 中是否需要用括号区分赋值表达式和格式说明
-代码是否只是为了省一行而把多步逻辑压进表达式
-```
+<a id="chapter-14"></a>
 
 ## 第 14 章 PEP 570：位置专用参数怎样保护 API
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 570 的标题是 `Python Positional-Only Parameters`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 3.8。
 
 它引入 `/`，让纯 Python 函数可以声明仅位置参数。
 
-本节关注它的 API 含义：参数名是否应暴露给调用者。
+本章关注它的 API 含义：参数名是否应暴露给调用者。
 
 PEP 572 给表达式增加了绑定名字的能力。PEP 570 则反过来收窄调用接口：有些参数名字只属于实现，不应该变成调用者能依赖的契约。
 
@@ -2679,6 +2812,18 @@ def f(a, b, /, c, d, *, e, f):
 
 `/` 和 `*` 一起使用，能把函数调用契约写在签名里。
 
+#### 让同一个名字走两条路
+
+```python
+def label(name, /, **fields):
+    return name, fields
+
+print(label("card"))
+print(label("card", name="source"))
+```
+
+输出是 `('card', {})` 和 `('card', {'name': 'source'})`。再单独试 `label(name="card")`：关键字进了额外字段，必需的位置实参仍然没给，抛 `TypeError`。去掉斜杠，最后一次能用，第二次反而重复赋值。代码审查时，单看第一行测试会放过这次破坏性变更。
+
 ### 6. PEP 399 和实现一致性
 
 PEP 570 还服务纯 Python 和 C 加速模块的一致性。
@@ -2748,38 +2893,32 @@ PEP 570 的 `/` 不是语法装饰。
 
 它控制参数名是否暴露给调用者。对公共 API 来说，这直接影响兼容性、子类覆写和实现一致性。
 
-### 练习
+<a id="exercise-14"></a>
 
-1. 写一个函数，使用 `/` 和 `*` 同时声明三类参数。
-2. 找一个参数名没有外部意义的函数，判断它是否适合改成 positional-only。
-3. 在解释器里调用 `len(obj=[1, 2, 3])`，观察错误信息。
+### 练习：把 name 改成 title
+
+保留斜杠并更名，原来的 `label("card", name="source")` 还能用吗？能否顺便给老库补上斜杠？
+
+对照答案：仍能用，额外字段的键不变。旧库若接受过 `label(name="card")`，直接补斜杠会破坏调用，要按第 6 章先安排迁移。
 
 ### 参考资料
 
 - PEP 570: https://peps.python.org/pep-0570/
 - PEP 399: https://peps.python.org/pep-0399/
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-某个参数名是否已经成为调用者可依赖的公共 API
-关键字调用是否明显提高了可读性
-使用 / 是否只是为了保护实现细节或保留重命名空间
-纯 Python 实现和 C 加速实现是否需要保持相同签名约束
-子类覆写时是否应该避免把基类参数名暴露给调用者
-```
+<a id="chapter-15"></a>
 
 ## 第 15 章 PEP 634/635/636：结构化模式匹配
 
-### 1. 本节问题
+### 1. 本章问题
 
-前几节依次讨论了声明现场的函数变换、字符串现场的表达式、表达式内部的名字绑定、调用签名里的参数名边界。到了 `match/case`，问题从“表达式怎么写”变成“分支入口应该暴露多少数据结构”。
+前几章依次讨论了声明现场的函数变换、字符串现场的表达式、表达式内部的名字绑定、调用签名里的参数名边界。到了 `match/case`，问题从“表达式怎么写”变成“分支入口应该暴露多少数据结构”。
 
-`match/case` 最容易被误读成 Python 版 `switch`。这个入口能帮助我们认出分支语法，却解释不了最关键的行为：`case x` 为什么几乎什么都能匹配？
+`match/case` 最容易被误读成 Python 版 `switch`。这个入口能帮助我们认出分支语法，却解释不了最关键的行为：`case x` 为什么什么都能匹配？
 
-这一节先从这个反直觉点进入。结构化模式匹配不只比较一个值；它先描述数据形状，再把形状里的部分绑定成名字，最后用条件继续收窄。
+这一章先从这个反直觉点进入。结构化模式匹配不只比较一个值；它先描述数据形状，再把形状里的部分绑定成名字，最后用条件继续收窄。
 
 ### 2. 资料卡
 
@@ -2797,24 +2936,47 @@ PEP 634 给规则，PEP 635 解释理由，PEP 636 提供教程式引入。今�
 看一段很短的代码：
 
 ```python
-match value:
-    case x:
-        return x
+def echo(value):
+    match value:
+        case x:
+            return x
 ```
 
 如果把 `match` 当成 `switch`，我们会以为 `case x` 是拿 `value` 和已有变量 `x` 比较。
 
 事实不是这样。这里的 `x` 是捕获模式：匹配成功后，当前值被绑定到名字 `x`。
 
-所以 `case x` 几乎能匹配任何值。它更接近：
+所以 `case x` 能匹配任何值。它更接近：
 
 ```python
 x = value
 ```
 
-如果这样的捕获分支后面还跟着没有 guard 的分支，后续分支会不可达，解释器会在语法层面拒绝它。这个限制正是为了防止“看似还有别的 case，其实已经全被接住”的误读。
+只看捕获分支自己有没有守卫（guard）。没有守卫的裸名捕获一定成功，只能排在最后。把下面两个版本分别交给 `compile`。其中一个即使从不调用函数，也会出错。
 
-如果我们想表达“其他情况都接住，但不关心值”，应该写 `_`：
+```python
+def choose(value):
+    match value:
+        case captured if captured < 0:
+            return "negative"
+        case 0:
+            return "zero"
+```
+
+`choose(0)` 先捕获 0，守卫为假，才轮到第二个分支。下面是故意写错的版本；守卫移给常量分支，已经太迟。
+
+```python
+def choose(value):
+    match value:
+        case captured:
+            return "any"
+        case 0 if value == 0:
+            return "zero"
+```
+
+CPython 3.11 在 `case captured:` 报 `SyntaxError`。
+
+接下来，凡是含 `return` 的局部 `match` 片段，都像 `echo` 一样放在函数体里，把待匹配的对象作为形参。单独列出的 `case` 还要放进 `match` 块。要接住所有剩余情况又不绑定名字，写 `_`：
 
 ```python
 match value:
@@ -2853,6 +3015,19 @@ def describe(event):
 ```
 
 现在每个分支先说明自己要处理的数据轮廓。处理代码不用再重复取字段。
+
+#### 用删除一个键的办法验收重构
+
+把上面的函数依次另存为 `before`、`after`。下面只测普通字典和 `None`，以 `{"type": "click", "x": 2, "y": 3}` 为起点。
+
+| 输入 | before | after |
+| --- | --- | --- |
+| 原样 | click at 2, 3 | click at 2, 3 |
+| 删除 y | KeyError: 'y' | unknown |
+| 加 id=4 | click at 2, 3 | click at 2, 3 |
+| 换成 None | unknown | unknown |
+
+我会在接收外部事件时单独报告坏数据。若公开接口已经承诺缺键抛错，就保留原来的字典判断和下标访问，或先校验再分流。新写法还可能接受非 `dict` 的映射，表中四例不能证明全面等价。第 30 章继续追这条缺键事件。
 
 ### 5. 三类常见误读
 
@@ -2908,7 +3083,6 @@ class Point:
     def __init__(self, x, y):
         self.x = x
         self.y = y
-
 
 match point:
     case Point(x, y):
@@ -2970,11 +3144,13 @@ pep-book/examples/pattern_matching_example.py
 
 它把形状判断、名字绑定和后续条件放到分支入口。代码围绕数据结构分流时，这会让分支意图更清楚；代码只是做普通布尔判断时，`if/elif` 往往更直接。
 
-### 练习
+<a id="exercise-15"></a>
 
-1. 把一个处理字典事件的 `if/elif` 改成 `match/case`，观察哪些字段被提前暴露。
-2. 写一个 `case name:`，再改成 `case Color.RED:`，比较捕获模式和常量模式。
-3. 给类加上 `__match_args__`，再用关键字类模式重写一遍，比较哪种更适合公开 API。
+### 练习：守卫能挪到下一行吗？
+
+将捕获分支的守卫移到后一个常量分支。预测编译结果。再分别用 `{"type": "click", "y": 3}` 调用两个版本的 `describe`。如果接口承诺缺键就报错，你选哪一个？
+
+对照答案：前一个分支变成无守卫的不可反驳分支，编译失败，与第二个条件真假无关。这个事件缺 `x`，原版下标会抛 `KeyError`，映射模式失配后得到 `unknown`。要守住旧契约，保留下标检查或显式报错。
 
 ### 参考资料
 
@@ -2982,28 +3158,21 @@ pep-book/examples/pattern_matching_example.py
 - PEP 635: https://peps.python.org/pep-0635/
 - PEP 636: https://peps.python.org/pep-0636/
 - Python match statement: https://docs.python.org/3/reference/compound_stmts.html#the-match-statement
+- 不可反驳的分支： https://docs.python.org/3.11/reference/compound_stmts.html#irrefutable-case-blocks
 
-### 11. 读完应能判断
+[返回目录](#contents)
 
-读完这一节，我们应该能判断：
-
-```text
-某个分支是否真的围绕数据形状展开
-裸名字在 case 中是捕获还是常量引用
-映射模式是在做局部提取还是完整校验
-guard 是否让条件更清楚，而不是把分支写复杂
-普通 if 是否已经比 match 更直接
-```
+<a id="chapter-16"></a>
 
 ## 第 16 章 PEP 654：异常组和并发失败
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 654 引入 `ExceptionGroup` 和 `except*`，目标版本是 Python 3.11。
 
 它属于语言核心，也和并发模型关系很深。结构化并发需要同时传播多个任务失败，普通异常模型无法完整表达这种情况。
 
-B04 从异常组开始，然后转向 import 系统。看起来跳跃，其实都在讨论语言运行时如何把复杂现场结构化：这一节处理多个失败如何传播，后几节处理模块如何查找、加载和描述。
+本章先追踪几次失败怎样合并、拆分和继续传播。下一章转向模块导入，换一条运行时路径来追踪。
 
 ### 2. 资料卡
 
@@ -3097,6 +3266,31 @@ ExceptionGroup(
 
 这保留了错误树结构。
 
+#### 剪去一片叶子
+
+```python
+try:
+    try:
+        raise ExceptionGroup("job", [
+            ValueError("bad id"),
+            ExceptionGroup("io", [OSError("disk"), ValueError("bad path")])
+        ])
+    except* ValueError as matched:
+        print(repr(matched))
+except ExceptionGroup as rest:
+    print(repr(rest))
+```
+
+把输出画成两棵树。匹配到的两片叶子分属两个层级。若只数 `len(matched.exceptions)`，恰巧也得到 2，容易误以为分组被摊平了。
+
+```text
+匹配：job → ValueError("bad id")
+          → io → ValueError("bad path")
+剩余：job → io → OSError("disk")
+```
+
+去掉外层捕获，剩余的组会继续传播。这里没有调度任务。`TaskGroup` 在一个任务发生非取消异常时通常会取消同伴；哪些任务来得及失败是另一个问题，不能按提交数量预言叶子数。
+
 ### 8. 禁止混用 except 和 except*
 
 同一个 `try` 中不能同时写 `except` 和 `except*`。
@@ -3116,19 +3310,23 @@ except* TypeError:
 
 ### 9. 控制流限制
 
-`except*` block 中禁止：
+看跳转的落点。若循环包着 `try`，在 `except*` 子句中用 `break` 或 `continue` 跳回外面的循环，会在编译时得到 `SyntaxError`。用 `return` 直接退出所在函数也一样，否则其余匹配组可能失去处理机会。
 
-```text
-return
-break
-continue
+反过来，下面的循环整个缩进在子句内，两次跳转都留在子句里：
+
+```python
+try:
+    raise ExceptionGroup("batch", [ValueError()])
+except* ValueError:
+    for attempt in range(2):
+        if attempt == 0:
+            continue
+        break
 ```
-
-原因来自独立异常的处理公平性。某个 handler 不能提前终止整个 `try`，让其他匹配组失去处理机会。
 
 ### 10. 和 asyncio.TaskGroup
 
-Python 3.11 的 `asyncio.TaskGroup` 会在多个任务失败时使用 exception group 传播错误。
+Python 3.11 的 `asyncio.TaskGroup` 会等待任务结束，通常把非取消异常组成 `ExceptionGroup` 或 `BaseExceptionGroup` 抛出。`KeyboardInterrupt` 和 `SystemExit` 例外：取消其余任务并等它们结束后，重新抛出原异常。
 
 调用者可以写：
 
@@ -3177,35 +3375,33 @@ Python 3.11+ 会执行 `ExceptionGroup` 和 `except*` 示例。更低版本只�
 
 评审时重点看 handler 是否按组处理，以及未匹配异常是否有清晰传播路径。
 
-### 13. 读完应能判断
+<a id="exercise-16"></a>
 
-读完这一节，我们应该能判断：
+### 练习：两个坏路径
 
-```text
-什么时候多个异常应该作为 ExceptionGroup 一起传播
-ExceptionGroup 和 BaseExceptionGroup 的边界在哪里
-except* handler 为什么拿到的是匹配后的异常组
-未匹配异常是否会继续传播
-同一个 try 中为什么不能混用 except 和 except*
-```
+把 `OSError` 换成第二个路径错误 `ValueError`。外层会打印空组吗？
 
-### 14. 参考资料
+对照答案：不会。三个叶子都被处理，没有剩余异常。匹配组的直接孩子仍只有两个，内层 `io` 有两个叶子。
+
+### 参考资料
 
 - PEP 654: https://peps.python.org/pep-0654/
 - Python exception groups: https://docs.python.org/3/library/exceptions.html#exception-groups
 - Python except clause: https://docs.python.org/3/reference/compound_stmts.html#except-clause
 
+[返回目录](#contents)
+
 # 第三部分：模块、导入与运行时
 
-这一部分转向 Python 程序运行起来之后的样子。模块如何被找到、被创建、被执行；字符串如何在内部表示；async 代码如何保存上下文；GIL 的变化会怎样影响并发直觉。这些主题不总是出现在业务代码里，却会决定工具、框架和库的边界。
+先跟着一个插件进包：换掉程序入口，添一个空文件，再故意中断初始化。弄清 Python 记住了哪些对象之后，换到异步任务和线程里，看同一个名字能指向几份状态。字符串和 GIL 两章则把镜头转向 CPython 为这些抽象付出的代价。可以把同一个实验做两遍。第一次在原进程里重试，第二次重启解释器。不一样的输出，常常比一次成功的导入更能说明问题。
+
+<a id="chapter-17"></a>
 
 ## 第 17 章 PEP 302：import hook 的旧入口
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 302 的标题是 `New Import Hooks`，目标版本是 Python 2.3。
-
-它属于导入系统章节。虽然现代 Python 已经使用 `importlib`、`ModuleSpec`、`find_spec()` 等更新接口，PEP 302 仍是理解 import 可插拔机制的入口。
+模块不在磁盘上，能不能直接 `import`？试着让一个查找器只认一个名字。PEP 302 在 Python 2.3 引入的钩子如今仍能看到，接口则已换成 `find_spec()` 等新写法。
 
 ### 2. 资料卡
 
@@ -3254,7 +3450,7 @@ PEP 302 拆出两个角色：
 
 `sys.meta_path` 是 meta hook 列表。
 
-导入开始时，解释器会先遍历它：
+普通导入先查 `sys.modules`。已有完整模块就复用；值为 `None` 时抛出 `ModuleNotFoundError`；没有这个键，才按顺序询问 `sys.meta_path` 上的查找器。假设已创建 `finder`，这样把它排在最前：
 
 ```python
 import sys
@@ -3278,7 +3474,7 @@ meta hook 可以在常规 `sys.path` 搜索前处理模块导入。
 sys.path_importer_cache
 ```
 
-缓存避免每次导入都重新判断路径项类型。
+这里缓存的是路径项对应的查找器或 `None`，不是 `sys.modules` 里的模块对象。
 
 ### 7. 包和 __path__
 
@@ -3296,13 +3492,12 @@ sys.path_importer_cache
 import importlib.abc
 import importlib.util
 
-
 class Finder(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path, target=None):
         ...
 ```
 
-返回值是 `ModuleSpec`：
+找到目标模块且已准备好 `loader` 时，把 `find_spec` 方法体内的省略号换成这一行，返回 `ModuleSpec`。若不负责这个名字，返回 `None` 让其他查找器接手：
 
 ```python
 return importlib.util.spec_from_loader(fullname, loader)
@@ -3316,23 +3511,13 @@ class Loader(importlib.abc.Loader):
         module.answer = 42
 ```
 
-### 9. import 的大致流程
+### 9. 第二次查询去哪了？
 
-可以按这个顺序理解：
+在一次全新的进程里，让 `MemoryFinder` 只为 `pep302_virtual` 打印查询，并为它返回内存加载器。其余名字返回 `None`，让下一位查找器接手。运行本章的脚本，记下 `find` 的行数。
 
-```text
-查 sys.modules
-遍历 sys.meta_path
-处理 package path
-遍历 sys.path
-得到 ModuleSpec
-创建模块对象
-写入 sys.modules 并设置导入属性
-执行模块代码
-返回模块对象
-```
+第一次没有缓存，导入系统依次询问 `sys.meta_path` 上的查找器。内存查找器给出规格，导入系统据此创建、登记并执行模块。第二次输出 `cached True`，没有第二行 `find`。这次连查找器都没问。
 
-实际实现细节更多，但这个顺序很重要：模块代码执行前，模块对象通常已经在 `sys.modules` 中。失败时导入系统再按规则清理。这能解释循环导入为什么会看到半初始化模块。
+只有走到基于路径的查找器时，才需要看搜索目录。顶层模块通常查 `sys.path`，子模块查父包的 `__path__`。第 18 章会换一个程序入口，让这个区别显形。脚本在 `finally` 里撤下自定义查找器并清除示例模块，不把一次实验带到下一次。
 
 ### 10. 示例
 
@@ -3357,7 +3542,7 @@ import hook 是基础设施工具。
 适合：
 
 ```text
-插件加载、打包工具、测试替身、代码生成、沙箱和远程模块。
+插件加载、打包工具、测试替身和代码生成。导入钩子管不到已经拿到的模块引用，不能单靠它隔离不受信任的代码。
 ```
 
 不适合：
@@ -3368,38 +3553,37 @@ import hook 是基础设施工具。
 
 import hook 改动的是解释器查找模块的路径。它的调试成本高，应该靠清晰边界和小范围使用来控制风险。
 
-### 12. 读完应能判断
+<a id="exercise-17"></a>
 
-读完这一节，我们应该能判断：
+### 练习：只撤查找器
 
-```text
-何时需要 meta_path finder，何时只是普通导入路径问题
-path hooks 和 path_importer_cache 分别参与哪一段搜索
-为什么新代码应使用 find_spec、ModuleSpec 和 exec_module
-模块为什么要在执行代码前进入 sys.modules
-import hook 是否属于基础设施需求，而不是业务捷径
-```
+第一次导入成功后撤下查找器，保留缓存。第二次导入会失败吗？再把缓存条目设成 `None` 呢？
 
-### 13. 参考资料
+对照答案：完整模块仍在缓存时导入成功。显式的 `None` 会让导入报 `ModuleNotFoundError`，与删除键、重新开始搜索不同。只在独立进程试验。
+
+### 参考资料
 
 - PEP 302: https://peps.python.org/pep-0302/
 - Python import system: https://docs.python.org/3/reference/import.html
 - Python importlib: https://docs.python.org/3/library/importlib.html
+- 模块缓存： https://docs.python.org/3.11/reference/import.html#the-module-cache
+
+[返回目录](#contents)
+
+<a id="chapter-18"></a>
 
 ## 第 18 章 PEP 328：绝对导入与相对导入
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 328 的标题是 `Imports: Multi-Line and Absolute/Relative`。
-
-它处理两个导入语句问题：
+同一个 `foo`，是顶层模块还是包内邻居？PEP 328 用点号标出后者，也顺带解决了长导入的排版问题。
 
 | 问题 | 方案 |
 | --- | --- |
 | 长导入难换行 | 允许括号分组 |
 | 包内导入有歧义 | 默认绝对导入，显式点号相对导入 |
 
-本节关注第二个问题，因为它直接影响包结构和重构。
+本章关注第二个问题，因为它直接影响包结构和重构。
 
 ### 2. 资料卡
 
@@ -3415,7 +3599,7 @@ PEP 328 的标题是 `Imports: Multi-Line and Absolute/Relative`。
 
 ### 3. 括号导入
 
-PEP 328 允许：
+PEP 328 允许用括号换行。这里用 Python 3 的模块名，运行需要安装 Tk 支持：
 
 ```python
 from tkinter import (
@@ -3450,13 +3634,13 @@ PEP 328 选择让裸 `import foo` 指向绝对导入。
 import foo
 ```
 
-表示从 `sys.path` 可达的顶层模块或包导入 `foo`。
+这里的 `foo` 从顶层名字开始解析。只有进入基于路径的查找步骤时才看 `sys.path`。内置模块 `sys` 和上一章的内存模块 `pep302_virtual` 都能用绝对导入，却不需要在目录中找到对应文件。
 
 这让跨包依赖更清楚，也降低内部模块遮蔽外部模块的风险。
 
 ### 6. 显式相对导入
 
-包内依赖写点：
+下面假设当前包有提供 `normalize` 的 `helpers` 模块，上一级包有提供 `registry` 的 `core` 模块：
 
 ```python
 from .helpers import normalize
@@ -3508,25 +3692,20 @@ python -m package.module
 
 这些规则让重构成本更可控。
 
-### 10. 示例
-
-文件：
-
-```text
-pep-book/examples/relative_import_example.py
-pep-book/examples/pep_328_demo/app.py
-pep-book/examples/pep_328_demo/helpers.py
-```
-
-运行：
+### 10. 自己运行两个入口
 
 ```bash
 .venv-3.11/bin/python pep-book/examples/relative_import_example.py
 ```
 
-示例用 `runpy.run_module()` 模拟 `python -m pep_328_demo.app`，展示显式相对导入。
+脚本在 `pep-book/examples` 启动两个 CPython 3.11 子进程。各自执行 `pep_328_demo/app.py`，在 `from .helpers import format_title` 前记录现场。
 
-示例会临时修改 `sys.path`，并在结束时恢复。它用于演示包内运行方式，不是推荐长期依赖全局路径修改。
+| 入口 | __name__ | __package__ | 搜索路径首项 |
+| --- | --- | --- | --- |
+| 文件 | __main__ | None | pep_328_demo 目录 |
+| -m pep_328_demo.app | __main__ | pep_328_demo | examples 目录 |
+
+文件入口报 `ImportError`，连相对导入的起点都不知道。模块入口能打印 PEP 328 的标题。两次 `__name__` 完全一样，只看它会把线索丢掉。还可以看 `__spec__.parent`，但按文件运行时 `__spec__` 本身可能就是 `None`。
 
 ### 11. 工程结论
 
@@ -3536,32 +3715,30 @@ PEP 328 的长期影响是把导入边界写进语法。
 
 当代码库进入多包、多服务或插件结构后，这条规则能减少命名冲突和重构误伤。
 
-绝对/相对导入解决“名字从哪里开始找”。下一节的 namespace package 会继续讨论：一个 package 可以由哪些搜索位置共同组成。
+绝对/相对导入解决“名字从哪里开始找”。下一章的 namespace package 会继续讨论：一个 package 可以由哪些搜索位置共同组成。
 
-### 12. 读完应能判断
+<a id="exercise-18"></a>
 
-读完这一节，我们应该能判断：
+### 练习：换个工作目录
 
-```text
-裸 import 在现代 Python 中从哪里开始找名字
-点号相对导入表达的是哪一层 package 关系
-包内模块什么时候应该用 python -m 运行
-绝对导入和显式相对导入分别降低哪类重构风险
-团队导入规则是否避免依赖当前工作目录的偶然路径
-```
+从包目录内部执行 `python -m pep_328_demo.app`，项目没安装，父目录也不在搜索路径上。还能工作吗？
 
-### 13. 参考资料
+对照答案：找不到顶层包，失败会比相对导入更早。回到包含包的目录，或按第 41 章把项目安装到正在使用的环境。
+
+### 参考资料
 
 - PEP 328: https://peps.python.org/pep-0328/
 - Python import system: https://docs.python.org/3/reference/import.html
 
+[返回目录](#contents)
+
+<a id="chapter-19"></a>
+
 ## 第 19 章 PEP 420：namespace package 怎样拆开包
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 420 的标题是 `Implicit Namespace Packages`，目标版本是 Python 3.3。
-
-它属于导入系统章节。它处理 package 的所有权问题：一个逻辑 package 可以由多个目录、多个 distribution、多个系统包共同提供。
+两个项目都想提供 `acme.plugins` 下的模块，谁来放 `__init__.py`？PEP 420 允许它们各自提供一部分，称为一个 portion。导入时，这些分散的目录可以共同组成一个命名空间包。
 
 ### 2. 资料卡
 
@@ -3588,7 +3765,7 @@ namespace package 的重点是 portion 可以分布在不同位置。
 
 ### 4. 旧方案
 
-PEP 420 之前，常见方式是 `pkgutil.extend_path()`：
+PEP 420 之前，常见方式是在包的 `__init__.py` 中调用 `pkgutil.extend_path()`：
 
 ```python
 from pkgutil import extend_path
@@ -3596,7 +3773,7 @@ from pkgutil import extend_path
 __path__ = extend_path(__path__, __name__)
 ```
 
-setuptools 也提供 `pkg_resources.declare_namespace()`。
+早期 setuptools 还提供过 `pkg_resources.declare_namespace()`。
 
 这些方案都需要在 `__init__.py` 中执行代码。多个 distribution 共同提供同一个 namespace 时，`__init__.py` 文件会变成冲突点。
 
@@ -3619,7 +3796,7 @@ namespace package 不包含 `__init__.py`。
 
 namespace package 有 `__path__`。
 
-它由导入系统维护，不需要手写列表。
+它由导入系统维护。先按第 8 节搭好两个项目，在没有任何 `__init__.py` 的情况下试：
 
 ```python
 import acme.plugins
@@ -3633,7 +3810,7 @@ print(acme.plugins.__path__)
 
 PEP 420 要求 namespace package 的 `__path__` 能响应 parent path 的变化。
 
-示例：
+再建一个同样没有初始化文件的 `project3/acme/plugins/gamma.py`。在三个项目的共同父目录启动解释器，按上例导入前两个插件所在的包，先执行 `import sys`：
 
 ```python
 sys.path.append("project3")
@@ -3650,11 +3827,23 @@ import acme.plugins.gamma
 | --- | --- | --- |
 | `__init__.py` | 有 | 没有 |
 | portion | 单一目录层级 | 可来自多个位置 |
-| `__file__` | 通常有 | 通常没有 |
+| `__file__` | 通常指向初始化文件 | 没有对应的单个源文件；属性可能不存在，也可能为 `None` |
 | 初始化代码 | 可写在 `__init__.py` | 不存在 |
 | `__path__` | 包目录 | 导入系统维护的路径集合 |
 
 namespace package 一旦创建，在 Python 层仍是 package，可以继续导入子模块。
+
+#### 一份空文件让插件消失了
+
+搭两个目录。`project1/acme/plugins/alpha.py` 和 `project2/acme/plugins/beta.py` 各放一个插件，起初没有任何 `__init__.py`。把两个项目根加入搜索路径，分别按正序、逆序启动新进程。
+
+| project1/acme 的变化 | 先查谁 | plugins 路径数 | 找到的名字 |
+| --- | --- | --- | --- |
+| 无 | 任一 | 2 | alpha、beta |
+| 新增空的 __init__.py | project1 | 1 | alpha |
+| 保留这个文件 | project2 | 1 | alpha |
+
+最后一行最值得查。查找器先把 project2 的目录记作候选，继续走，直到 project1 出现一个常规包。于是它选择常规包，先记下的目录没有参与合并。只在同一个进程里交换路径，可能看到第 17 章留下的旧缓存。
 
 ### 9. 打包含义
 
@@ -3686,7 +3875,7 @@ pep-book/examples/namespace_package_example.py
 .venv-3.11/bin/python pep-book/examples/namespace_package_example.py
 ```
 
-示例用临时目录创建两个 portion，并导入同一个 namespace 下的两个模块。
+脚本会打印 `acme` 是否有 `__file__` 及其值。在 CPython 3.11 中，命名空间包可以打印 `True None`。要找组成目录，看 `__path__`；再用 `find_spec` 判断两个模块是否都可见。
 
 ### 11. 工程结论
 
@@ -3702,30 +3891,28 @@ namespace package 适合多个独立发布单元共享命名空间。
 
 使用 namespace package 时，应明确它服务于“分布式所有权”。
 
-### 12. 读完应能判断
+<a id="exercise-19"></a>
 
-读完这一节，我们应该能判断：
+### 练习：文件放到另一边
 
-```text
-一个包目录缺少 __init__.py 是错误还是 namespace package 设计
-portion、distribution 和 namespace package 分别指什么
-namespace package 的 __path__ 为什么可能来自多个位置
-动态修改 parent path 后导入系统应如何发现新 portion
-何时需要分布式所有权，何时普通 regular package 更清楚
-```
+删掉 project1 的标记，只在 `project2/acme` 下加 `__init__.py`。新进程先查 project1，会找到谁？
 
-### 13. 参考资料
+对照答案：只找到 beta。先遇到的候选目录不能阻止后面的常规包胜出。这里假设包初始化代码没有自行扩展搜索路径。
+
+### 参考资料
 
 - PEP 420: https://peps.python.org/pep-0420/
 - Python import system: https://docs.python.org/3/reference/import.html
 
+[返回目录](#contents)
+
+<a id="chapter-20"></a>
+
 ## 第 20 章 PEP 451：ModuleSpec 让导入过程有了对象
 
-### 1. 本节位置
+### 1. 本章位置
 
-PEP 451 的标题是 `A ModuleSpec Type for the Import System`，目标版本是 Python 3.4。
-
-它继续整理 PEP 302 之后的导入系统，把模块导入信息集中到 `ModuleSpec` 对象中。
+查找器找到了模块，加载器怎么知道该从哪里读、它是不是包？PEP 451 在 Python 3.4 引入 `ModuleSpec`，把这份导入信息交给一个对象携带。
 
 ### 2. 资料卡
 
@@ -3800,7 +3987,7 @@ PEP 451 讨论的 location 是更具体的可定位资源；在 `ModuleSpec` 上
 
 ### 7. __spec__
 
-导入后的模块会有：
+在解释器里先执行 `import json as module`。查看这个模块的导入信息：
 
 ```python
 module.__spec__
@@ -3818,7 +4005,7 @@ module.__spec__.submodule_search_locations
 
 ### 8. create_module 和 exec_module
 
-PEP 451 配合现代 loader 协议：
+现代加载器的两个方法如下。这里列的是方法签名，不是独立的函数调用：
 
 ```python
 create_module(spec)
@@ -3829,9 +4016,24 @@ exec_module(module)
 
 这比旧 `load_module()` 更容易维护，因为 import machinery 可以统一设置模块属性和缓存行为。
 
+#### 一次没能完成的导入
+
+假想你的插件在导入时要先装载字典，然后读一份损坏的配置。修好配置再试，字典需要重新装载吗？本章脚本用内存模块代替插件和字典，第一次故意让插件初始化失败。
+
+```text
+查找 broken → spec → 创建对象 → 先登记 broken
+  → 执行 broken → 导入 virtual → 登记、执行成功
+               → 抛 RuntimeError
+  → 移除 broken；保留 virtual
+```
+
+看 `exec_module` 开头的两行 `registered True`，它们说明在执行模块代码前，模块已经能用自己的名字找到自己。随后 `after failure False True` 按顺序查 `pep451_broken` 和 `pep451_virtual`。普通首次导入失败，撤掉的是失败模块的缓存项。依赖已经成功，甚至可能做过文件写入，导入系统不会替你撤销。
+
+如果字典反过来导入插件，它能拿到登记过的对象，却未必读得到插件稍后才定义的属性。面对“部分初始化”错误，我会先画出定义和读取的先后，再决定是否把共享定义移到第三个模块。
+
 ### 9. package 和 namespace package
 
-package 的 spec 会设置：
+包的 spec 用下面这个字段记录搜索位置。可接着查看 `module.__spec__.submodule_search_locations`：
 
 ```python
 submodule_search_locations
@@ -3873,33 +4075,32 @@ pep-book/examples/modulespec_example.py
 
 `ModuleSpec` 是 import 系统的计划对象。它让模块导入从隐式约定转向结构化数据。
 
-### 12. 读完应能判断
+<a id="exercise-20"></a>
 
-读完这一节，我们应该能判断：
+### 练习：只重试失败的模块
 
-```text
-ModuleSpec 描述的是模块本身还是导入计划
-origin、has_location、cached 和 __file__ 各自能说明什么
-什么时候应该检查 module.__spec__ 而不是只看 __file__
-create_module 和 exec_module 分别承担什么职责
-submodule_search_locations 如何描述 package 和 namespace package
-```
+同一进程、尚未执行脚本的最终清理时，再导入一次损坏的插件。哪个模块会再次执行？
 
-### 13. 参考资料
+对照答案：插件要重建，仍会报错；已成功的字典命中缓存。若主动重载、清理缓存或启动另一个进程，这个预测就不再适用。
+
+### 参考资料
 
 - PEP 451: https://peps.python.org/pep-0451/
 - Python ModuleSpec: https://docs.python.org/3/library/importlib.html#importlib.machinery.ModuleSpec
 - Python import system: https://docs.python.org/3/reference/import.html
+- 加载与失败清理： https://docs.python.org/3.11/reference/import.html#loading
+
+[返回目录](#contents)
+
+<a id="chapter-21"></a>
 
 ## 第 21 章 PEP 393：灵活字符串表示
 
-### 1. 本节问题
+### 1. 本章问题
 
 很多 Python 程序把字符串当成“字符序列”，这在语言层是对的。但解释器必须回答一个更具体的问题：这些字符在内存里到底用几个字节存？
 
-PEP 393 的标题是 `Flexible String Representation`，目标版本是 Python 3.3。
-
-它属于运行时章节。它不改变 Python 层 `str` API，却改变 CPython 存储 Unicode 字符串的方式。
+PEP 393 改变了 CPython 存储 Unicode 字符串的方式，Python 层仍然操作同一种 `str`。
 
 ### 2. 资料卡
 
@@ -3938,7 +4139,7 @@ Python 层仍看到统一的 `str`。
 
 ### 5. 结构层级
 
-PEP 393 定义：
+以下是 PEP 393 当年的结构与字段，不是现行布局清单。尤其注意 `state.ready`，CPython 3.12 已按 PEP 623 将它移除。
 
 ```text
 PyASCIIObject
@@ -3967,7 +4168,7 @@ ASCII 字符串路径更短。Python 程序里大量标识符、属性名、模�
 
 ### 7. legacy object
 
-PEP 393 保留 legacy object 以兼容旧 C API。
+以下是 PEP 393 当年的过渡设计。CPython 3.12 按 PEP 623 移除了 `wstr` 等兼容字段，不能照这段历史推断新版布局。
 
 某些对象创建时未提供最大字符，先使用 `wstr`，之后在 `PyUnicode_READY` 时准备标准内部表示。
 
@@ -3994,6 +4195,17 @@ for text in ["abc", "é", "汉", "🐍"]:
 
 具体数字依赖版本和平台。结论不要建立在某个固定字节数上。
 
+#### 一行文本，三种长度
+
+```python
+import sys
+
+for sample in ("AA", "éé", "汉字", "A😀"):
+    print(sample, len(sample), len(sample.encode()), sys.getsizeof(sample))
+```
+
+`len` 数的是 Unicode 码点，这里都是 2。一个看起来像 é 的组合序列 `"e\u0301"` 也占两个码点。这四个样本的 UTF-8 字节数依次是 2、4、6、5。最后一行明明比汉字少一个编码字节，CPython 的内部表示却要容纳那个高码点，连旁边的 A 也使用较宽的单元。对象头、对齐、是否为纯 ASCII 都会影响最后一列。换解释器或版本，不要把某次量出的字节数当作协议。
+
 ### 10. 示例
 
 文件：
@@ -4015,7 +4227,7 @@ pep-book/examples/unicode_representation_example.py
 普通 Python 代码应遵守：
 
 ```text
-字符数不等于字节数
+码点数不等于编码后的字节数
 I/O 边界显式 encode/decode
 内存问题用真实数据测量
 C 扩展使用现代 Unicode API
@@ -4023,32 +4235,31 @@ C 扩展使用现代 Unicode API
 
 PEP 393 的设计让 Python 层保持简单，把表示选择留给运行时。
 
-### 12. 读完应能判断
+<a id="exercise-21"></a>
 
-读完这一节，我们应该能判断：
+### 练习：把表情移到开头
 
-```text
-为什么 Python 层的 str 可以统一，CPython 内部却要分多种宽度
-为什么 narrow/wide build 差异会影响用户和扩展生态
-为什么 len(s) 不能替代实际内存测量
-什么时候只需要显式 encode/decode，什么时候才需要关心 Unicode C API
-为什么运行时 PEP 的价值常常是把复杂度藏到稳定边界之后
-```
+改成 `"😀A"`，能靠调整顺序减少这段 UTF-8 的长度或最大码点吗？
 
-### 13. 参考资料
+对照答案：两者都不变。若要估传输量应当按指定编码测字节，若要估对象开销应在目标解释器测量。
+
+### 参考资料
 
 - PEP 393: https://peps.python.org/pep-0393/
 - Python Unicode C API: https://docs.python.org/3/c-api/unicode.html
+- PEP 623: https://peps.python.org/pep-0623/
+
+[返回目录](#contents)
+
+<a id="chapter-22"></a>
 
 ## 第 22 章 PEP 492：async 和 await 成为语法
 
-### 1. 本节问题
+### 1. 本章问题
 
 在 PEP 492 之前，Python 已经能用 generator 表达暂停和恢复。但同一个 `def` 既可能在生产数据，也可能在参与异步调度，读者和工具都要猜语义。
 
-PEP 492 的标题是 `Coroutines with async and await syntax`，目标版本是 Python 3.5。
-
-它是异步章节的起点。前面的生成器 PEP 解释了暂停和委托机制，PEP 492 将 coroutine 提升为独立语法。
+PEP 492 给原生协程引入了独立语法。要看出它和普通生成器的区别，先观察调用时拿到的对象。
 
 ### 2. 资料卡
 
@@ -4077,6 +4288,8 @@ PEP 342 和 PEP 380 让 generator 可以参与协作式调度。
 
 ### 4. async def
 
+本章先看函数体里没有 `yield` 的 `async def`。加上 `yield`，调用结果就换成第 23 章的异步生成器。
+
 ```python
 async def fetch():
     return 42
@@ -4089,30 +4302,55 @@ coroutine object 需要被 `await`，或交给事件循环运行。
 这里要区分三层对象：
 
 ```text
-coroutine object：调用 async def 得到的待推进计算
-Task：事件循环中被调度执行的 coroutine
+coroutine object：调用协程函数得到的待推进计算
+Task：包装协程、在事件循环中驱动它执行的任务对象
 Future：表示将来完成的结果容器
 ```
 
-调用 `async def` 不等于调度；`asyncio.create_task()` 或 `asyncio.gather()` 才会让多个 coroutine 进入事件循环并发推进。
+调用协程函数只创建对象。要把它作为独立任务安排执行，可以用 `asyncio.create_task()`，也可以在任务组里用 `group.create_task()`。直接 `await` 则沿当前任务继续执行。
 
 ### 5. await
+
+下面这一行放在 `async def main():` 的函数体内，沿用前面的 `fetch`。在普通脚本里，导入 `asyncio` 后用 `asyncio.run(main())` 启动。
 
 ```python
 value = await fetch()
 ```
 
-`await` 暂停当前 coroutine，等待 awaitable 完成并取得结果。
+`await` 等待可等待对象完成并取得结果；需要等待时才可能把执行权交回调度器。
 
 PEP 492 接受的 awaitable 包括：
 
 ```text
 native coroutine object
 types.coroutine() 标记的 generator-based coroutine
-实现 __await__ 的对象
+__await__() 返回迭代器的对象
 ```
 
 这样新旧 asyncio 代码可以迁移共存。
+
+#### 三声招呼的先后
+
+事件循环负责在任务之间安排执行。下面只给它一个机会切换，猜猜谁先打印名字。
+
+```python
+import asyncio
+
+async def greet(name):
+    print(name)
+
+async def main():
+    pending = greet("scheduled")
+    print("created")
+    task = asyncio.create_task(pending)
+    await greet("direct")
+    print("waiting")
+    await task
+
+asyncio.run(main())
+```
+
+CPython 3.11 的默认任务工厂下，输出 `created → direct → waiting → scheduled`。直接等待的协程没有需要挂起的操作，控制权没回到事件循环。把 `await asyncio.sleep(0)` 放在创建任务之后，先给调度器机会，次序会变。3.12 起若主动选择立即执行的任务工厂，协程甚至能在创建任务时开始，不能把上面这个次序写成 `async def` 的保证。
 
 ### 6. types.coroutine
 
@@ -4124,7 +4362,7 @@ types.coroutine() 标记的 generator-based coroutine
 
 ### 7. async with
 
-PEP 492 引入异步上下文管理：
+下面是 `async def` 内的局部片段，`resource` 须是异步上下文管理器：
 
 ```python
 async with resource:
@@ -4142,7 +4380,7 @@ __aexit__
 
 ### 8. async for
 
-异步迭代：
+同样放进 `async def`，`stream` 须是异步可迭代对象，例如第 23 章的 `ticker(3)`：
 
 ```python
 async for item in stream:
@@ -4160,7 +4398,7 @@ __anext__
 
 ### 9. RuntimeWarning
 
-native coroutine 若从未 await 就被回收，会触发 `RuntimeWarning`。
+在 CPython 中，原生协程对象若从未启动也没有显式关闭就被回收，通常会触发 `RuntimeWarning`。
 
 这用于捕获常见错误：
 
@@ -4202,39 +4440,36 @@ pep-book/examples/async_await_example.py
 
 ```text
 async 不会让 CPU 计算自动并行
-调用 async 函数只得到 coroutine object
+调用不带 yield 的 async def 得到 coroutine object
 异步 API 会向调用链上传染
 忘记 await 是实际 bug
 ```
 
 PEP 492 的意义是把异步边界写进语法。
 
-### 13. 读完应能判断
+<a id="exercise-22"></a>
 
-读完这一节，我们应该能判断：
+### 练习：多写一个 await
 
-```text
-为什么 generator-based coroutine 曾经可行，但读写边界不够清楚
-为什么 async def 调用后只是得到 coroutine object
-await 接受哪些 awaitable，以及这怎样帮助旧 asyncio 生态迁移
-为什么 async with 和 async for 需要独立协议
-为什么 async 是并发结构，不是 CPU 性能按钮
-```
+只把 `await greet("direct")` 连写两遍，能保证已调度任务在第二遍前开始吗？
 
-### 14. 参考资料
+对照答案：不能。这两次直接等待都可以同步结束。若下一步依赖另一个任务的结果，应等待那个任务本身。
+
+### 参考资料
 
 - PEP 492: https://peps.python.org/pep-0492/
 - Python asyncio tasks: https://docs.python.org/3/library/asyncio-task.html
+- 立即执行工厂： https://docs.python.org/3.12/library/asyncio-task.html#eager-task-factory
+
+[返回目录](#contents)
+
+<a id="chapter-23"></a>
 
 ## 第 23 章 PEP 525/530：异步生成器与异步推导式
 
-### 1. 本节问题
+### 1. 本章问题
 
-PEP 492 让 Python 有了 `await`，但只解决了“怎么等待”。真实程序还要回答另一个问题：异步数据从哪里来，又怎样被简洁地消费？
-
-PEP 525 和 PEP 530 属于 PEP 492 之后的异步语法补完。
-
-PEP 492 给 Python 增加 native coroutine、`await`、`async for` 和 `async with`。PEP 525 让异步代码可以写生成器。PEP 530 让异步代码可以写推导式。
+PEP 492 已经提供了 `async for`，消费异步数据有了现成语法。可只想依次交出三条记录时，生产者还得自己管理迭代状态。PEP 525 让它能用 `yield` 逐条交付，PEP 530 则把异步迭代带进推导式。
 
 ### 2. 资料卡
 
@@ -4256,7 +4491,7 @@ __aiter__
 __anext__
 ```
 
-没有 async generator 时，异步数据生产者要写类。
+先看协议骨架，用来认方法名，不要拿它跑循环。这里的 `...` 不会结束迭代，每次等待 `__anext__()` 的结果都是 `None`，永远不会抛 `StopAsyncIteration`。
 
 ```python
 class Source:
@@ -4285,7 +4520,7 @@ async def ticker(limit):
 agen = ticker(3)
 ```
 
-它可以被 `async for` 消费：
+在 `async def` 的函数体里接着写，传入刚才的 `agen`，用 `async for` 消费这三项：
 
 ```python
 async for item in agen:
@@ -4299,10 +4534,10 @@ async generator object 支持：
 | 成员 | 含义 |
 | --- | --- |
 | `__aiter__()` | 返回自身 |
-| `__anext__()` | 返回 awaitable，推进一次迭代 |
-| `asend(value)` | 向生成器发送值 |
-| `athrow(exc)` | 向生成器抛异常 |
-| `aclose()` | 异步关闭生成器 |
+| `__anext__()` | 返回可等待对象，等待它才推进一次迭代 |
+| `asend(value)` | 等待返回对象，送入值并推进 |
+| `athrow(exc)` | 等待返回对象，在暂停处注入异常 |
+| `aclose()` | 等待返回对象，完成异步关闭 |
 
 这些方法让 async generator 对齐同步 generator 的能力，同时适配 `await`。
 
@@ -4322,7 +4557,7 @@ async def bad():
 
 ### 7. 清理与关闭
 
-async generator 可以使用：
+下面是异步生成器 `async def produce(item, cleanup):` 的函数体，`cleanup()` 返回可等待对象：
 
 ```python
 try:
@@ -4333,7 +4568,37 @@ finally:
 
 清理逻辑可能需要 `await`。PEP 525 提供 `aclose()`，并让 event loop 可以通过 asyncgen hooks 和 `shutdown_asyncgens()` 管理未关闭生成器。
 
-这解决了提前退出 `async for` 后资源释放的问题。
+这些机制提供了清理入口。它们没有规定 `break` 必须立刻关掉生成器。
+
+#### 只读第一条记录（`aclosing` 需要 Python 3.10+）
+
+```python
+import asyncio
+from contextlib import aclosing
+
+async def rows():
+    try:
+        yield "first"
+        yield "second"
+    finally:
+        await asyncio.sleep(0)
+        print("closed")
+
+async def main():
+    stream = rows()
+    async for row in stream:
+        break
+    print("after break")
+    await stream.aclose()
+    async with aclosing(rows()) as stream:
+        async for row in stream:
+            break
+    print("after block")
+
+asyncio.run(main())
+```
+
+输出 `after break → closed → closed → after block`。第一次我们保留着引用，跳出循环并没有等待清理。第二次把所有权交给异步上下文管理器；它退出时会等待 `aclose`。如果下一步要删除正在读的临时文件，我会选第二种，免得调用者漏写关闭。
 
 ### 8. 没有 async yield from
 
@@ -4351,13 +4616,13 @@ async def forward(source):
 
 ### 9. PEP 530 的动机
 
-同步 Python 有推导式：
+先取 `values = [1, 2]`，用同步推导式留下正数：
 
 ```python
 [x for x in values if x > 0]
 ```
 
-异步迭代也需要简短表达：
+异步版本假定 `stream` 是个可调用对象，调用后返回能异步迭代的数值流：
 
 ```python
 async def collect(stream):
@@ -4403,27 +4668,28 @@ async generator 适合写异步数据流。
 
 遇到复杂资源管理、异常恢复、日志和重试时，显式 `async for` 往往更容易维护。
 
-### 13. 读完应能判断
+<a id="exercise-23"></a>
 
-读完这一节，我们应该能判断：
+### 练习：提前 return
 
-```text
-什么时候异步数据生产者应该写成 async generator
-为什么 async generator 不能用非空 return 返回最终值
-为什么提前退出 async for 时要关心 aclose 和资源清理
-为什么 PEP 525 没有引入 async yield from
-什么时候异步推导式清楚，什么时候显式 async for 更容易维护
-```
+在第二个循环中直接 `return row`，调用者拿到结果前会不会先看到 `closed`？
 
-### 14. 参考资料
+对照答案：正常清理时会。返回前要先退出 `async with`。若清理本身抛错，返回可能改为异常传播，和第 9 章一样。
+
+### 参考资料
 
 - PEP 525: https://peps.python.org/pep-0525/
 - PEP 530: https://peps.python.org/pep-0530/
 - Python asynchronous iterators: https://docs.python.org/3/reference/datamodel.html#asynchronous-iterators
+- aclosing: https://docs.python.org/3.11/library/contextlib.html#contextlib.aclosing
+
+[返回目录](#contents)
+
+<a id="chapter-24"></a>
 
 ## 第 24 章 PEP 567：contextvars 和 async 上下文
 
-### 1. 本节问题
+### 1. 本章问题
 
 很多框架都需要“当前请求”“当前 trace id”这类上下文。同步代码里，把它放进线程局部变量通常能工作；asyncio 让这个习惯失效，因为多个 task 可以共享同一个线程。
 
@@ -4458,9 +4724,12 @@ task A 恢复
 
 线程局部变量无法区分 task A 和 task B。
 
-最小化代码大致是：
+让两个任务在同一线程各调用一次下面的函数：
 
 ```python
+import asyncio
+import threading
+
 local = threading.local()
 
 async def handle(name):
@@ -4507,7 +4776,7 @@ request_id.reset(token)
 
 token 记录这次设置前的状态，供 `reset()` 恢复。
 
-中间件常见写法：
+下面是异步中间件的函数体，放在 `async def middleware(request_id, current_id, app):` 内。`request_id` 是上下文变量，`app()` 返回可等待对象。
 
 ```python
 token = request_id.set(current_id)
@@ -4533,7 +4802,7 @@ locale = ContextVar("locale", default="zh-CN")
 locale.get("en-US")
 ```
 
-没有默认值且当前 context 未设置时，`get()` 抛 `LookupError`。
+当前上下文没有绑定时，这次调用得到 `"en-US"`；改成 `locale.get()` 才用创建时的 `"zh-CN"`。两处都没提供默认值，又没有绑定时，`get()` 抛 `LookupError`。
 
 ### 7. Context
 
@@ -4547,34 +4816,61 @@ import contextvars
 ctx = contextvars.copy_context()
 ```
 
-运行代码：
+例如，在复制的上下文中调用同步函数 `function = locale.get`，读到默认值 `zh-CN`：
 
 ```python
+function = locale.get
 ctx.run(function)
 ```
 
 对业务代码而言，`Context` 通常由框架或调度器管理。
 
-### 8. asyncio 策略
+### 8. 复制发生在哪一行？
 
-创建 asyncio task 时，当前 context 会被复制到新 task。
+同一个请求里，主任务先登记 A，创建审计任务，然后临时切到 B。审计代码读到 A 还是 B？用一扇门控制读取时机，不用猜睡眠多久合适。
 
-之后 task 内对 `ContextVar` 的修改隔离在自己的 context 中。
+```python
+import asyncio
+from contextvars import ContextVar
 
-这让 request id、用户信息、trace id 等数据可以跟随异步调用链。
+request = ContextVar("request", default="-")
+tags = ContextVar("tags")
 
-### 9. 被拒绝的方案
+async def audit(gate):
+    await gate.wait()
+    print("child", request.get(), tags.get())
 
-PEP 567 拒绝了几类方案：
+async def main():
+    gate = asyncio.Event()
+    outer = request.set("A")
+    tags.set(["start"])
+    child = asyncio.create_task(audit(gate))
+    inner = request.set("B")
+    tags.get().append("seen")
+    tags.set(["new"])
+    gate.set()
+    await child
+    print("parent", request.get(), tags.get())
+    request.reset(inner)
+    print(request.get())
+    request.reset(outer)
+    print(request.get())
 
-```text
-完全复制 threading.local 接口
-用 unset 取代 token
-让 Context 成为可变映射
-让 Context 默认可 pickle
+asyncio.run(main())
 ```
 
-这些拒绝方案反映了设计重心：上下文修改应该有清晰入口，task 隔离要比 API 花哨更重要。
+```text
+父：A，列表① → 创建任务 → B → 修改① → 改绑② → 开门 → 等待 → B → A → -
+子：            A，列表① ─────────────────→ 读取① → 结束
+```
+
+子任务打印 `A ['start', 'seen']`，父任务打印 `B ['new']`。在 Python 3.11，不传 `context=` 时，`create_task` 复制当前上下文，复制的是绑定。两个任务起初仍指向同一张列表。追加改变了这张列表，重新绑定只改变父任务以后从哪里读。把创建那一行挪到改绑之后，子任务也会读到 B 和新列表。若异常使等待提前结束，恢复动作应像本章第 5 节那样放在 `finally` 中。
+
+### 9. 标题里的 Rejected Ideas 能替代正文吗？
+
+翻到 PEP 567 的同名小节，逐项看动词。仿照 `threading.local()` 的讨论转引 PEP 550；以 `unset()` 取代令牌没有采用，令牌能把“原来没设值”和“原来有值”一起处理，也为上下文链留了余地。
+
+Making Context objects picklable 写的是推迟到 3.8，Making Context a MutableMapping 写的是推迟到 3.8 或以后。前者牵涉变量的可识别性和值能否序列化；后者会引入另一条修改绑定的路径。延期不保证届时实现。查 3.11 文档，`Context` 提供只读映射接口，业务代码通过变量的 `set` 和 `reset` 改变当前绑定。
 
 ### 10. 示例
 
@@ -4614,32 +4910,34 @@ request id
 
 contextvars 解决上下文传播，不应替代清晰的参数和依赖边界。
 
-### 12. 读完应能判断
+<a id="exercise-24"></a>
 
-读完这一节，我们应该能判断：
+### 练习：把协程先存起来
 
-```text
-为什么 threading.local 不能可靠区分同一线程里的不同 asyncio task
-ContextVar、Token、Context 各自解决哪一层问题
-为什么 reset(token) 比简单 unset 更适合嵌套调用
-哪些请求上下文适合放进 ContextVar，哪些依赖仍应显式传递
-为什么 contextvars 是上下文传播工具，不是隐藏参数系统
-```
+先执行 `pending = audit(gate)`，切换到 B 后才 `create_task(pending)`。门打开时读到哪个请求号？
 
-### 13. 参考资料
+对照答案：默认读取 B。直接调用异步函数只得到协程对象；这里决定初始上下文的是创建任务的时点。若显式传入另一份上下文，要按那份绑定判断。
+
+### 参考资料
 
 - PEP 567: https://peps.python.org/pep-0567/
 - Python contextvars docs: https://docs.python.org/3/library/contextvars.html
+- 任务的 context 参数： https://docs.python.org/3.11/library/asyncio-task.html#asyncio.create_task
+- PEP 550: https://peps.python.org/pep-0550/
+
+[返回目录](#contents)
+
+<a id="chapter-25"></a>
 
 ## 第 25 章 PEP 703：可选 GIL 与 free-threaded Python
 
-### 1. 本节问题
+### 1. 本章问题
 
-前面几节从 `async/await`、异步生成器和 `contextvars` 看 Python 如何组织并发代码。PEP 703 把问题推到更底层：如果 CPython 不再依赖一把全局解释器锁，并发能力和复杂度会怎样重新分配？
+前面几章从 `async/await`、异步生成器和 `contextvars` 看 Python 如何组织并发代码。PEP 703 把问题推到更底层：如果 CPython 不再依赖一把全局解释器锁，并发能力和复杂度会怎样重新分配？
 
 GIL 常被说成“限制 Python 多线程并行的锁”。这个说法没错，但容易把 PEP 703 读成一条性能新闻。
 
-本节要换一个问题：GIL 原来替谁承担了复杂度？当它变成可选项，这些复杂度会被重新分配到哪里？
+本章要换一个问题：GIL 原来替谁承担了复杂度？当它变成可选项，这些复杂度会被重新分配到哪里？
 
 ### 2. 资料卡
 
@@ -4651,7 +4949,7 @@ GIL 常被说成“限制 Python 多线程并行的锁”。这个说法没错�
 | Type | Standards Track |
 | Python-Version | 3.13 |
 
-截至 2026-07-13，free-threading 的现行行为应以 Python 官方文档和 PEP 779 为准。PEP 703 是历史设计记录，解释的是设计方向：Python 3.13 提供实验性 free-threaded 构建；Python 3.14 起进入官方支持但仍是可选构建，不是默认构建。具体运行状态、扩展模块行为和构建配置要查对应版本文档。
+截至 2026-12-30，free-threading 的现行行为应以 Python 官方文档和 PEP 779 为准。PEP 703 是历史设计记录，解释的是设计方向：Python 3.13 提供实验性 free-threaded 构建；Python 3.14 起进入官方支持但仍是可选构建，不是默认构建。具体运行状态、扩展模块行为和构建配置要查对应版本文档。
 
 ### 3. GIL 曾经简化了什么
 
@@ -4743,61 +5041,62 @@ no-GIL 打开的是能力窗口，不是性能保证。
 
 如果程序主要等待网络、磁盘或数据库，瓶颈可能不在 GIL。如果程序大量调用已经释放 GIL 的原生扩展，收益要测量。如果程序 CPU 密集、Python 层线程明显、共享状态设计清楚，free-threaded 构建才更值得评估。
 
-### 9. 示例
-
-文件：
-
-```text
-pep-book/examples/optional_gil_example.py
-```
-
-运行：
+### 9. 在同一份解释器上改一个开关
 
 ```bash
 .venv-3.11/bin/python pep-book/examples/optional_gil_example.py
 ```
 
-运行后重点观察：示例不会切换解释器构建模式，它只是检查当前解释器是否暴露 GIL 状态 API，并用线程跑一段 CPU 计算。
+先看第一行版本。项目的 CPython 3.11 没有 `sys._is_gil_enabled`，这条路径不能用来验证自由线程。另用 CPython 3.14.11 自由线程构建运行同一脚本，再在解释器和脚本名之间加 `-X gil=1`。本次 Linux 实验里，两次 `Py_GIL_DISABLED` 都是 1，进程却分别报告 `gil disabled` 和 `gil enabled`。
 
-也就是说，这个示例不是 free-threaded 构建的性能验证。它在当前 `.venv-3.11` 下运行，只用于说明：运行时 GIL 状态需要显式检查；项目里的共享状态风险需要另行审查，不能从这个示例直接推出。
+脚本把四份相同大小的纯 Python 计算交给一个或两个工作线程，各测三次。一次试跑的秒数中位数如下，包含池的启动开销：
 
-### 10. 读完应能判断
+| 同一个构建 | 一线程 | 二线程 |
+| --- | --- | --- |
+| 关闭 GIL | 0.1102 | 0.0592 |
+| 开启 GIL | 0.1099 | 0.1479 |
 
-读完这一节，我们应该能判断：
+只抄第一列，你甚至可能选出相反的配置。短任务很容易受调度影响。这张表没有控制机器负载，也没测业务扩展；它能说明为什么要固定总工作量，不能给服务承诺倍数。
 
-```text
-程序瓶颈是否真的来自 GIL
-依赖库是否支持 free-threaded 构建
-共享状态是否有明确同步策略
-发布和测试矩阵是否能承受双模式
-继续使用带 GIL 构建是否更稳妥
-```
+准备迁移时先在导入实际扩展之后复查进程状态。不声明支持的扩展可能重新启用 GIL。再看 CPU 配额、吞吐、尾延迟和错误率。第 24 章的列表即使放进不同上下文，也可能仍是同一个对象；用线程同时执行“检查余额再扣款”，仍要给整段业务操作同步。
 
-### 11. 参考资料
+<a id="exercise-25"></a>
+
+### 练习：算力变了，任务也翻倍了
+
+每个线程各算四份，二线程用时和单线程相同，能说单次请求快了一倍吗？
+
+对照答案：不能。总量翻倍只能提示这个负载的吞吐可能提高。先固定四份输入，再核构建、导入后的状态、核数和重复测量。只有持续收益覆盖依赖迁移与同步成本时，我才会换部署配置。
+
+### 参考资料
 
 - PEP 703: https://peps.python.org/pep-0703/
 - PEP 779: https://peps.python.org/pep-0779/
 - Python free-threading HOWTO: https://docs.python.org/3/howto/free-threading-python.html
 - Python C API thread state docs: https://docs.python.org/3/c-api/threads.html
+- 构建与实际状态： https://docs.python.org/3.14/howto/free-threading-python.html
+
+[返回目录](#contents)
 
 # 第四部分：类型系统的扩张
 
-Python 的类型系统不是一次设计完成的。它从类型提示开始，逐步加入变量注解、Protocol、内建泛型、TypedDict、Union 语法、ParamSpec、可变长泛型、Self 和新的类型参数语法。读这一部分时，要同时看语言、类型检查器和规范迁移。
+准备三份容易叫人误判的输入：缺一个键的点击事件、调换实参的函数调用、加了一根轴的图片。每次先记下检查器是否接受，再单独预测程序怎么执行。两列答案不同的地方，往往就是库作者需要补上一道检查的地方。再挑一个检查器放行的例子，删掉一处 `Any`，或把一项可写属性换成只读。观察诊断移到了哪一行。最后试试把新签名放到旧解释器里，看它是否有机会执行到那一行。
+
+<a id="chapter-26"></a>
 
 ## 第 26 章 PEP 484：类型提示
 
-### 1. 本节问题
+### 1. 本章问题
 
 前面我们看过运行时和并发模型。接下来进入类型系统：Python 仍然是动态语言，但大型项目需要让接口约定更容易被人和工具共同理解。
 
-类型提示最容易被误解成运行时门禁。写了 `x: int`，Python 就会拒绝字符串。
+“写了 `x: int`，Python 就会拒绝字符串。”这个猜想用一次调用就能检验。
 
 先看一个反例：
 
 ```python
 def add(x: int, y: int) -> int:
     return x + y
-
 
 print(add("a", "b"))
 ```
@@ -4851,7 +5150,6 @@ def repeat(text: str, count: int) -> str:
 ```python
 from typing import Any
 
-
 def dump(value: Any) -> str:
     return repr(value)
 ```
@@ -4860,17 +5158,43 @@ def dump(value: Any) -> str:
 
 这不是类型系统失败。它是渐进采用的前提。类型检查器遇到 `Any` 时，会在相关位置放宽检查。没有 `Any`，项目容易被迫在“全部精确”和“干脆不写”之间选择。
 
+#### 同一个 3，写成数字还是字符串？
+
+```python
+from typing import Any
+
+def double(count: int) -> int:
+    return count * 2
+
+external: Any = "3"
+print(double(3), double("3"), double(external))
+```
+
+先执行，得到 `6 33 33`。再看 `type_lab.py` 第 26 章那一组：mypy 2.5.0 对直接传入字符串报 `arg-type`，却放过来自 `Any` 的同一个值。解释器用字符串的重复运算，连异常都没有留下。若把结果交给下游做结算，这一行看似顺利才麻烦。
+
+接第 15 章的事件时，先给输入标上 `object`，检查器就会拦住直接下标。但一旦用 `isinstance(raw, dict)` 确认它是字典，mypy 2.5.0 默认会把 `raw["x"]` 推断成 `Any`。试着把字段本身也标成 `object`：
+
+```python
+def double_x(raw: object) -> int:
+    if not isinstance(raw, dict) or "x" not in raw:
+        raise ValueError("missing x")
+    value: object = raw["x"]
+    if not isinstance(value, int):
+        raise ValueError("expected an integer")
+    return value * 2
+```
+
+删掉第二个 `if` 和它的异常分支，乘法就会触发 `operator` 诊断。保留它，字符串会在运行时被拒绝。这里的 `isinstance` 仍接受布尔值，第 30 章的坐标检查更严格。
+
 ### 5. Union、Optional 与有限分叉
 
-有些函数本来就允许多种输入，或者不总能返回有效值：
+有些函数允许多种输入，或者不总能返回有效值。这里只读签名，省略号不是函数实现：
 
 ```python
 from typing import Optional, Union
 
-
 def parse(raw: str) -> Optional[int]:
     ...
-
 
 def normalize(value: Union[str, bytes]) -> str:
     ...
@@ -4885,9 +5209,7 @@ def normalize(value: Union[str, bytes]) -> str:
 ```python
 from typing import TypeVar
 
-
 T = TypeVar("T")
-
 
 def first(items: list[T]) -> T:
     return items[0]
@@ -4895,7 +5217,7 @@ def first(items: list[T]) -> T:
 
 这里用的是现代 Python 写法。PEP 484 时代常见的是 `typing.List[T]`；内置集合支持 `list[T]` 是后续 PEP 585 带来的写法。
 
-`T` 表达的是：列表元素是什么类型，返回值就是什么类型。
+对非空列表，`T` 把静态元素类型和返回类型联系起来。传入空列表，取首项仍会抛 `IndexError`。
 
 这种关系如果只写在文档里，很容易和代码漂移。写进签名后，检查器有机会发现调用方的误解。
 
@@ -4905,7 +5227,6 @@ Python 里函数经常作为值传递。只说“这里需要一个函数”不�
 
 ```python
 from collections.abc import Callable
-
 
 def run(task: Callable[[str], int], name: str) -> int:
     return task(name)
@@ -4954,27 +5275,27 @@ pep-book/examples/type_hints_example.py
 
 运行后重点观察：注解存在时，普通运行时仍按 Python 原有语义执行；类型信息主要服务读者、IDE、检查器和文档工具。
 
-### 11. 读完应能判断
+<a id="exercise-26"></a>
 
-读完这一节，我们应该能判断：
+### 练习：把输入换成列表
 
-```text
-类型提示是否在表达协作边界，而不是装饰代码
-某个位置是否应该暂时使用 Any
-泛型是否表达了真实的输入输出关系
-复杂类型表达是否已经伤害可读性
-是否需要配合类型检查器让注解保持可信
-```
+`double([3])` 会抛异常吗？如果先把列表赋给 `Any` 呢？
 
-### 12. 参考资料
+对照答案：两次执行都得到 `[3, 3]`。直接传参违背静态约定，经 `Any` 则可能漏报。要拒绝列表，必须在运行时检查。
+
+### 参考资料
 
 - PEP 484: https://peps.python.org/pep-0484/
 - Python typing documentation: https://docs.python.org/3/library/typing.html
 - Typing specification: https://typing.python.org/en/latest/spec/index.html
 
+[返回目录](#contents)
+
+<a id="chapter-27"></a>
+
 ## 第 27 章 PEP 526：变量注解
 
-### 1. 本节问题
+### 1. 本章问题
 
 PEP 484 把函数参数和返回值的类型约定写进注解，但变量仍常常躲在注释里。空列表、稍后赋值的属性、类变量和实例变量，都需要一个更稳定的表达位置。
 
@@ -4997,7 +5318,7 @@ PEP 页面说明它是历史文档，当前规范应参考 typing specs 和 Pyth
 
 ### 3. type comment 的局限
 
-PEP 484 支持：
+PEP 484 支持类型注释。这里的 `List` 来自 `typing`，做静态检查前先 `from typing import List`：
 
 ```python
 items = []  # type: List[int]
@@ -5005,17 +5326,17 @@ items = []  # type: List[int]
 
 这种写法能服务类型检查器，但它仍是注释。
 
-问题包括：
+在 PEP 526 提出时，类型注释有几处不便：
 
 ```text
 编辑器高亮不一致
-AST 不能直接表达
+缺少专门的带注解赋值节点
 未初始化变量难写
 普通注释和类型注释混在一起
 运行时读取困难
 ```
 
-PEP 526 将变量注解变成语法。
+在 Python 3.11 里，把上面那行存成字符串 `source`，导入 `ast` 后试试 `ast.parse(source).body[0].type_comment`。默认得到 `None`；给 `parse` 传 `type_comments=True`，同一个 `Assign` 节点的这个字段就能读出字符串 `'List[int]'`。PEP 526 的冒号写法则会生成 `AnnAssign` 节点。
 
 ### 4. 基本语法
 
@@ -5026,7 +5347,7 @@ names: list[str] = []
 
 这里用了现代 Python 写法。PEP 526 目标版本是 Python 3.6，当时常见写法仍是 `typing.List[str]`；内置集合泛型来自后续 PEP 585。
 
-三种写法在类型意义上对应：
+以下是三种独立写法的示意。`annotation` 代表类型，`value` 代表初值，只有第二种没赋值：
 
 ```python
 var = value  # type: annotation
@@ -5038,7 +5359,7 @@ var: annotation = value
 
 ### 5. 未初始化变量
 
-模块中：
+在还没给 `x` 赋过值的独立模块中：
 
 ```python
 x: int
@@ -5055,7 +5376,7 @@ def f():
     print(x)
 ```
 
-会抛 `UnboundLocalError`，因为注解使 `x` 成为局部变量。
+定义时不报错。调用 `f()` 时会抛 `UnboundLocalError`，因为注解使 `x` 成为局部变量。
 
 ### 6. __annotations__
 
@@ -5075,11 +5396,30 @@ User.__annotations__
 
 局部变量注解不创建函数调用级别的 `__annotations__`。
 
+#### 一个能看见的求值时刻
+
+把下面几行存成独立文件。第一次不要加 future 导入，第二次在最前面加 `from __future__ import annotations`。
+
+```python
+def mark():
+    print("evaluated")
+    return int
+
+class Card:
+    count: mark()
+
+print("defined", hasattr(Card, "count"))
+print(Card.__annotations__)
+```
+
+这里故意让注解表达式有副作用，只观察解释器，不是推荐给检查器的类型写法。CPython 3.11 先打印 `evaluated`，再打印 `defined False`；3.14 默认推迟到读取注解时才打印 `evaluated`。加了 future 导入，两版都保留字符串 `'mark()'`，直接读字典不调用它。需要消费注解时，3.14 可查 `annotationlib`，求值前要信任来源。 直接看 `__annotations__` 和用 `typing.get_type_hints(Card)` 解析字符串、查找名字是两件事；后者也可能执行代码。
+
+模块顶层的 `count: int` 没有为名字赋值；同样的声明在类体不创建属性，在函数里却会影响局部名字的判定。静态实验另用合法类型 `int`，再赋字符串会报 `assignment`。
+
 ### 7. ClassVar
 
 ```python
 from typing import ClassVar
-
 
 class Starship:
     damage: int
@@ -5092,7 +5432,7 @@ class Starship:
 
 ### 8. 表达式注解
 
-PEP 526 允许某些表达式目标：
+PEP 526 也允许给属性和下标目标加注解。先执行 `from types import SimpleNamespace`，再令 `obj = SimpleNamespace()`、`data = {}`：
 
 ```python
 obj.x: int = 0
@@ -5119,7 +5459,7 @@ global x: int
 name: str, age: int = row
 ```
 
-推荐先声明，再解包：
+假设 `row = ("Ada", 18)`，可先声明，再解包：
 
 ```python
 name: str
@@ -5159,27 +5499,29 @@ stub 文件
 
 PEP 526 的价值在于给类型工具稳定语法，不在于引入变量声明制度。
 
-### 12. 读完应能判断
+<a id="exercise-27"></a>
 
-读完这一节，我们应该能判断：
+### 练习：外面明明有 count
 
-```text
-变量注解和赋值是不是两件事
-什么时候空容器或稍后赋值需要显式变量注解
-为什么局部变量注解会影响作用域判断
-ClassVar 解决的是类变量和实例变量的哪条边界
-什么时候应该用 get_type_hints 而不是直接消费 __annotations__
-```
+在模块里令 `count = 7`。函数体只有 `count: int` 和 `return count`。会返回 7 吗？
 
-### 13. 参考资料
+对照答案：会抛 `UnboundLocalError`。局部注解让编译器按局部名字处理，运行时却没有赋值。推迟注解求值也不会补上这个值。
+
+### 参考资料
 
 - PEP 526: https://peps.python.org/pep-0526/
 - Typing specification: https://typing.python.org/en/latest/spec/index.html
 - Python typing docs: https://docs.python.org/3/library/typing.html
+- 注解读取： https://docs.python.org/3.14/howto/annotations.html
+- PEP 649: https://peps.python.org/pep-0649/
+
+[返回目录](#contents)
+
+<a id="chapter-28"></a>
 
 ## 第 28 章 PEP 544：Protocol 和结构化子类型
 
-### 1. 本节问题
+### 1. 本章问题
 
 Python 很多接口不是靠继承成立的。一个对象能不能被传入，常常取决于它有没有需要的方法和属性。PEP 484 给了类型提示基础，但还没有把这种结构化 duck typing 标准化为 `Protocol`；PEP 544 的任务，是让类型检查器也看懂它。
 
@@ -5205,6 +5547,9 @@ Protocol 的主要目标是静态结构化子类型。
 nominal 类型关系来自名字和继承：
 
 ```python
+class Resource:
+    pass
+
 class FileResource(Resource):
     ...
 ```
@@ -5220,8 +5565,9 @@ structural 类型关系来自成员结构。
 如果一个对象有 `close() -> None`，它就能满足一个要求 `close()` 的协议。
 
 ```python
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
+@runtime_checkable
 
 class SupportsClose(Protocol):
     def close(self) -> None:
@@ -5232,15 +5578,9 @@ class SupportsClose(Protocol):
 
 ### 5. 基本写法
 
+接着用刚定义的协议。装饰器是为第 8 节的运行时实验准备的，静态检查不靠它。
+
 ```python
-from typing import Protocol
-
-
-class SupportsClose(Protocol):
-    def close(self) -> None:
-        ...
-
-
 def shutdown(resource: SupportsClose) -> None:
     resource.close()
 ```
@@ -5251,7 +5591,6 @@ def shutdown(resource: SupportsClose) -> None:
 
 ```python
 from typing import Protocol
-
 
 class HasName(Protocol):
     name: str
@@ -5266,33 +5605,47 @@ mutable attribute 的类型关系要保守，因为写入操作会影响类型�
 ```python
 from typing import Protocol, TypeVar
 
-T = TypeVar("T")
+Result = TypeVar("Result", covariant=True)
 
-
-class Reader(Protocol[T]):
-    def read(self) -> T:
+class Reader(Protocol[Result]):
+    def read(self) -> Result:
         ...
 ```
 
-泛型协议可以表达输入和输出之间的类型关系。
+返回类型只出现在输出端，因此这里声明协变。例如，能读出猫的读取器也能当作读取动物的对象使用。若再提供写入方法，允许写入任意动物就可能伤害原来的约束，不能照抄这条声明。
 
 ### 8. runtime_checkable
 
 默认 Protocol 不用于运行时结构检查。
 
-需要简单运行时检查时：
+这里沿用第 4 节带 `@runtime_checkable` 的协议和第 5 节的 `shutdown`。先试一个签名匹配的对象：
 
 ```python
-from typing import Protocol, runtime_checkable
-
-
-@runtime_checkable
-class SupportsClose(Protocol):
+class Handle:
     def close(self) -> None:
-        ...
+        pass
+
+obj = Handle()
+print(isinstance(obj, SupportsClose))
 ```
 
 `isinstance(obj, SupportsClose)` 只检查成员存在，不检查完整类型签名。
+
+#### 有门把手，未必拧得动
+
+接着用上面的可运行时检查协议和 `shutdown`。一位库作者给关闭操作加了必填参数。
+
+```python
+class Wrong:
+    def close(self, force: bool) -> None:
+        pass
+
+resource = Wrong()
+print(isinstance(resource, SupportsClose))
+shutdown(resource)
+```
+
+先打印 `True`，再因缺少 `force` 抛 `TypeError`。对照 `type_lab.py`，不带这个参数的实现可以传给 `release`，`Wrong` 在调用行就被 mypy 拒绝。要是只有运行时检查，你直到释放资源时才发现协议谈不拢。给 `force` 一个合适的默认值可以恢复无参调用，前提是默认行为也满足业务的关闭约定。
 
 ### 9. 非目标
 
@@ -5303,6 +5656,14 @@ Protocol 也不想替代所有类和 ABC。
 它的目标是给静态工具表达接口形状。
 
 ### 10. 示例
+
+先运行只依赖静态协议的版本。连接与缓存没有共同的业务基类，仍可交给同一个关闭函数。
+
+```bash
+.venv-3.11/bin/python pep-book/examples/typing_protocol_example.py
+```
+
+再对照运行时协议：
 
 文件：
 
@@ -5343,27 +5704,27 @@ Protocol 让类型检查器理解 Python 已经存在的 duck typing 风格。
 
 PEP 544 是历史设计文档。Protocol 的当前静态规范看 typing specs，运行时对象和 `runtime_checkable` 行为看 Python 的 `typing.Protocol` 文档。
 
-### 12. 读完应能判断
+<a id="exercise-28"></a>
 
-读完这一节，我们应该能判断：
+### 练习：把参数换成可选的
 
-```text
-什么时候函数参数只需要一个结构协议而不是基类
-nominal subtyping 和 structural subtyping 分别看什么
-Protocol 属性为什么要谨慎处理可变写入
-runtime_checkable 能检查什么以及不能检查什么
-什么时候 Protocol 会让接口更清楚，什么时候会制造过大的抽象
-```
+若实现改成 `close(self, force: bool = False)`，能否按协议无参调用？能据此证明文件一定刷盘吗？
 
-### 13. 参考资料
+对照答案：签名允许无参调用。刷盘是行为保证，不能靠协议的成员检查证明，需要实现约定和失败测试。
+
+### 参考资料
 
 - PEP 544: https://peps.python.org/pep-0544/
 - Typing Protocol spec: https://typing.python.org/en/latest/spec/protocol.html
 - Python Protocol docs: https://docs.python.org/3/library/typing.html#typing.Protocol
 
+[返回目录](#contents)
+
+<a id="chapter-29"></a>
+
 ## 第 29 章 PEP 585：内建集合也能写泛型
 
-### 1. 本节问题
+### 1. 本章问题
 
 早期类型提示让我们在运行时写 `list`，在类型里写 `typing.List`。这种分裂不只是审美问题，它增加了导入、迁移和教学成本。
 
@@ -5431,13 +5792,25 @@ isinstance(["a"], list[str])
 
 这会抛 `TypeError`。
 
-运行时只检查容器类型：
+试试 `value = [3]`。这次 `isinstance` 只问它是不是列表：
 
 ```python
 isinstance(value, list)
 ```
 
 元素类型仍由静态工具或专门校验代码处理。
+
+#### 沿着一个名字查三次
+
+```python
+from typing import get_args
+
+names: list[str] = [3]
+print(get_args(list[str]))
+print(type(names), all(isinstance(item, str) for item in names))
+```
+
+别名的参数是 `str`，对象的类是 `list`，逐项检查却得到 `False`。mypy 在构造列表的那一行报 `list-item`。若数据来自外部，先判断容器，再检查每个元素。拿 `list[str]` 直接当 `isinstance` 的第二个参数会报错，第 31 章会看到一种把错藏起来的方式。
 
 ### 7. 支持范围
 
@@ -5508,28 +5881,28 @@ PEP 585 让类型语法更接近 Python 本身。
 
 PEP 585 是历史设计文档。今天查运行时细节，应看 Python 文档里的 `types.GenericAlias` 和 `__class_getitem__()` 相关说明。
 
-### 12. 读完应能判断
+<a id="exercise-29"></a>
 
-读完这一节，我们应该能判断：
+### 练习：空列表通过了检查
 
-```text
-什么时候可以把 typing.List 迁移为 list[str]
-为什么 list[str] 在运行时是 GenericAlias
-为什么 list[str] 不能用于 isinstance
-future annotations 能缓解什么，不能改变什么版本边界
-库代码怎样根据最低 Python 版本选择写法
-```
+`all(isinstance(item, str) for item in [])` 得到什么？能反推出它的声明类型吗？
 
-### 13. 参考资料
+对照答案：得到 `True`，因为没有反例。既不能还原原始注解，也不能保证以后追加的值符合约定。
+
+### 参考资料
 
 - PEP 585: https://peps.python.org/pep-0585/
 - Python typing docs: https://docs.python.org/3/library/typing.html
 - Python types docs: https://docs.python.org/3/library/types.html#types.GenericAlias
 - Typing historical generics spec: https://typing.python.org/en/latest/spec/historical.html#generics-in-standard-collections
 
+[返回目录](#contents)
+
+<a id="chapter-30"></a>
+
 ## 第 30 章 PEP 589：TypedDict
 
-### 1. 本节问题
+### 1. 本章问题
 
 很多 JSON-like 字典不是随意的键值袋。它们有固定 key、每个 key 有自己的值类型，有些 key 还可能缺省。PEP 589 让这种形状能被类型检查器看见。
 
@@ -5565,7 +5938,6 @@ key 是否 required
 ```python
 from typing import TypedDict
 
-
 class Movie(TypedDict):
     name: str
     year: int
@@ -5573,9 +5945,10 @@ class Movie(TypedDict):
 
 ### 4. 类型检查
 
-类型检查器应拒绝：
+先建一个符合声明的字典。下面最后两行分别多写一个键、把年份改成字符串，类型检查器都应拒绝：
 
 ```python
+movie: Movie = {"name": "Blade Runner", "year": 1982}
 movie["director"] = "Ridley Scott"
 movie["year"] = "1982"
 ```
@@ -5593,9 +5966,40 @@ type(m)
 
 TypedDict 不能用于普通 `isinstance()`。
 
+#### 找回那条坏掉的点击事件
+
+第 15 章中，`{"type": "click", "x": 2}` 走到了 `unknown`。现在假设业务方要区分“不认识的事件”和“已损坏的点击”。在可信代码里先写清承诺：
+
+```python
+from typing import TypedDict
+
+class Click(TypedDict):
+    type: str
+    x: int
+    y: int
+
+event: Click = {"type": "click", "x": 2}
+```
+
+mypy 在赋值处报 `typeddict-item`，指出少了 `y`。解释器照样造出字典，直到执行 `event["y"]` 才抛 `KeyError`。若调用者来自网络，错误不在源码里，没有检查器会预先读到那个包。
+
+让入口接收 `object`，成功时才造一个新字典。这里接受字典及其子类，忽略多余字段。坐标要求类型恰好是 `int`，所以 `0` 合格，`False` 和自定义 `int` 子类的实例都不合格。
+
+```python
+def parse_click(raw: object) -> Click:
+    if not isinstance(raw, dict) or raw.get("type") != "click":
+        raise ValueError("not a click")
+    left, top = raw.get("x"), raw.get("y")
+    if type(left) is not int or type(top) is not int:
+        raise ValueError("bad coordinates")
+    return {"type": "click", "x": left, "y": top}
+```
+
+现在缺键会在入口得到 `bad coordinates`。这是有意更改失败约定，不是 `TypedDict` 自动加上的保护。若要沿用旧接口对缺键抛 `KeyError` 的约定，就不能悄悄换成这套入口。
+
 ### 6. total
 
-默认所有 key required。
+下面几段分别试验，沿用 `TypedDict` 的导入。默认情况下，这里声明的两个键都必填。
 
 ```python
 class Movie(TypedDict):
@@ -5613,11 +6017,10 @@ class PartialMovie(TypedDict, total=False):
 
 PEP 589 时代通过 `total` 控制整组 key 的 required 状态。
 
-后续 typing 规范加入了更细粒度的 `Required` 和 `NotRequired`。例如：
+后续规范又加入 `Required` 和 `NotRequired`。在 Python 3.11 及以上，可直接从 `typing` 导入：
 
 ```python
 from typing import Required, TypedDict
-
 
 class MoviePatch(TypedDict, total=False):
     name: Required[str]
@@ -5643,7 +6046,9 @@ class BookBasedMovie(Movie):
 
 TypedDict 使用结构兼容。
 
-但 value type 是 invariant，因为字典可变。
+先看可写的必填项。假设来源的 `name` 是 `str`，目标的 `name` 是 `object`。若允许这样赋值，接手的人就能往原字典写入整数，破坏来源的约定。所以这里的值类型是不变的。
+
+若目标把同一项声明为 `name: ReadOnly[object]`，它只能读，来源的 `str` 就够用了。`ReadOnly` 在 Python 3.13 加入 `typing`；本书的 3.11 实验从 `typing_extensions` 导入。只读约束由检查器执行，并不会冻结字典。
 
 required 和 non-required key 之间也不能随便互换。
 
@@ -5663,7 +6068,7 @@ clear()
 
 这会破坏 TypedDict 的固定结构。
 
-当前 typing spec 对带 `extra_items` 的 TypedDict 还有更细的 `dict[str, VT]` 子类型例外。本节先保留日常工程判断：固定结构字典不要随便传给会任意改写普通 dict 的 API。
+当前 typing spec 对带 `extra_items` 的 TypedDict 还有更细的 `dict[str, VT]` 子类型例外。本章先保留日常工程判断：固定结构字典不要随便传给会任意改写普通 dict 的 API。
 
 ### 10. 示例
 
@@ -5707,27 +6112,27 @@ TypedDict 是静态结构描述，不替代运行时 schema 校验。
 
 PEP 589 是历史设计文档。TypedDict 的当前规范，包括 Required、NotRequired 等后续能力，应以 typing specs 和 Python `typing.TypedDict` 文档为准。
 
-### 12. 读完应能判断
+<a id="exercise-30"></a>
 
-读完这一节，我们应该能判断：
+### 练习：两个看起来都像整数的值
 
-```text
-什么时候 dict 的 key 结构稳定到值得写 TypedDict
-TypedDict 为什么运行时仍然只是普通 dict
-total=False、Required、NotRequired 分别表达哪种 key 存在性
-为什么 TypedDict 不能随便当作 dict[str, T] 传递
-什么时候应该使用运行时 schema 校验而不是只靠 TypedDict
-```
+分别让完整事件的 `y` 等于 0 和 `False`，其余字段不变。入口如何处理？
 
-### 13. 参考资料
+对照答案：0 保留，`False` 被拒。只写真假判断会误伤 0，只写 `isinstance(top, int)` 会接受布尔值。
+
+### 参考资料
 
 - PEP 589: https://peps.python.org/pep-0589/
 - Typing TypedDict spec: https://typing.python.org/en/latest/spec/typeddict.html
 - Python TypedDict docs: https://docs.python.org/3/library/typing.html#typing.TypedDict
 
+[返回目录](#contents)
+
+<a id="chapter-31"></a>
+
 ## 第 31 章 PEP 604：Union 类型的 `|` 写法
 
-### 1. 本节问题
+### 1. 本章问题
 
 PEP 484 让 Python 有了标准的 `Union` 和 `Optional`，但写法偏重。联合类型明明是在表达“几种可能之一”，代码却要先引入 `typing.Union`。
 
@@ -5802,7 +6207,7 @@ issubclass(bool, int | float)
 
 如果运行时真的要检查到 union 的某一项，那一项本身必须能用于 `isinstance()` 或 `issubclass()`。
 
-不允许：
+以下两句请分开试，都会抛 `TypeError`：
 
 ```python
 isinstance(["x"], list[int])
@@ -5812,6 +6217,17 @@ isinstance(["x"], int | list[int])
 参数化泛型仍不能做运行时实例检查。
 
 这里有 short-circuit 例外：`isinstance(1, int | list[int])` 会先命中 `int` 并返回 `True`，不会继续检查后面的参数化泛型；`isinstance(["x"], int | list[int])` 才会走到 `list[int]` 并抛 `TypeError`。
+
+#### 换一边，还是同一个集合吗？
+
+```python
+print((int | list[int]) == (list[int] | int))
+print(isinstance(1, list[int] | int))
+```
+
+第一行是 `True`，第二行在 CPython 3.11 抛 `TypeError`。联合类型的相等规则不要求按顺序排列，逐个尝试候选的运行过程却可能在到达整数之前出错。实际筛选请把外层写成 `int | list`，再按第 29 章检查元素。
+
+再分清静态问题。`type_lab.py` 给 `int | str` 赋字符串能过，赋 `None` 报 `assignment`。它检验的是可赋值性，不会替你运行上一行。
 
 ### 8. metaclass 边界
 
@@ -5840,7 +6256,7 @@ pep-book/examples/union_types_example.py
 Python 3.10+ 项目可优先使用：
 
 ```python
-T | None
+int | None
 str | bytes
 list[str | int]
 ```
@@ -5851,26 +6267,26 @@ PEP 604 让类型表达更像普通 Python 表达式。
 
 工程上依赖它的等价性和 `isinstance()` 支持即可，不要把判断建立在 `type(int | str)` 这类具体运行时表示上；这些表示细节会随 Python 文档演进。
 
-### 11. 读完应能判断
+<a id="exercise-31"></a>
 
-读完这一节，我们应该能判断：
+### 练习：先传一个整数就能验收吗？
 
-```text
-什么时候可以把 Union[X, Y] 改成 X | Y
-为什么 T | None 等价于 Optional[T]
-为什么 isinstance 可以接受 int | str 却不能接受 list[int]
-最低 Python 版本是否允许直接使用 | 写法
-metaclass 自定义 __or__ 会怎样影响少见边界
-```
+对 `int | list[int]` 先传 1，再传空列表，分别预测结果。
 
-### 12. 参考资料
+对照答案：1 命中第一项。空列表要检查第二项，仍抛 `TypeError`；问题在参数化别名，和列表里有没有元素无关。
+
+### 参考资料
 
 - PEP 604: https://peps.python.org/pep-0604/
 - Python Union Type docs: https://docs.python.org/3/library/stdtypes.html#types-union
 
+[返回目录](#contents)
+
+<a id="chapter-32"></a>
+
 ## 第 32 章 PEP 612：ParamSpec 和装饰器类型
 
-### 1. 本节问题
+### 1. 本章问题
 
 装饰器常常声称自己只是“包一层”，但类型检查器看到的可能是一段丢失参数信息的新函数。PEP 612 要解决的是：高阶函数怎样保留被包装 callable 的参数形状。
 
@@ -5894,6 +6310,9 @@ PEP 页面提示当前规范应看 typing specs。
 ### 3. Callable 的限制
 
 ```python
+from typing import Callable, TypeVar
+
+R = TypeVar("R")
 Callable[[int, str], bool]
 ```
 
@@ -5917,7 +6336,6 @@ from typing import Callable, ParamSpec, TypeVar
 P = ParamSpec("P")
 R = TypeVar("R")
 
-
 def trace(func: Callable[P, R]) -> Callable[P, R]:
     ...
 ```
@@ -5928,7 +6346,7 @@ def trace(func: Callable[P, R]) -> Callable[P, R]:
 
 ### 5. P.args 和 P.kwargs
 
-wrapper 内部：
+第 4 节只给出了签名。沿用那里的导入、`P` 和 `R`，这次把转发逻辑补全：
 
 ```python
 def trace(func: Callable[P, R]) -> Callable[P, R]:
@@ -5946,14 +6364,15 @@ def trace(func: Callable[P, R]) -> Callable[P, R]:
 `Concatenate` 表达参数列表前缀。
 
 ```python
+from typing import Concatenate
+
 class Request:
     ...
-
 
 Callable[Concatenate[Request, P], R]
 ```
 
-表示 callable 第一个参数是 `Request`，后面接参数列表 `P`。
+这里沿用前面的 `P`、`R` 和 `Callable`。调用者可以按位置先传 `Request`，再传 `P` 中的参数。这个前缀没有承诺参数名，不能指望只写 `request=...` 也能调用。
 
 这适合依赖注入装饰器。
 
@@ -5971,6 +6390,36 @@ Callable[Concatenate[X, P], R]
 ```
 
 不能像普通类型变量一样随便放进 `list[P]`。
+
+#### 交换一次实参
+
+第 11 章的日志层需要转交实参时，最省力的类型写法是 `Callable[..., str]`。代价由下一位调用者承担。让两个包装器共享实现，区别只放在公开签名里。
+
+```python
+from functools import wraps
+from typing import Callable, ParamSpec
+
+Params = ParamSpec("Params")
+
+def format_pep(number: int, title: str) -> str:
+    return f"PEP {number}: {title}"
+
+def trace(func: Callable[Params, str]) -> Callable[Params, str]:
+    @wraps(func)
+    def call(*args: Params.args, **kwargs: Params.kwargs) -> str:
+        return func(*args, **kwargs)
+    return call
+
+def loose(func: Callable[..., str]) -> Callable[..., str]:
+    return trace(func)
+
+print(loose(format_pep)("ParamSpec", 612))
+print(trace(format_pep)("ParamSpec", 612))
+```
+
+两行都打印 `PEP ParamSpec: 612`，包装后的名字也都是 `format_pep`。先给 `trace` 正确的 `(612, "ParamSpec")`，检查通过；调换位置，mypy 在 `trace` 的调用上分别指出两个 `arg-type`，却放过了 `loose`。
+
+`wraps` 留下了 `__wrapped__` 等运行时线索，`inspect.signature` 默认可以沿这条线找到原签名。`ParamSpec` 则把一组参数从输入联到输出；没有它，检查器只能按宽泛的声明办事。两件事都没有给函数加上运行时验参。
 
 ### 8. 示例
 
@@ -6005,27 +6454,27 @@ ParamSpec 解决的是静态类型关系。
 
 签名保留效果，需要用 mypy、pyright 这类型检查器观察错误提示。
 
-### 10. 读完应能判断
+<a id="exercise-32"></a>
 
-读完这一节，我们应该能判断：
+### 练习：删掉 wraps
 
-```text
-Callable[..., R] 什么时候太松
-ParamSpec 表达的是参数列表而不是普通类型值
-P.args 和 P.kwargs 只能在哪类 wrapper 场景里使用
-Concatenate 适合表达哪种参数注入或剥离
-什么时候 callback Protocol 比 ParamSpec 更清楚
-```
+保留 `trace` 的类型签名，删掉 `@wraps(func)`。错序调用还会被发现吗？再执行 `print(trace(format_pep).__name__)`，名字是什么？
 
-### 11. 参考资料
+对照答案：静态约束还在。运行时现在看到的是 `call`，也不能再靠这个装饰器设置的回链取原签名。
+
+### 参考资料
 
 - PEP 612: https://peps.python.org/pep-0612/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
 - Python ParamSpec docs: https://docs.python.org/3/library/typing.html#typing.ParamSpec
 
+[返回目录](#contents)
+
+<a id="chapter-33"></a>
+
 ## 第 33 章 PEP 646：可变长泛型
 
-### 1. 本节问题
+### 1. 本章问题
 
 普通 `TypeVar` 只能代表一个类型参数。数组形状、张量维度和 schema 这类问题，经常需要表达“一组数量可变的类型参数”。
 
@@ -6046,46 +6495,40 @@ PEP 646 的标题是 `Variadic Generics`，目标版本是 Python 3.11。
 
 它主要服务库作者和复杂类型建模。
 
-### 3. 普通 TypeVar 的限制
+### 3. 给一张照片加上批次轴
+
+先读报错：`draw(stack)` 的实参是 `Array[Batch, Height, Width]`，接口要的是 `Array[Height, Width]`。照片没变，怎么不能画了？想象画板把第一轴当作行号。批处理接口却用它选择第几张照片，哪怕只装一张也多出一层。
 
 ```python
-T = TypeVar("T")
-```
-
-普通 TypeVar 代表一个类型参数。
-
-数组形状这类场景可能需要：
-
-```python
-Array[Height, Width]
-Array[Batch, Height, Width]
-```
-
-参数数量不固定。
-
-### 4. TypeVarTuple
-
-```python
-from typing import TypeVarTuple
-
-Shape = TypeVarTuple("Shape")
-```
-
-`Shape` 代表一组类型变量。
-
-### 5. Unpack
-
-```python
-from typing import Generic, TypeVarTuple, Unpack
+from typing import Generic, TypeVarTuple
 
 Shape = TypeVarTuple("Shape")
 
+class Height: pass
+class Width: pass
+class Batch: pass
+class Array(Generic[*Shape]): pass
 
-class Array(Generic[Unpack[Shape]]):
-    ...
+def batch(image: Array[*Shape]) -> Array[Batch, *Shape]:
+    return Array()
+
+def draw(image: Array[Height, Width]) -> None: pass
+
+photo = Array[Height, Width]()
+stack = batch(photo)
+draw(photo)
+draw(stack)
 ```
 
-`Unpack[Shape]` 将类型变量元组展开。
+这是一个只模拟类型关系的库，函数没有真的装载图像。按前言运行 `type_lab.py`。mypy 2.5.0 接受第一处调用，在第二处给出 `arg-type`。解释器却能执行到结尾。把最后一行换成 `draw(Array[Width, Height]())`，仍报错。这一次数量恰好对上，错在轴的次序。
+
+### 4. 让尾部原样通过
+
+普通类型变量占一个位置。如果 `batch` 只接受照片，逐个写出轴就够了。现在让它也能接收单轴向量。输入的轴数变了，输出仍满足一个不变量：去掉第一轴，剩下的轴与输入逐个对应。`Shape` 用来记这一整串类型，`*Shape` 把它们放回参数列表。
+
+### 5. 两种拼法
+
+从 `typing` 导入 `Unpack` 后，`Unpack[Shape]` 也能表达展开。读到 `Generic[Unpack[Shape]]`，可以和上例的 `Generic[*Shape]` 对照。无论哪一种，都没有把照片的实际高度写进类型。入口还得检查数组的 `shape`，例如同时要求两轴及尺寸 `(480, 640)`。
 
 ### 6. 和 tuple 的差异
 
@@ -6140,27 +6583,27 @@ schema 类型建模
 
 PEP 646 是历史设计文档。TypeVarTuple 和 Unpack 的当前规则，应以 typing specs 和 Python `typing` 文档为准。
 
-### 11. 读完应能判断
+<a id="exercise-33"></a>
 
-读完这一节，我们应该能判断：
+### 练习：两张正方形照片
 
-```text
-普通 TypeVar 和 TypeVarTuple 分别表达什么
-Unpack[Shape] 或 *Shape 是在展开哪一层类型参数
-为什么同一类型参数列表最多只能有一个 TypeVarTuple
-哪些库作者场景真的需要 variadic generics
-业务代码什么时候只需要读懂而不需要自己编写
-```
+把两根轴都标成 `int`，再交换它们，检查器还能识别吗？改回有名字的轴就能验证像素数吗？
 
-### 12. 参考资料
+对照答案：两个位置都是 `int` 时，交换不改变类型。独立的轴类型能保住次序，却不会测量像素。正方形转置甚至连尺寸都不变，若还要检查方向，须有可靠的轴标签或内容约定。
+
+### 参考资料
 
 - PEP 646: https://peps.python.org/pep-0646/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
 - Python TypeVarTuple docs: https://docs.python.org/3/library/typing.html#typing.TypeVarTuple
 
+[返回目录](#contents)
+
+<a id="chapter-34"></a>
+
 ## 第 34 章 PEP 673：Self 类型
 
-### 1. 本节问题
+### 1. 本章问题
 
 很多 API 会返回 `self`，尤其是 builder 和 fluent API。麻烦的是：子类调用基类方法后，类型检查器是否还能知道它仍然是那个子类。
 
@@ -6188,10 +6631,10 @@ from typing import TypeVar
 
 SelfShape = TypeVar("SelfShape", bound="Shape")
 
-
 class Shape:
     def set_scale(self: SelfShape, scale: float) -> SelfShape:
-        ...
+        self.scale = scale
+        return self
 ```
 
 这种写法能保留子类类型，但很重。
@@ -6201,8 +6644,14 @@ class Shape:
 ```python
 from typing import Self
 
-
 class Shape:
+    def __init__(self, scale: float = 1.0) -> None:
+        self.scale = scale
+
+    @classmethod
+    def from_config(cls, config: dict[str, float]) -> Self:
+        return cls(config["scale"])
+
     def set_scale(self, scale: float) -> Self:
         self.scale = scale
         return self
@@ -6226,25 +6675,45 @@ class Circle(Shape):
 ### 6. classmethod
 
 ```python
-class Shape:
-    def __init__(self, scale: float) -> None:
-        self.scale = scale
-
-    @classmethod
-    def from_config(cls, config: dict[str, float]) -> Self:
-        return cls(config["scale"])
+circle = Circle.from_config({"scale": 2.0}).set_radius(4.0)
+print(type(circle).__name__, circle.scale, circle.radius)
 ```
 
-`Circle.from_config()` 应返回 `Circle`。
+输出 `Circle 2.0 4.0`。`from_config` 里的 `cls` 收到 `Circle`，接着才能调用子类独有的 `set_radius`。
 
 Self 比 `cls: type[SelfT]` 写法更直观。
 
+#### 一行代码就能拆穿工厂的承诺
+
+下面是独立反例，请另开一个文件：
+
+```python
+from typing import Self
+
+class Shape:
+    @classmethod
+    def make(cls) -> Self:
+        return Shape()
+
+class Circle(Shape):
+    def radius(self):
+        return 1
+
+item = Circle.make()
+print(type(item).__name__)
+```
+
+按标注，调用者可以接着写 `item.radius()`。实际打印 `Shape`，再调用就报 `AttributeError`。mypy 在工厂的 `return Shape()` 处报告 `return-value`。若子类都能无参构造，换成 `return cls()` 就能履约。若工厂的职责恰恰是把各种输入归一为基类，请直接声明 `-> Shape`，在类体内注意前向引用。
+
 ### 7. 参数和属性
+
+下面重新定义 `Shape`，沿用 `from typing import Self`。比较前要先给两个实例的 `scale` 赋值。
 
 ```python
 class Shape:
+    scale: float
     def same_scale(self, other: Self) -> bool:
-        ...
+        return self.scale == other.scale
 ```
 
 ```python
@@ -6252,7 +6721,7 @@ class Node:
     next: Self | None
 ```
 
-这些写法表达接收者的同一具体类型约束。如果方法只是接受任意 `Shape`，就不要写 `other: Self`；`Circle().same_scale(Shape(...))` 应该被类型检查器拒绝。
+`other: Self` 按接收者的静态类型约束参数，并不要求两个对象的运行时类型完全相等。若 `Circle` 继承这里的 `Shape`，`Circle().same_scale(Shape())` 就不满足约定；想接受任意形状，参数应标为 `"Shape"`。
 
 ### 8. 无效位置
 
@@ -6302,33 +6771,33 @@ classmethod 工厂
 
 PEP 673 是历史设计文档。Self 的当前规范看 typing specs，运行时入口看 Python 的 `typing.Self` 文档。
 
-### 11. 读完应能判断
+<a id="exercise-34"></a>
 
-读完这一节，我们应该能判断：
+### 练习：子类要求必填半径
 
-```text
-什么时候返回值应该标成 Self
-Self 和 bound TypeVar 解决的是同一类什么问题
-classmethod 工厂为什么适合 Self
-参数或属性里的 Self 是否真的要求接收者的同一具体类型
-什么时候返回固定基类或另一个类就不该用 Self
-```
+若 `Circle` 的构造器必须给半径，直接改成 `cls()` 就够了吗？
 
-### 12. 参考资料
+对照答案：仍会缺实参。要统一构造约定、传入半径或让子类覆写工厂。`Self` 只表达返回对象与接收者的类型关系。
+
+### 参考资料
 
 - PEP 673: https://peps.python.org/pep-0673/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
 - Python Self docs: https://docs.python.org/3/library/typing.html#typing.Self
 
+[返回目录](#contents)
+
+<a id="chapter-35"></a>
+
 ## 第 35 章 PEP 695：类型参数语法
 
-### 1. 本节问题
+### 1. 本章问题
 
 旧式泛型写法先在模块里造 `TypeVar`，再在函数、类或别名里引用它。类型参数明明属于声明本身，却常常散落在声明之外。
 
 PEP 695 的标题是 `Type Parameter Syntax`，目标版本是 Python 3.12。
 
-它是本书类型系统部分的收尾章节。前面几节已经讨论了 `ParamSpec`、`TypeVarTuple` 和旧式 `TypeVar` 的写法，PEP 695 把类型参数声明放进函数、类和类型别名现场。`Union` 和 `Self` 仍是各自独立的类型表达能力，不属于 PEP 695 的类型参数列表。
+它是本书类型系统部分的收尾章节。前面几章已经讨论了 `ParamSpec`、`TypeVarTuple` 和旧式 `TypeVar` 的写法，PEP 695 把类型参数声明放进函数、类和类型别名现场。`Union` 和 `Self` 仍是各自独立的类型表达能力，不属于 PEP 695 的类型参数列表。
 
 ### 2. 资料卡
 
@@ -6352,10 +6821,8 @@ from typing import Generic, TypeVar
 
 T = TypeVar("T")
 
-
 def first(items: list[T]) -> T:
     return items[0]
-
 
 class Box(Generic[T]):
     def __init__(self, value: T) -> None:
@@ -6405,6 +6872,12 @@ type Response[T] = dict[str, T] | list[T]
 ```python
 class TextBox[T: str]:
     ...
+
+class MyStr(str):
+    pass
+
+def bounded[Item: str](value: Item) -> Item:
+    return value
 ```
 
 约束写法：
@@ -6412,11 +6885,14 @@ class TextBox[T: str]:
 ```python
 class AnyStrBox[T: (str, bytes)]:
     ...
+
+def constrained[Item: (str, bytes)](value: Item) -> Item:
+    return value
 ```
 
 它们对应旧式 `TypeVar("T", bound=str)` 和 `TypeVar("T", str, bytes)`。
 
-bound 是上界，表示 T 必须是某个类型的子类型；constraints 是若干候选中的一个，不是“任意子类型都可以”。
+把 `MyStr` 定义为 `str` 的子类，给两个原样返回实参的泛型函数各传一次 `MyStr("a")`。两次调用都合法。差别在推断结果：上界允许保留 `MyStr`；候选约束会选定 `str`，调用者不能再靠返回类型访问子类独有的方法。 用 `type_lab.py` 里两条 `reveal_type` 语句对照，mypy 2.5.0 的检查目标设为 3.12。
 
 ### 7. 高级类型参数
 
@@ -6427,11 +6903,10 @@ class Array[*Shape]:
     ...
 ```
 
-`ParamSpec` 使用 `**`：
+下面只读签名，`ParamSpec` 使用 `**`：
 
 ```python
 from collections.abc import Callable
-
 
 def add_logging[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     ...
@@ -6451,6 +6926,8 @@ class Box[T]:
 不要再写：
 
 ```python
+from typing import Generic
+
 class Box[T](Generic[T]):
     ...
 ```
@@ -6459,7 +6936,7 @@ PEP 695 规定这种混用会产生运行时错误。
 
 ### 9. 迁移策略
 
-Python 3.12 之前不能解析 PEP 695 语法。多版本库需要继续使用旧写法，或在只给类型检查器读取的 stub 文件中尝试新语法。
+Python 3.12 之前不能解析 PEP 695 语法。多版本库需要继续使用旧写法，或在工具和目标版本都支持的独立存根中尝试新语法。
 
 Python 3.12 及以后，新代码可以优先写类型参数列表。迁移旧代码时要同步检查：
 
@@ -6487,7 +6964,13 @@ pep-book/examples/type_parameter_syntax_example.py
 .venv-3.11/bin/python pep-book/examples/type_parameter_syntax_example.py
 ```
 
-示例在 Python 3.11 下展示代码片段，在 Python 3.12 及以后会尝试编译 PEP 695 语法。
+示例在 3.11 确认 `SyntaxError`，在 3.12 及以上执行新声明，并核对 `Box.value` 为 42。
+
+#### 从语法检查走到第一次调用
+
+同一段 `def first[Item](items: list[Item]) -> Item: ...` 在 3.11 编译就失败。把它缩进 `if sys.version_info >= (3, 12):` 也无济于事，整个文件得先能解析。示例特意把新语法放进字符串，分别验证编译失败和新解释器的真实调用。它不是建议库作者靠拼字符串发版。
+
+把 `first([3])` 赋给 `int`，mypy 以 3.12 为目标检查通过。换成 `first(["3"])`，推断结果变成 `str`，赋值处报 `assignment`。到这里才分别检验了语法、调用和类型关系。
 
 ### 11. 工程结论
 
@@ -6495,19 +6978,15 @@ PEP 695 改善的是泛型声明的局部性。类型参数写在声明位置，
 
 具体说，读者不必先到模块顶部找 `T = TypeVar("T")`，工具也能直接识别 `type Response[T] = ...` 是类型别名。
 
-### 12. 读完应能判断
+<a id="exercise-35"></a>
 
-读完这一节，我们应该能判断：
+### 练习：能否在兼容分支中先用新声明？
 
-```text
-什么时候类型参数应该写进声明现场
-新语法和旧式 TypeVar/Generic 写法能否混用
-type 语句和普通赋值别名有什么区别
-Python 3.12 版本边界会怎样影响库代码迁移
-类型检查器版本、CI 版本和 Requires-Python 是否已经对齐
-```
+公共模块仍要在 3.11 导入。怎样逐步试用 3.12 写法？
 
-### 13. 参考资料
+对照答案：公共模块先保留 `TypeVar`。若拆成独立的新版本模块，确保旧解释器不会导入或要求编译它，并在两版 CI 上验证打包和导入。存根同样要核对工具与目标版本。
+
+### 参考资料
 
 - PEP 695: https://peps.python.org/pep-0695/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html
@@ -6516,19 +6995,23 @@ Python 3.12 版本边界会怎样影响库代码迁移
 - Python type statement: https://docs.python.org/3/reference/simple_stmts.html#the-type-statement
 - Python TypeAliasType docs: https://docs.python.org/3/library/typing.html#typing.TypeAliasType
 
+[返回目录](#contents)
+
 # 第五部分：打包、构建与项目元数据
 
-打包主题容易让人烦躁，因为它不像语法那样马上可见。可是一个 Python 项目怎样声明环境、怎样构建 wheel、怎样写依赖、怎样暴露元数据、怎样做 editable install，都会影响库作者和使用者的日常体验。这一部分把这些规则放到同一张图里看。
+从一台机器上的两个 Python 开始。第 39 章运行一次完整实验，得到一个能安装的教学包 reading-card。第 37 章先教你拆它，后面再查应用依赖、命令入口和锁文件。读到每一次失败，先问：现在运行的是谁的代码，装包的目标又是哪一个环境？请把这次构建的日志留到第 44 章。到时候源码已经改了，命令也改了名字。再装一次锁文件指向的包，新进程会说 `first` 还是 `second`？答案就在最早那份构建记录里。
+
+<a id="chapter-36"></a>
 
 ## 第 36 章 PEP 405：venv 和项目环境
 
-### 1. 本节问题
+### 1. 本章问题
 
 Python 项目里最容易失控的，往往是解释器环境：哪个项目装了哪个包，哪个脚本到底用的是哪个 Python。
 
 PEP 405 的标题是 `Python Virtual Environments`，目标版本是 Python 3.3。
 
-从本节开始，书稿进入“打包、依赖与项目结构”部分。venv 是这部分最底层的一块：先有可隔离的解释器环境，后面的 wheel、版本约束、构建后端才有稳定落点。
+从本章开始，书稿进入“打包、依赖与项目结构”部分。venv 是这部分最底层的一块：先有可隔离的解释器环境，后面的 wheel、版本约束、构建后端才有稳定落点。
 
 ### 2. 资料卡
 
@@ -6571,7 +7054,7 @@ print(sys.prefix)
 print(sys.base_prefix)
 ```
 
-`sys.prefix` 指向 venv，`sys.base_prefix` 指向基础解释器。
+在 CPython 3.11 的标准 `venv` 里，正常启动会加载 `site`，`sys.prefix` 指向虚拟环境，`sys.base_prefix` 指向基础解释器。加 `-S` 跳过 `site`，这两个值可能相同。CPython 3.14 改在路径初始化时设置前缀，同样的虚拟环境测试即使加 `-S` 也能看出区别。
 
 判断是否在 venv 中：
 
@@ -6579,7 +7062,7 @@ print(sys.base_prefix)
 in_venv = sys.prefix != sys.base_prefix
 ```
 
-这个判断常用于调试、工具输出和环境诊断。
+因此，拿第 43 章的 `-S` 实验诊断环境时，先记下 Python 版本和启动参数，再比较前缀。
 
 ### 5. 路径拆分
 
@@ -6604,7 +7087,7 @@ site-packages
 
 ### 6. activation 的角色
 
-激活脚本主要修改 shell 环境：
+以下命令以 Bash 和 POSIX 路径为例，假设当前目录已有要运行的 `app.py`。激活脚本主要修改 shell 环境：
 
 ```bash
 source .venv/bin/activate
@@ -6635,7 +7118,7 @@ include-system-site-packages = true
 
 ### 8. 多版本环境
 
-本项目允许在当前目录安装需要的 Python 版本，并通过 venv 切换版本。
+要并用两个版本，先准备好对应的基础解释器，再分别创建环境。激活已有环境不会就地升级其中的 Python。
 
 示例：
 
@@ -6652,6 +7135,18 @@ python3.12 -m venv .venv-3.12
 ```
 
 这比只依赖 `python` 命令更容易复现。
+
+#### 装好了，导入却失败了
+
+接下来的教学项目叫 `reading-card`，可导入的模块叫 `card`。先不激活环境，直接在仓库根目录核对目标：
+
+```bash
+.venv-3.11/bin/python -c "import sys; print(sys.executable, sys.prefix, sys.base_prefix)"
+.venv-3.11/bin/python -m pip --version
+.venv-3.11/bin/python -m pip show packaging
+```
+
+第一行指明进程和环境，第二行列出这个解释器找到的 pip，第三行看本书示例依赖的安装位置。若终端里的 `pip show` 有结果，编辑器运行第二、三行却找不到包，先比较两边的 `sys.executable`。还没必要卸载任何东西。第 39 章另建临时环境，把这两个名字不同的发行包和模块放进去。
 
 ### 9. 示例
 
@@ -6675,33 +7170,31 @@ PEP 405 让虚拟环境成为标准库的一部分。它通过 `pyvenv.cfg` 和 
 
 PEP 405 是标准库 venv 的设计来源；当前互操作细节应同时看 Python `venv` 文档和 PyPA 的 Python Virtual Environments 规范。
 
-### 11. 读完应能判断
+<a id="exercise-36"></a>
 
-读完这一节，我们应该能判断：
+### 练习：提示符显示已激活，仍有可能装错吗？
 
-```text
-当前解释器是否运行在虚拟环境里
-pyvenv.cfg、sys.prefix、sys.base_prefix 分别说明什么
-激活脚本和直接调用 .venv/bin/python 的差别
-什么时候应该保持系统 site-packages 隔离
-多 Python 版本项目为什么要显式指定解释器路径
-```
+脚本写死了另一个解释器的绝对路径，激活后它会跟着变吗？
 
-### 12. 参考资料
+对照答案：不会。激活主要调整当前 shell 的搜索路径。用脚本实际调用的解释器查前缀和 `-m pip`，再决定是换入口还是换安装目标。
+
+### 参考资料
 
 - PEP 405: https://peps.python.org/pep-0405/
 - Python venv docs: https://docs.python.org/3/library/venv.html
 - PyPA Python Virtual Environments: https://packaging.python.org/en/latest/specifications/virtual-environments/
 
+[返回目录](#contents)
+
+<a id="chapter-37"></a>
+
 ## 第 37 章 PEP 427：wheel 格式
 
-### 1. 本节问题
+### 1. 本章问题
 
 源码包回答“怎样构建”，wheel 回答“构建完成后怎样安装”。把这两件事分开，pip 才能在很多场景里跳过本地构建。
 
-PEP 427 的标题是 `The Wheel Binary Package Format 1.0`。
-
-本节讨论 Python 的安装产物。源码包回答“如何从源码构建”，wheel 回答“安装器拿到构建产物后如何安装”。
+本章用 `demo_pkg` 拆文件名，用第 39 章实际构建的 `reading_card` 查内容。两者不是同一个包。
 
 ### 2. 资料卡
 
@@ -6745,7 +7238,7 @@ WHEEL
 RECORD
 ```
 
-`METADATA` 保存项目元数据。`WHEEL` 保存 wheel 格式信息和标签。`RECORD` 保存文件清单、哈希和大小。
+`METADATA` 保存项目元数据。`WHEEL` 保存 wheel 格式信息和标签。`RECORD` 保存文件清单、哈希和大小。 注意它自己的那一行：`RECORD,,` 后两个字段留空，文件不为自身记录哈希。
 
 PEP 427 要求安装器校验 `RECORD` 中带哈希的文件。
 
@@ -6780,7 +7273,7 @@ wheel 面向安装，egg 更偏向可导入格式。虽然部分纯 Python wheel
 
 ### 8. 工程影响
 
-有 wheel 时，安装器可以跳过本地构建。纯 Python 包收益是速度和元数据一致性。带 C 扩展的包收益更大：用户机器不必具备完整编译环境。
+有满足版本要求且标签匹配的 wheel 时，安装器可以跳过本地构建。纯 Python 包收益是速度和元数据一致性。带 C 扩展的包收益更大：用户机器不必具备完整编译环境。
 
 维护项目时，应关注：
 
@@ -6790,6 +7283,12 @@ wheel 标签是否准确
 METADATA 是否包含正确依赖
 RECORD 是否完整
 ```
+
+#### 对照一次真实产物
+
+先记下第 39 章实验打印的 `reading_card-1.0-py3-none-any.whl`。末三段是兼容标签：Python 3、不要求特定 ABI、平台不限。实验用 `parse_wheel_filename` 取出标签集合，再和当前环境的 `sys_tags()` 求交集。若文件改为只提供 `cp312-cp312-win_amd64` 那种构建，我的 Linux CPython 3.11 就不能选它。
+
+实验在退出时删掉临时目录。直接查保存的日志：搜 `Tag:` 看 `WHEEL` 的目标，搜 `card.py,` 找 `RECORD` 里收录的模块，再搜 `Requires-Dist:` 看 `METADATA` 的依赖声明。安装后测试导入时要离开源码目录，免得刚好导入手边的文件。
 
 ### 9. 示例
 
@@ -6815,30 +7314,30 @@ PEP 427 是历史设计文档。wheel 格式的当前规范，应以 PyPA 的 Bi
 
 例如 license 文件在 wheel 内的放置、部分签名文件的历史处理、name/version 规范化等细节，都应回到当前 PyPA 规范确认。
 
-### 11. 读完应能判断
+<a id="exercise-37"></a>
 
-读完这一节，我们应该能判断：
+### 练习：把文件名改成 any 有用吗？
 
-```text
-wheel 为什么是安装格式而不是源码格式
-文件名标签如何表达 Python、ABI 和平台兼容性
-.dist-info、METADATA、WHEEL、RECORD 各自承担什么信息
-为什么有 wheel 时安装器常能跳过本地构建
-什么时候应回到 PyPA Binary distribution format 查当前细节
-```
+一个带 Windows 二进制扩展的 wheel 在 Linux 被跳过，直接改名可以解决吗？
 
-### 12. 参考资料
+对照答案：不能。改名不会重新编译扩展，标签可能与内容不符。找适用的构建或在具备工具链的目标上从源码构建。即使标签匹配，还得核对 Python 版本约束等条件。
+
+### 参考资料
 
 - PEP 427: https://peps.python.org/pep-0427/
 - PyPA Binary distribution format: https://packaging.python.org/en/latest/specifications/binary-distribution-format/
 
+[返回目录](#contents)
+
+<a id="chapter-38"></a>
+
 ## 第 38 章 PEP 440/508：版本号与依赖说明
 
-### 1. 本节问题
+### 1. 本章问题
 
 一行依赖声明看起来像字符串，其实里面有版本排序、约束求值、extras 和环境条件。工具只有读懂这门小语言，才能做稳定解析。
 
-本节合读 PEP 440 和 PEP 508。
+本章合读 PEP 440 和 PEP 508。
 
 PEP 440 定义版本号和版本约束。PEP 508 定义依赖声明语法。二者共同支撑 `pyproject.toml`、`requirements.txt`、构建后端和依赖解析器。
 
@@ -6895,7 +7394,17 @@ PEP 440 也覆盖：
 
 这些版本形态会影响依赖解析。比如预发布版本是否参与候选集，取决于约束和工具策略。
 
-PEP 440 与 SemVer 可部分对齐，但 SemVer 的 `1.0.0-alpha` 和 `1.0.0+build` 不能直接当作 PEP 440 公共版本。
+试着把两个看似相近的版本号交给 `packaging`，依次读规范拼法、公共部分和本地段：
+
+```python
+from packaging.version import Version
+
+for raw in ("1.0.0-alpha", "1.0.0+build"):
+    version = Version(raw)
+    print(version, version.public, version.local)
+```
+
+第一行是 `1.0.0a0 1.0.0a0 None`。`1.0.0-alpha` 是公共预发布版本的非规范拼法，省略的序号按 0 处理。第二行是 `1.0.0+build 1.0.0 build`。这里的加号引出本地段，不宜照搬 SemVer 对构建元数据的解释。
 
 ### 5. PEP 508 解决什么
 
@@ -6914,7 +7423,7 @@ security,tests：extras
 python_version < "3.12"：环境标记
 ```
 
-依赖声明必须包含分发包名。extras 用于选择可选依赖组。
+这里写的是有名称的依赖声明。extras 选择该发行包提供的可选依赖，并非第 44 章供开发环境使用的 `[dependency-groups]`。
 
 ### 6. URL 依赖
 
@@ -6952,6 +7461,24 @@ uvloop>=0.19; sys_platform != "win32"
 
 应用项目可以通过锁文件固定完整依赖图。库项目应尽量表达兼容范围，给下游解析器留下选择空间。
 
+#### 先算一遍，再请工具核对
+
+从 `1.1、1.2、1.8、2.0` 中按 `>=1.2,<2` 筛选，留下 1.2 和 1.8。把上界改为 `<1.8`，只剩 1.2。若要求还有 `python_version >= "3.11"`，在 3.10 上连这条需求都不适用，并非所有候选版本都坏了。
+
+```python
+from packaging.markers import Marker
+from packaging.specifiers import SpecifierSet
+
+versions = ["1.1", "1.2", "1.8", "2.0", "1.9rc1"]
+spec = SpecifierSet(">=1.2,<2")
+print(list(spec.filter(versions, prereleases=False)))
+print(list(spec.filter(versions, prereleases=True)))
+marker = Marker('python_version >= "3.11"')
+print([marker.evaluate({"python_version": ver}) for ver in ("3.10", "3.11")])
+```
+
+这段程序的第二行输出比第一行多 `1.9rc1`，最后是 `[False, True]`。这里显式指定预发布策略，只看候选过滤。实际解析还得合并其他包提出的要求。实验使用 `packaging`，所以在项目依赖中直接声明它，不指望其他工具顺便安装。
+
 ### 9. 示例
 
 文件：
@@ -6972,34 +7499,34 @@ pep-book/examples/version_dependency_specifier_example.py
 
 PEP 440 提供版本排序与匹配规则。PEP 508 提供依赖项语法。二者合在一起，让依赖声明能被工具可靠解析、比较和求值。工程上写清版本范围与环境条件，能显著减少跨平台安装问题。
 
-PEP 440 和 PEP 508 都应当当作历史设计文档来读。版本和依赖声明的当前规范，以 PyPA 的 Version specifiers 和 Dependency specifiers 为准。
+PEP 440 和 PEP 508 都应作为历史设计文档来读。版本和依赖声明的当前规范，以 PyPA 的 Version specifiers 和 Dependency specifiers 为准。
 
-### 11. 读完应能判断
+<a id="exercise-38"></a>
 
-读完这一节，我们应该能判断：
+### 练习：发行号能当小数吗？
 
-```text
-版本号为什么不能按普通字符串排序
-~=、==前缀匹配、!=、预发布和本地版本分别影响什么
-一条 PEP 508 依赖行如何拆出名称、extras、specifier、URL 和 marker
-库项目和应用项目在版本范围与锁文件上的取舍
-什么时候要回到 PyPA Version/Dependency specifiers 查当前规则
-```
+若另有稳定版 1.10，它在 1.8 之前还是之后？换了上界还能入选吗？
 
-### 12. 参考资料
+对照答案：分段按数字比较，10 大于 8。它满足原约束，却不满足 `<1.8`。
+
+### 参考资料
 
 - PEP 440: https://peps.python.org/pep-0440/
 - PEP 508: https://peps.python.org/pep-0508/
 - PyPA Version specifiers: https://packaging.python.org/en/latest/specifications/version-specifiers/
 - PyPA Dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/
 
+[返回目录](#contents)
+
+<a id="chapter-39"></a>
+
 ## 第 39 章 PEP 517/518：构建后端和 pyproject.toml
 
-### 1. 本节问题
+### 1. 本章问题
 
-前面几节已经讨论了 wheel、版本约束和依赖声明。到了构建阶段，问题换了一层：安装工具拿到一个源码目录后，怎样知道该先准备哪些构建依赖，又该调用哪个构建系统？
+前面几章已经讨论了 wheel、版本约束和依赖声明。到了构建阶段，问题换了一层：安装工具拿到一个源码目录后，怎样知道该先准备哪些构建依赖，又该调用哪个构建系统？
 
-本节的主问题是：Python 打包生态怎样从可执行的 `setup.py` 入口，走向 frontend/backend 分工明确的构建协议？
+本章的主问题是：Python 打包生态怎样从可执行的 `setup.py` 入口，走向 frontend/backend 分工明确的构建协议？
 
 ### 2. 旧入口为什么会绕成圈
 
@@ -7042,24 +7569,20 @@ build-backend = "hatchling.build"
 
 build backend 是生成 wheel 或 sdist 的实现。frontend 不需要理解每个 backend 的内部配置，只要按标准 hook 调用它。
 
-常见 hook 长这样：
+下面是钩子签名，不是实现。除了构建入口，还有查询额外需求和预先准备元数据的可选钩子：
 
 ```python
 def get_requires_for_build_wheel(config_settings=None):
     ...
 
-
 def get_requires_for_build_sdist(config_settings=None):
     ...
-
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     ...
 
-
 def build_sdist(sdist_directory, config_settings=None):
     ...
-
 
 def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
     ...
@@ -7073,7 +7596,7 @@ def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
 
 ### 5. frontend/backend 的边界
 
-frontend 负责：
+以 pip 默认的隔离构建为例，前端负责：
 
 ```text
 创建隔离构建环境
@@ -7107,6 +7630,35 @@ backend 负责：
 
 隔离构建环境还减少了另一个问题：用户当前环境里偶然安装的包，不应悄悄影响源码包能否构建。构建是否成功，应该尽量由项目声明的构建需求决定。
 
+#### 实验：装过的包怎么又找不到了？
+
+教学项目 `reading-card` 只有一个模块。为了看清导入时机，我在 setuptools 前放了一层薄薄的后端 `bridge.py`，先导入 `packaging`，再把钩子交给 `setuptools.build_meta`。普通项目若无此需求，不必多包这一层。
+
+下面只是配置节选。包括命令入口和依赖组的完整初始配置见 `pep-book/tools/packaging_lab.py` 的 `PROJECT`，脚本会在临时目录里自动生成项目。
+
+```toml
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "bridge"
+backend-path = ["."]
+
+[project]
+name = "reading-card"
+version = "1.0"
+dependencies = ["packaging==26.4"]
+```
+
+按前言准备专项环境和本地 wheel 目录。在仓库根目录激活环境后，用 `python pep-book/tools/packaging_lab.py wheelhouse > lab.log 2>&1` 保存输出。等脚本成功退出，再从日志第一条调用 `pip wheel` 的命令开始读。`Getting requirements to build wheel` 阶段已有 `No module named 'packaging'`，最后才是 `Cannot import 'bridge'`。只看末行，很容易去改原本正确的模块名。
+
+```text
+pip 读 build-system.requires → 隔离环境装入 setuptools
+   → 导入 bridge → 缺 packaging，尚未取得动态构建需求
+   → 补齐 requires 后重试 → 取需求 → 生成元数据 → 生成 wheel
+安装端读 wheel 的 Requires-Dist → 为应用准备运行依赖
+```
+
+脚本随后把 `"packaging==26.4"` 也列进上方的 `requires`。第二次构建得到 `reading_card-1.0-py3-none-any.whl`。查日志里的归档内容，`METADATA` 仍列出应用声明的 `packaging`，不列 `setuptools`。同一个名字出现两次是因为安装时间不同；实验特意保留运行依赖以便对照，若只有后端用它，就不必让用户也安装。
+
 ### 7. 为什么不直接继续用 setup.py
 
 `setup.py` 曾经合理。它给 Python 项目一个可编程入口，能处理复杂构建。
@@ -7117,7 +7669,7 @@ backend 负责：
 
 PEP 517/518 没有否定复杂构建，而是把复杂性放回 backend，把 frontend 和 backend 之间的协议固定下来。
 
-旧项目不会立刻消失。没有 `pyproject.toml`，或者缺少 `build-backend` 时，工具仍然可能回退到 legacy 行为。但这不是所有 frontend 的永久承诺，具体 fallback 要看当前规范和工具版本。Python 打包生态太大，不能靠一次切换完成迁移。
+没有 `pyproject.toml` 或没有指定 `build-backend` 时，前端可能选用默认的兼容后端。不要据此断定前端一定会直接运行 `setup.py` 命令；回退策略要对照具体工具和版本。
 
 ### 8. 今天怎么判断
 
@@ -7168,28 +7720,29 @@ pep-book/examples/build_backend_pyproject_example.py
 
 这两份 PEP 是现代 Python 构建协议的设计记录。当前 `pyproject.toml` 表结构、build-system interface 和具体 frontend 行为，应结合 PyPA specification 与工具文档阅读。
 
-### 11. 读完应能判断
+<a id="exercise-39"></a>
 
-读完这一节，我们应该能判断：
+### 练习：能靠动态钩子自救吗？
 
-```text
-构建依赖是否能在执行项目代码前被读取
-项目是否明确声明 build-backend
-frontend 和 backend 的责任边界是否清楚
-是否还在把构建依赖藏进 setup.py
-当前行为是否需要回到 PyPA 规范确认
-```
+若只在 `get_requires_for_build_wheel` 的返回列表里补上缺包，原实验能通过吗？
 
-### 12. 参考资料
+对照答案：不能。调用钩子前先得导入定义它的后端。要么补静态构建依赖，要么把那次导入推迟到前端装好动态需求以后。关闭隔离能改变现象，却没有修好项目声明。
+
+### 参考资料
 
 - PEP 517: https://peps.python.org/pep-0517/
 - PEP 518: https://peps.python.org/pep-0518/
 - PyPA pyproject.toml specification: https://packaging.python.org/en/latest/specifications/pyproject-toml/
 - PyPA build-system table: https://packaging.python.org/en/latest/specifications/pyproject-toml/#declaring-build-system-dependencies-the-build-system-table
+- pip 构建流程： https://pip.pypa.io/en/stable/reference/build-system/
+
+[返回目录](#contents)
+
+<a id="chapter-40"></a>
 
 ## 第 40 章 PEP 621：项目元数据
 
-### 1. 本节问题
+### 1. 本章问题
 
 构建系统可以很多，但项目名、版本、Python 要求、依赖和入口点不应该只属于某个后端的私有配置。PEP 621 要解决的是项目元数据的共同位置。
 
@@ -7209,7 +7762,7 @@ PEP 621 的标题是 `Storing project metadata in pyproject.toml`。
 
 ### 3. project 表
 
-示例：
+下面用不同片段介绍字段。不要把多个 `[project]` 表直接拼接。这里假设项目根目录已有 `README.md`：
 
 ```toml
 [project]
@@ -7253,7 +7806,7 @@ Repository = "https://github.com/example/demo-pkg"
 
 ### 5. dependencies
 
-依赖项使用 PyPA Dependency specifiers 语法：
+以下是 `[project]` 节选，需与项目名和版本等字段合并。依赖项使用 PyPA Dependency specifiers 语法：
 
 ```toml
 [project]
@@ -7296,6 +7849,19 @@ dynamic = ["version"]
 
 PEP 621 规定 `name` 不能动态生成。静态字段已经写出时，backend 必须尊重它，不能同时把它列入 `dynamic`。
 
+#### 对着 wheel 找回声明
+
+沿用 `reading-card`。打开第 39 章实验的输出，先看构建成功那一段。版本写到哪儿去了？命令 `read-card` 又在哪里？
+
+| 输入位置 | 实际产物 | 这一步还没发生的事 |
+| --- | --- | --- |
+| project.version | METADATA 中的 Version: 1.0 | 没有安装任何命令 |
+| project.dependencies | Requires-Dist: packaging==26.4 | 还没为用户安装依赖 |
+| project.scripts | entry_points.txt 中的 read-card = card:main | 启动脚本由安装器生成 |
+| dependency-groups.test | 不进这些发布字段 | 消费者不会自动加入测试组 |
+
+再往后找第二处故意失败。保留 `version = "1.0"`，同时声明 `dynamic = ["version"]`，setuptools 在读取配置时拒绝为同一字段接受两种来源。与第 39 章第一次失败不同，这一次后端已经能导入，重装构建依赖不会解决矛盾。
+
 ### 8. 示例
 
 文件：
@@ -7317,30 +7883,30 @@ pep-book/examples/project_metadata_example.py
 PEP 621 给项目元数据一个标准位置。新项目应该优先把名称、版本、Python 要求、依赖、入口点和链接写入 `[project]`。动态字段要用 `dynamic` 明示，避免构建工具替用户猜。
 
 PEP 621 是历史设计文档。`[project]` 元数据的当前规范，以 PyPA 的 pyproject.toml specification 为准。
-当前规范已吸收 PEP 639 等后续变化。本节讲的是 PEP 621 建立的 `[project]` 基础边界，具体字段细节要回到 PyPA 当前规范确认。
+当前规范已吸收 PEP 639 等后续变化。本章讲的是 PEP 621 建立的 `[project]` 基础边界，具体字段细节要回到 PyPA 当前规范确认。
 
-### 10. 读完应能判断
+<a id="exercise-40"></a>
 
-读完这一节，我们应该能判断：
+### 练习：只删 version 行就够了吗？
 
-```text
-哪些项目元数据应该静态写进 [project]
-dependencies 和 optional-dependencies 如何沿用 PyPA Dependency specifiers
-dynamic 字段何时必要，为什么 name 不能动态生成
-license 字段为什么要按当前 SPDX license expression 规范写
-哪些配置仍应留在 backend 或 [tool.*] 表里
-```
+保留动态声明，能否保证后端仍生成 1.0？
 
-### 11. 参考资料
+对照答案：不能。声明只是授权后端提供值，还要安排具体来源。若版本本来就固定，删掉动态列表里的 version 最直接，再构建核对 Version。
+
+### 参考资料
 
 - PEP 621: https://peps.python.org/pep-0621/
 - PyPA pyproject.toml specification: https://packaging.python.org/en/latest/specifications/pyproject-toml/
 - PyPA Dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/
 - PyPA license expression spec: https://packaging.python.org/en/latest/specifications/license-expression/
 
+[返回目录](#contents)
+
+<a id="chapter-41"></a>
+
 ## 第 41 章 PEP 660：editable install 的现代接口
 
-### 1. 本节位置
+### 1. 本章位置
 
 上一组打包章节已经把 wheel、构建 backend 和项目元数据连起来。PEP 660 接着处理开发时最常见的一条命令：`pip install -e .`。
 
@@ -7378,10 +7944,8 @@ PEP 660 增加：
 def build_editable(wheel_directory, config_settings=None, metadata_directory=None):
     ...
 
-
 def get_requires_for_build_editable(config_settings=None):
     ...
-
 
 def prepare_metadata_for_build_editable(metadata_directory, config_settings=None):
     ...
@@ -7413,6 +7977,18 @@ backend 可以选择不同机制：
 
 frontend 不需要理解每种实现细节，只处理 backend 交付的 editable wheel。
 
+#### 把三种改动分开验收
+
+`packaging_lab.py` 在临时环境中可编辑安装 `reading-card`。这里的 pip 是 26.1.2，后端转交给 setuptools 84.2.1。直接运行该环境的命令，避免终端命中另一份安装。
+
+| 改动 | 不重装就试 | 再次可编辑安装后 |
+| --- | --- | --- |
+| 把 card.py 的 first 改成 second | 新进程打印 second | 仍打印 second |
+| 把 read-card 更名为 new-card | 新入口不存在 | new-card 打印 second |
+| 增加 wheel==0.48.0 作为应用需求 | 导入 wheel 失败 | 可以读取版本 0.48.0 |
+
+实验特意从没有 wheel 包的环境起步。源码变了，指向源码的路径仍可用；入口文件要由安装器再生成，新增需求也得重新处理。长驻进程还可能持有第 17 章的模块缓存，不能拿一次文件保存当成热更新保证。
+
 ### 8. 示例
 
 文件：
@@ -7433,28 +8009,28 @@ pep-book/examples/editable_install_hooks_example.py
 
 PEP 660 把 editable install 纳入现代构建协议。用户仍使用 `pip install -e .`，backend 通过标准 hook 交付一次性 editable wheel。调试时应关注 backend 支持、源码路径映射、入口点和元数据一致性。
 
-### 10. 读完应能判断
+<a id="exercise-41"></a>
 
-读完这一节，我们应该能判断：
+### 练习：发布包也改了吗？
 
-```text
-editable install 为什么不能只靠把源码目录塞进 sys.path
-哪些改动通常能立即生效，哪些改动需要重新安装或重新构建
-editable wheel 为什么是临时通信产物，不能发布或缓存
-frontend 和 backend 在 editable install 中各自负责什么
-调试 `pip install -e .` 时应该先看 backend 支持、源码路径、入口点还是元数据
-```
+可编辑环境的新进程已经打印 `second`。现在另建一个空虚拟环境，装入第 39 章修改源码前打好的普通 wheel。启动新进程运行 `read-card`，会看到哪个词？
 
-### 11. 参考资料
+对照答案：在另一干净环境安装旧 wheel 仍得到 first。要把修改交付给用户，需要重新构建、按发行政策更新版本，再更新锁定记录。
+
+### 参考资料
 
 - PEP 660: https://peps.python.org/pep-0660/
 - PEP 517: https://peps.python.org/pep-0517/
 - PEP 427: https://peps.python.org/pep-0427/
 - PyPA Binary distribution format: https://packaging.python.org/en/latest/specifications/binary-distribution-format/
 
+[返回目录](#contents)
+
+<a id="chapter-42"></a>
+
 ## 第 42 章 PEP 668：externally managed environment
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 405 让项目可以拥有自己的虚拟环境。PEP 668 从另一侧补上边界：系统 Python 由发行版或外部包管理器维护时，Python 安装器不应该默认进去改文件。
 
@@ -7478,14 +8054,14 @@ PEP 页面说明现行规范在 PyPA 的 Externally Managed Environments 页面�
 
 发行版包管理器和 pip 可能管理同一个 Python 路径。
 
-示例：
+以下两行只描述潜在冲突，**请勿执行**。实验只用后文的临时目录模拟。
 
 ```text
 apt install python3-requests
 python3 -m pip install requests -U
 ```
 
-这会让系统包管理器和 Python 安装器争夺文件所有权。
+两个工具可能争用同一个包。若系统环境已标记为外部托管，安装器还可能直接拒绝第二条命令。
 
 ### 4. 安装器检查
 
@@ -7509,6 +8085,8 @@ EXTERNALLY-MANAGED
 位置由：
 
 ```python
+import sysconfig
+
 sysconfig.get_path("stdlib", sysconfig.get_default_scheme())
 ```
 
@@ -7540,6 +8118,12 @@ python3 -m venv .venv
 
 系统级软件使用发行版包管理器。
 
+#### 同一块标记，换一个安装目标
+
+不必碰系统目录。配套脚本在临时目录放一个 `EXTERNALLY-MANAGED` 文件，模拟默认方案的标准库目录。先令 `in_venv=False`，再改成 `True`。样本文件始终存在，模拟的 `blocked` 却从真变成假。
+
+这只是两项条件的演算，没真的让安装器写系统目录。实际安装可以照第 39 章做：创建专用虚拟环境，再让 pip 通过 `--python` 明确指向目标解释器。即便标准库和基础解释器共用，项目依赖也进各自的环境。
+
 ### 8. 示例
 
 文件：
@@ -7558,28 +8142,28 @@ pep-book/examples/externally_managed_environment_example.py
 
 ### 9. 工程结论
 
-PEP 668 给系统 Python 加了可检测边界。安装器看到外部托管标记后，应引导用户使用 venv 或发行版包管理器。对项目开发来说，这强化了一个实践：不要把项目依赖装进系统基础环境。
+PEP 668 给系统 Python 加了可检测边界。在虚拟环境外，安装器看到外部托管标记后，应引导用户使用 venv 或发行版包管理器。对项目开发来说，这强化了一个实践：不要把项目依赖装进系统基础环境。
 
-### 10. 读完应能判断
+<a id="exercise-42"></a>
 
-读完这一节，我们应该能判断：
+### 练习：把标记放进项目根目录
 
-```text
-当前解释器是不是系统基础环境，而不是 venv
-`EXTERNALLY-MANAGED` 标记文件为什么要放在 stdlib 目录
-pip 报 externally managed 时，为什么首选创建 venv
-什么时候 override 只是受控例外，不能当作日常开发习惯
-为什么 PEP 668 的当前行为要查 PyPA Externally Managed Environments 规范
-```
+仅把同名文件放在当前工作目录，能触发标准里的检查吗？
 
-### 11. 参考资料
+对照答案：不能。检查的是默认安装方案的标准库目录，还要看目标是否在虚拟环境外。发行版若另有策略，要按它提供的说明排查。
+
+### 参考资料
 
 - PEP 668: https://peps.python.org/pep-0668/
 - PyPA Externally Managed Environments: https://packaging.python.org/en/latest/specifications/externally-managed-environments/
 
+[返回目录](#contents)
+
+<a id="chapter-43"></a>
+
 ## 第 43 章 PEP 723：脚本内联元数据
 
-### 1. 本节位置
+### 1. 本章位置
 
 有些 Python 文件不会成长为包，也不会拥有完整项目目录。PEP 723 关心的就是这种脚本：它仍是单文件，但依赖和 Python 版本要求需要能被工具读懂。
 
@@ -7601,7 +8185,7 @@ PEP 页面说明现行规范在 PyPA 的 Inline script metadata 页面。
 
 ### 3. script 块
 
-格式：
+在脚本顶层从行首写 `#`。块内有内容的行，`#` 后至少留一个空格；只写 `#` 表示一行空内容。
 
 ```python
 # /// script
@@ -7641,7 +8225,7 @@ requires-python
 # ///
 ```
 
-同一类型出现多个块时，工具应报错。未知类型的块不应被读取。
+同一类型出现多个独立的块时，工具必须报错；没有结束的块要忽略，未标准化的块不能读取。
 
 ### 6. 使用边界
 
@@ -7661,6 +8245,22 @@ gist 或邮件分享的脚本
 需要发布的包
 复杂构建流程
 ```
+
+#### 注释不会替你安装包
+
+第 39 章实验最后生成另一份小脚本：
+
+```python
+# /// script
+# dependencies = ["packaging==26.4"]
+# ///
+import packaging
+print(packaging.__version__)
+```
+
+用普通解释器加 `-S` 隔离掉常规站点路径，这次实验在导入时报 `ModuleNotFoundError`。本轮直接用工作区的 CPython 3.11.13 运行却打印 26.2：能找到模块，不等于满足声明的 26.4。用 uv 0.14.0 的 `run --offline --no-index --find-links` 指向本地 wheel 目录，工具读声明、准备环境，随后脚本打印 26.4。
+
+最后复制一份元数据块，用空行隔开，保留一份程序正文。uv 拒绝重复的 PEP 723 块，连导入语句都没跑到。排错时，先问失败的是读声明、准备依赖还是执行程序。
 
 ### 7. 示例
 
@@ -7682,29 +8282,29 @@ pep-book/examples/inline_script_metadata_example.py
 
 PEP 723 让单文件脚本可以携带机器可读依赖信息。它不要求把脚本改造成项目，也不规定 runner 必须如何安装依赖。工具生态可以在这个格式上提供环境创建、依赖安装、IDE 配置和安全扫描。
 
-### 9. 读完应能判断
+<a id="exercise-43"></a>
 
-读完这一节，我们应该能判断：
+### 练习：删掉本地 wheel 后一定失败吗？
 
-```text
-一个 `.py` 文件什么时候适合内联脚本元数据
-`# /// script` 块为什么选择 TOML 而不是从 import 推断依赖
-`dependencies`、`requires-python` 和 `[tool]` 分别服务什么工具需求
-runner 自动安装依赖时，安全风险来自哪里
-什么时候脚本应该升级为 `pyproject.toml` 项目
-```
+工具曾成功跑过一次，离线重跑还能用旧环境或缓存。怎样做反证？
 
-### 10. 参考资料
+对照答案：在没有缓存和现成依赖的隔离目录里重试，并保持禁止联网。声明仍能解析，缺少来源会在准备环境时暴露；重复块则更早失败。
+
+### 参考资料
 
 - PEP 723: https://peps.python.org/pep-0723/
 - PyPA Inline script metadata: https://packaging.python.org/en/latest/specifications/inline-script-metadata/
 - PyPA Dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/
 
+[返回目录](#contents)
+
+<a id="chapter-44"></a>
+
 ## 第 44 章 PEP 735/751：依赖组与 lock file
 
-### 1. 本节位置
+### 1. 本章位置
 
-本节合读 PEP 735 和 PEP 751。
+本章合读 PEP 735 和 PEP 751。
 
 PEP 735 定义 `[dependency-groups]`。PEP 751 定义 `pylock.toml` 锁文件格式。前者是人维护的依赖意图，后者是工具解析后的安装记录。
 
@@ -7739,7 +8339,7 @@ typing-test = [
 
 ### 4. include-group
 
-include 表：
+这是放在组列表中的一项，不是独立 TOML 文档：
 
 ```toml
 { include-group = "test" }
@@ -7765,43 +8365,32 @@ dependency groups 位于：
 
 它们不作为发行包元数据发布，也不隐式安装当前项目。
 
-### 6. pylock.toml
+### 6. 从测试组到两个文件
 
-PEP 751 文件名：
+按时间顺序读第 39 章保存的 `lab.log`。脚本先在临时根目录的 `dist/` 下构建普通 wheel，里面的命令输出 `first`。接着第 41 章的实验把源码改为 `second`，改了入口和依赖，重装可编辑项目，却没有重建那份普通 wheel。
+
+现在才轮到 `test = ["reading-card==1.0"]`。测试组只列一个名字，但旧 wheel 的 `Requires-Dist` 还要求 `packaging==26.4`，因此要选两个文件。
+
+以下是命令示意。实际脚本在临时根目录的 `project/` 内运行 pip 26.1.2，`-o` 后传的是上一级 `pylock.toml` 的绝对路径：
+
+```bash
+python -m pip lock --group test -o ../pylock.toml
+```
+
+这行依赖实验预设的离线搜索目录，不是在仓库根目录直接执行的命令。pip 读取修改源码前构建的 wheel 和本地依赖。完整锁文件随实验打印，文件头有 `lock-version = "1.0"` 和 `created-by = "pip"`，后面是两个 `[[packages]]` 条目。这里的锁针对这一次解析，并未承诺包含每台机器的候选。
+
+### 7. 判断它能不能装
+
+脚本在临时目录销毁前把 `packages.wheels` 的文件名、来源 URL、SHA-256 和兼容标签逐一核实。`reading-card` 来自临时 `dist/`，脚本退出后地址失效；`packaging` 来自你提供的外部 wheel 目录，只要文件留在原处就还在。另一台机器未必能读到其中任何一个地址。换机器前要安排稳定来源，核实解释器、平台和环境标记，再生成并验证适用的锁。
+
+最后在另一个无 pip 的空虚拟环境中运行 `uv pip sync --offline --python 目标解释器 pylock.toml`。uv 0.14.0 对这个格式仍有实验性提示。运行 `read-card` 得到 `first`，导入 `packaging` 得到版本 26.4。为什么没有得到第 41 章看到的 `second`？这次安装读的是构建时的文件，而不是开发目录。
 
 ```text
-pylock.toml
-pylock.<name>.toml
+依赖组 → 展开引用 → 解析需求 → 选文件并锁定 → 在目标环境安装
+   ↑ 环就停止          ↑ 无候选           ↑ 文件不可用或校验不符
 ```
 
-基础字段：
-
-```toml
-lock-version = "1.0"
-requires-python = ">=3.12"
-dependency-groups = ["test"]
-created-by = "example-locker"
-```
-
-`lock-version` 必须存在。
-
-### 7. packages
-
-锁文件用 `[[packages]]` 记录解析后的包：
-
-```toml
-[[packages]]
-name = "requests"
-version = "2.32.3"
-
-[[packages.wheels]]
-name = "requests-2.32.3-py3-none-any.whl"
-
-[packages.wheels.hashes]
-sha256 = "..."
-```
-
-PEP 751 支持记录 wheel、sdist、VCS、目录、archive 等来源或分发物信息；`packages.marker` 描述安装条件，hash 字段用于完整性校验。
+能用 `tomllib` 读出来，只能证明语法可解析。要断言符合整份规范还要查各字段、来源及互斥条件。本例用真实工具交叉检验一个目标，不把一次成功当成通用合规认证。
 
 ### 8. 示例
 
@@ -7817,44 +8406,42 @@ pep-book/examples/dependency_groups_lock_file_example.py
 .venv-3.11/bin/python pep-book/examples/dependency_groups_lock_file_example.py
 ```
 
-示例展开依赖组，并读取极简锁文件。
+这个轻量脚本演示组展开、循环检测和字段读取。内置 TOML 只是节选，缺少可用的文件来源等信息，不用它安装。复装请运行第 39 章的完整实验。
 
 ### 9. 工程结论
 
 PEP 735 和 PEP 751 分别处理依赖管理的输入与输出。`[dependency-groups]` 是项目作者维护的工作流依赖集合。`pylock.toml` 是工具生成的可复现安装记录。不要把锁文件当成手写配置，也不要把 dependency groups 当成发布给下游用户的 extras。
 
-### 10. 读完应能判断
+<a id="exercise-44"></a>
 
-读完这一节，我们应该能判断：
+### 练习：只复制锁文件就够了吗？
 
-```text
-`[dependency-groups]` 和 `[project.optional-dependencies]` 的发布边界有什么不同
-`include-group` 为什么是插入语义，为什么不能形成环
-`pylock.toml` 为什么应由工具生成，而不是手写维护
-锁文件里哪些字段描述输入环境，哪些字段描述解析后的包
-什么时候应该查 PyPA Dependency Groups 和 pylock.toml 当前规范
-```
+另一台机器没有原来的临时目录。文件内容一字未变，可以保证离线复装吗？
 
-### 11. 参考资料
+对照答案：不能。散列只核对拿到的文件，不能提供文件。要保留可访问的分发物并核对目标是否受支持；换平台缺少适配文件时，应重新解析，必要时先构建。
+
+### 参考资料
 
 - PEP 735: https://peps.python.org/pep-0735/
 - PEP 751: https://peps.python.org/pep-0751/
 - PyPA Dependency Groups: https://packaging.python.org/en/latest/specifications/dependency-groups/
 - PyPA pylock.toml Specification: https://packaging.python.org/en/latest/specifications/pylock-toml/
 
+[返回目录](#contents)
+
 # 第六部分：发布节奏、治理与生态边界
 
-语言特性不会自己进入 Python。谁能做决定，版本怎样发布，兼容期如何安排，规范从 PEP 迁到哪里，这些机制会影响每个库、工具和项目。读完这一部分，再回头看前面的语法和打包章节，会更容易理解那些看似保守的决定。
+一个提案获准，一种语法发布，一个项目允许使用它。这三件事可以隔上好几年。沿两份落款不同的决议查权限，再替 reading-card 定一次最低版本，看看哪些选择需要向用户解释。假设开发机已升级，用户的服务器却还停在旧版本。你会先改测试矩阵，先改安装声明，还是先发迁移通知？把自己承诺过的支持期限写在发布日期旁边，就知道还缺哪些信息。
+
+<a id="chapter-45"></a>
 
 ## 第 45 章 PEP 13：Python 治理机制
 
-### 1. 本节位置
+### 1. 本章位置
 
-前面几节还在讨论打包工具之间的边界。到 PEP 13，边界变成了人和组织：谁能决定 Python 往哪里走，谁来监督这些决定。
+前面几章还在讨论打包工具之间的边界。到 PEP 13，边界变成了人和组织：谁能决定 Python 往哪里走，谁来监督这些决定。
 
-PEP 13 的标题是 `Python Language Governance`。
-
-它进入本书“治理、流程与版本发布”部分，解释 BDFL 模式结束后 Python 项目的决策结构。
+BDFL 是 Benevolent Dictator For Life 的缩写，常译作“终身仁慈独裁者”。过去由 Guido van Rossum 作最后裁决。换成委员会后，读一封接受提案的公告，得区分发信人和授权主体。
 
 ### 2. 资料卡
 
@@ -7864,6 +8451,12 @@ PEP 13 的标题是 `Python Language Governance`。
 | Title | Python Language Governance |
 | Status | Active |
 | Type | Process |
+
+#### 先看落款，再查授权
+
+PEP 703 的作者是 Sam Gross。它的接受公告由 Thomas Wouters 于 2023 年 10 月 24 日代表指导委员会发出。通读公告，留意分阶段推进和必要时回退的条件。若评审摘要写成“某一位开发者决定立即删除 GIL”，连主语和时间都错了。第 25 章的运行实验只能告诉你某个进程的状态，不能证明决策权限。
+
+对照 PEP 13 的 Powers 和 PEP 1 的 PEP Review & Resolution。指导委员会有权接受、拒绝提案，也能委派裁决。PEP 编辑维护文本格式与流程；把文件合入 PEP 仓库，和批准实现是两件事。若一封公告只写了集体决定，就不要填上五个人各自投了什么票。
 
 ### 3. Steering Council
 
@@ -7897,13 +8490,13 @@ Steering Council 选举分两阶段：
 投票阶段
 ```
 
-候选人由核心团队成员提名，允许自荐。投票使用 STAR voting 的多赢家变体。
+候选人由核心团队成员提名，允许自荐。选举采用 STAR（Score Then Automatic Runoff，先评分再自动决选）的多席位变体。
 
 PEP 13 还限制同一雇主在委员会中的席位数量，降低组织集中风险。
 
 ### 6. 表决与监督
 
-委员会表决需要非弃权成员的严格多数。有利益冲突的成员必须弃权。
+一般事项须获非弃权委员的严格多数，利益冲突者必须弃权。移除核心团队成员的决定不可委派，至少要三分之二赞成。五人全投时，3 比 2 能通过一般事项，却不能移除成员；4 比 1 才同时满足两个门槛。
 
 核心团队可以发起不信任投票。这让治理结构保留反向约束。
 
@@ -7923,25 +8516,30 @@ Resolution
 
 PEP 13 是 Python 项目的制度层说明。它把决策权、监督权、选举和利益冲突处理写进公开文档。读技术 PEP 时，理解这层治理背景，有助于判断一项改动为什么会被接受、推迟或拒绝。
 
-### 9. 读完应能判断
+<a id="exercise-45"></a>
 
-读完这一节，我们应该能判断：
+### 练习：换一位落款人
 
-```text
-Steering Council 的权力来源和限制分别是什么
-核心团队在选举、监督和长期维护中承担什么角色
-为什么同一雇主席位限制属于治理设计，而不是人事细节
-读其他 PEP 的 Sponsor、PEP-Delegate、Resolution 字段时应该联想到什么
-为什么当前 Steering Council 名单不能写死，必须以 PEP 13 官方页面为准
-```
+沿 PEP 751 的 Author、PEP-Delegate 和 Resolution 查证，谁写了锁文件提案，谁宣布接受？能据此断言所有工具当天支持吗？
 
-### 10. 参考资料
+对照答案：Brett Cannon 提出，受托人 Paul Moore 在 2025 年 3 月 31 日宣布接受。原帖仍谈到工具实现；具体工具和版本要像第 44 章那样另测。
+
+### 参考资料
 
 - PEP 13: https://peps.python.org/pep-0013/
+- PEP 1: https://peps.python.org/pep-0001/
+- PEP 703: https://peps.python.org/pep-0703/
+- 委员会公告： https://discuss.python.org/t/pep-703-making-the-global-interpreter-lock-optional-in-cpython-acceptance/37075
+- PEP 751: https://peps.python.org/pep-0751/
+- 受托人决议： https://discuss.python.org/t/77293/150
+
+[返回目录](#contents)
+
+<a id="chapter-46"></a>
 
 ## 第 46 章 PEP 602：年度发布周期
 
-### 1. 本节位置
+### 1. 本章位置
 
 PEP 602 的标题是 `Annual Release Cycle for Python`。
 
@@ -7960,13 +8558,13 @@ PEP 602 的标题是 `Annual Release Cycle for Python`。
 
 ### 3. 年度发布
 
-PEP 602 把 Python feature release 改为每年一次。
+从 Python 3.9 起，PEP 602 把相邻功能版本的发布间隔从约 18 个月缩短到一年。开发工作有重叠，并不是说每一版只开发 12 个月。
 
-截至 2026-07-13，PEP 602 页面说明：从 Python 3.13 开始，每个 feature release 有 2 年 full support，之后还有 3 年 security fixes。
+截至 2026-12-30，PEP 602 页面说明：从 Python 3.13 开始，每个 feature release 有 2 年 full support，之后还有 3 年 security fixes。
 
 如果项目还覆盖 Python 3.9 到 3.12，要注意这些版本使用的是 1.5 年 full support 加 3.5 年 security fixes 的旧支持节奏。
 
-按 2026-07-13 的 Python Developer's Guide，Python 3.9 已经 EOL，Python 3.10、3.11、3.12 处在 security 阶段。这里讲的是支持周期规则，不表示这些版本在今天拥有同样的维护状态。
+按 2026 年 12 月 30 日核对的开发者指南，3.10 已于 2026 年 10 月 1 日结束支持，3.11 至 3.13 处于安全维护期，3.14 和 3.15 处于常规缺陷修复期。这张快照不能代替下次发布前的复查。
 
 节奏特点：
 
@@ -8001,6 +8599,14 @@ PEP 602 给出的收益：
 检查类型检查器和打包工具支持
 ```
 
+#### 给 reading-card 定最低版本
+
+以 2026 年 12 月 30 日为决策日。假定这个教学库的稳定分支仍承诺支持 3.11，最大的服务还在该版本。这时把第 35 章的新声明直接放进公共模块，用户连导入都做不到。我会继续在 3.11 跑 CI，保留旧类型变量语法；在新解释器上加测试，先让用户有机会迁移。
+
+换个条件：服务已经升级，旧分支只收安全修复，团队也走完了第 6 章承诺的通知期。新系列便可以用 `requires-python = ">=3.12"`，在最低版本上构建、安装并导入，写清最后一版仍支持 3.11 的发行号。下次候选发布前，再查开发者指南、依赖的 wheel 和真实用户分布。
+
+第 45 章讲的裁决机制决定提案是否获准，库的支持合同却需要维护者自己签字。
+
 ### 6. Release Manager
 
 PEP 602 保留一个 Release Manager 负责两个 feature release 的传统，并允许在 Steering Council 和发布经理群体同意后扩展。
@@ -8009,7 +8615,7 @@ PEP 602 保留一个 Release Manager 负责两个 feature release 的传统，�
 
 ### 7. 与其他 PEP 的关系
 
-语言功能 PEP 会绑定目标 Python 版本。年度发布让读者更容易估算新能力进入生态的时间。
+读语言功能提案时，先找 `Python-Version`。若标了目标版本，可以对照发布日历估算何时能试用；没写就另查实现记录。
 
 例如：
 
@@ -8025,34 +8631,34 @@ PEP 695 -> Python 3.12
 
 PEP 602 让 Python 演进有固定节拍。它不直接改变语法，却影响功能进入用户环境的速度。维护项目时，应把年度发布作为版本支持、CI、打包声明和迁移计划的基础节奏。
 
-### 9. 读完应能判断
+<a id="exercise-46"></a>
 
-读完这一节，我们应该能判断：
+### 练习：一过上游停服日就删 CI？
 
-```text
-Python 年度发布节奏怎样影响项目的 CI 矩阵
-什么时候应该提前测试 beta 版本
-最低 Python 版本和 requires-python 是否需要跟着发布节奏更新
-新语法进入 Python 后，项目是否已经具备使用条件
-支持周期差异是否会影响旧版本下线计划
-```
+假设还有用户依赖 3.10，团队又承诺维护半年。怎样避免让他们误以为上游仍在修复？
 
-### 10. 参考资料
+对照答案：公布上游已停止支持、项目自己的维护范围和终止日期，保留必要的旧分支测试并给迁移路径。若无法安全履约，应公开调整承诺和风险，而非静默删除。
+
+### 参考资料
 
 - PEP 602: https://peps.python.org/pep-0602/
 - Python Developer's Guide - Status of Python versions: https://devguide.python.org/versions/
 
+[返回目录](#contents)
+
 # 第七部分：失败的 PEP 也值得读
 
-Accepted PEP 告诉我们 Python 选择了什么。Rejected、Withdrawn、Superseded PEP 会留下另一种材料：哪些想法被否掉，哪些方案后来换了形式，哪些问题在当时找不到合适的代价结构。本部分不追求补全失败列表，只练一种读法。
+第 1 章的阅读卡还缺一格：如果没有采用这个设计，原来的问题怎么办？区间、模板和数组的遭遇并不相同。最后把两份都想使用 @ 的提案并排读，试着写一条经得起原文核对的评审意见。尝试把评审拆成三栏：作者写了什么，决议能证明什么，你自己会怎样投票。若第二栏缺材料，宁可空着。再写出一个会让你改变投票的条件，看看它应当向谁求证。
+
+<a id="chapter-47"></a>
 
 ## 第 47 章 Rejected PEP 怎么读
 
-### 1. 本节问题
+### 1. 本章问题
 
 读 PEP 时，我们自然会优先读 Final 和 Accepted。它们通常更接近已经被接纳的设计路线，但也不能自动替代今天的语言参考、库文档或生态规范。
 
-这一节读没有落地的 PEP。Rejected PEP 不负责教我们使用某个功能，它负责回答另一个问题：一个看起来有道理的想法，为什么没有进入 Python？
+这一章从一份未获采纳的提案入手。读到 Rejected，先问：一个看起来有道理的想法，为什么没按这种方式进入 Python？
 
 ### 2. 先看一个小例子：PEP 204
 
@@ -8072,7 +8678,7 @@ PEP 204 是 Python 2.0 时期的 Range Literals 提案，提议给区间序列�
 
 但它最终是 Rejected。
 
-拒绝的重点不只是“语法不够漂亮”。这套写法会让切片语法承担另一层含义：看起来像取片段，实际却在造区间列表。为了一个常见需求增加新字面量，读代码的人要多记一条规则。
+我的顾虑在这里：看起来像取片段，实际却在造区间列表。读代码的人要多记一条规则。至于提案页原本怎么说，留到本章第 6 节核对。
 
 Python 后来继续依赖 `range()`、切片、迭代协议、生成器和 `enumerate()` 等机制，而不是为区间序列单独增加一套字面量语法。
 
@@ -8135,6 +8741,12 @@ Rationale 会说明作者为什么认为方案值得加入 Python。
 已有库或工具可以解决
 ```
 
+#### 连同保留意见一起抄进卡片
+
+回到 PEP 204 页首，找 Introduction 之前的拒绝说明。Thomas Wouters 记录了未决问题、区间和切片容易混淆、新写法的意图不够直观。紧跟着还有一个请 Guido 增补或确认的标记。引用时，我会写“提案页这样归纳”，不会把它改成 Guido 的逐字发言，更不会声称理由已经列全。
+
+先替提案人辩护：当时 `range` 本来就造列表，`[1:10:2]` 让造索引和切片共用步长写法。再摆上反例：把 `data[1:10:2]` 的 `data` 删掉，读者是想保留一段切片描述，还是立刻造出数字？我会因为这个阅读歧义投反对票。最后这句只代表我的取舍。
+
 ### 7. 第四步：看后来发生了什么
 
 Rejected 不等于永远错误。
@@ -8143,7 +8755,7 @@ Rejected 不等于永远错误。
 
 所以不要只记状态。要记录当年拒绝的理由，以及这个理由到今天是否仍然成立。
 
-第 50 节会用 PEP 204、211、215、224 复盘一组早期失败语法方案。本节先建立阅读方法。
+第 50 章会把 204、211、224 三份被拒的提案和被替代的 215 放在一起复盘。先别因为它们的原方案都没成为主线，就把状态归为一类。
 
 ### 8. 用 rejected PEP 反审自己的设计
 
@@ -8160,36 +8772,27 @@ Rejected 不等于永远错误。
 
 很多项目想法很多，边界不够清楚。Rejected PEP 训练的正是这种边界感。
 
-### 9. 资料卡
+<a id="exercise-47"></a>
 
-| 字段 | 内容 |
-| --- | --- |
-| 核心状态 | Rejected |
-| 方法来源 | PEP 1、PEP 0、具体 rejected PEP 的 Motivation / Rationale / Rejection 记录 |
-| 本节示例 | PEP 204 |
-| 后续案例 | 第 50 节：PEP 204、211、215、224 |
+### 练习：谁说的？
 
-### 10. 读完应能判断
+把“作者归纳了切片歧义”“Guido 逐条确认了全部理由”“我偏好具名调用”分别放进哪一栏？
 
-读完这一节，我们应该能判断：
+对照答案：第一句记为提案原文，第二句证据不足，第三句归个人判断。若找到本人逐项确认的邮件，再给第二句补日期、原文和适用范围。
 
-```text
-一个 rejected PEP 解决的痛点是否真实
-拒绝理由是语法成本、兼容风险、教学成本，还是问题边界
-这个想法后来是否换形态回到生态里
-我们自己的项目设计是否把局部问题推成了全局规则
-哪些“不做”其实是在保护长期可读性
-```
-
-### 11. 参考资料
+### 参考资料
 
 - PEP 1: https://peps.python.org/pep-0001/
 - PEP 0 Index: https://peps.python.org/
 - PEP 204: https://peps.python.org/pep-0204/
 
+[返回目录](#contents)
+
+<a id="chapter-48"></a>
+
 ## 第 48 章 Superseded PEP 怎么读
 
-### 1. 本节位置
+### 1. 本章位置
 
 Superseded PEP 记录被后续 PEP 替代的方案。
 
@@ -8222,92 +8825,73 @@ Superseded-By: PEP 292
 
 这个替代关系值得多看一步。PEP 215 想把插值能力放进新的字符串语法里，表达力更强，但安全、可读性和作用域规则都会进入语言核心。PEP 292 选择的是 `string.Template`，能力更窄，却更适合国际化和简单模板场景。后来 `str.format()` 和 f-string 又分别从 API 和语言语法两条路继续演化。Superseded PEP 的价值就在这里：它让我们看到一个问题如何被拆成几轮更稳的设计。
 
-### 4. 阅读方式
+### 4. 把模板交给谁
 
-同时打开旧 PEP 和替代 PEP，对比：
+给翻译同事一条消息，只希望他能调换姓名和编号的顺序，不想让他写 Python 表达式。把格式化留给程序，模板里只给两个名字：
 
-```text
-问题定义
-API 或语法形状
-安全与兼容性
-工具支持
-用户教学成本
+```python
+from string import Template
+
+message = Template("$name: $number")
+print(message.substitute(name="Ada", number="007"))
 ```
 
-### 5. 注意边界
+输出 `Ada: 007`。删掉 `number` 参数会抛 `KeyError`。换用 `safe_substitute` 会把缺项留在结果中；这不等于替你转义 HTML。若消息必须完整，我宁愿在测试里看到那个错误。
 
-Superseded PEP 是历史文档。实际使用时，应查看语言参考、标准库文档或当前 PyPA 规范。
+另一位使用者是写日志的开发者。他掌握源码，要把整数补到三位。我会选第 12 章的 `f"{number:03d}"`，让表达式和格式规则一起受代码审查。不能因此让外部模板提供者也执行表达式。
+
+### 5. 哪一条线有明文记录？
+
+PEP 215 页首的 Superseded-By 指向 PEP 292。由此可以说前一份提案被后一份替代。后来 PEP 498 又允许在源码的字符串里嵌表达式，这是需求相似，不是一条新的 Superseded-By 记录。
 
 ### 6. 工程结论
 
 Superseded PEP 展示方案如何换轨。读它们能看到早期设计怎样被收窄、拆分或替换。很多新接口的形状，只有放回旧方案旁边才容易理解。
 
-### 7. 资料卡
+<a id="exercise-48"></a>
 
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 1, PEP 215, PEP 292 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
+### 练习：只改接收者
 
-### 8. 读完应能判断
+原来由开发者编写的日志文案改为外部人员维护，仍要求补零。一定要开放表达式吗？
 
-读完这一节，我们应该能判断：
+对照答案：不必。程序先生成三位字符串，把它作为值交给受限模板。若维护者是受信任的源码作者且确实需要表达式，才重新考虑 f-string。
 
-```text
-旧 PEP 是被拒绝，还是被后续 PEP 接管
-Superseded-By 指向的新 PEP 改变了哪些设计边界
-旧方案暴露的问题是否解释了新接口的形状
-历史方案能不能直接当作今天的使用说明
-当前行为应该回到语言参考、标准库文档还是生态规范确认
-```
-
-### 9. 参考资料
+### 参考资料
 
 - PEP 1: https://peps.python.org/pep-0001/
 - PEP 215: https://peps.python.org/pep-0215/
 - PEP 292: https://peps.python.org/pep-0292/
 - PEP 498: https://peps.python.org/pep-0498/
 - PEP Index: https://peps.python.org/
+- Template: https://docs.python.org/3.11/library/string.html#template-strings
+
+[返回目录](#contents)
+
+<a id="chapter-49"></a>
 
 ## 第 49 章 Withdrawn PEP 怎么读
 
-### 1. 本节位置
+### 1. 本章位置
 
 Withdrawn PEP 记录主动撤回的方案。
 
-它们展示作者、讨论者或生态现实如何让方案退场。
+有的提案写明缘由，有的只留下一行状态。看到后一种，能把故事讲到哪里？
 
-### 2. 状态含义
+### 2. 一张故意留空的时间表
 
-PEP 1 说明，Withdrawn 表示作者认为方案不好，或接受竞争方案更合适。
+假设你要替一个处理观测数据的团队查设计史。每条观测都有时间、读数和标记，类型不一，文件又远大于日常样本。PEP 209 的 Motivation 直接描述了早期 Numeric 在大型、异质数据上的不便。它想重新设计 Numeric；不能光凭 PEP 编号，就说它要求把所有计算塞进解释器。
 
-PEP 索引中：
+| 时间 | 可核实的材料 |
+| --- | --- |
+| 2001 年 1 月 3 日 | Paul Barrett 与 Travis Oliphant 的提案创建。Abstract 提出重写 Numeric，把数组、视图和运算职责拆开 |
+| 撤回日期及直接原因 | 本次从提案页未查明，留空 |
+| 2026 年 12 月 30 日查阅 | 状态为 Withdrawn；页内仍能读到方案、迁移风险和未决问题 |
 
-```text
-W = Withdrawn
-PW = Process + Withdrawn
-IW = Informational + Withdrawn
-SW = Standards Track + Withdrawn
-```
+### 3. 今天能做到，能证明当年为何停下吗？
 
-### 3. 阅读问题
+设后来某个数组库已经能按字段读取这些记录。这个事实可用于今天的选型，却不能证明二十多年前作者就是为它让路。甚至“后来已有成熟替代品”和“当年作者已经看到了它”也不是同一句话。
 
-先看一个具体例子：PEP 209。
-
-PEP 209 是 `Multi-dimensional Arrays`，状态是 Withdrawn。它试图重新设计 Numeric，让多维数组、UFunc、记录数组、大数据访问和类型扩展更系统。这个方向的需求很真实，后来也没有消失；但它没有以这份 PEP 的形式进入 Python 标准库核心，科学计算生态继续在库层承接这些问题。
-
-这个例子说明，Withdrawn 不等于“问题不重要”。它更常说明：作者和社区没有继续押注这条标准化路线，或者问题更适合由生态、第三方库、后续方案来处理。
-
-读 Withdrawn PEP 时关注：
-
-```text
-撤回原因
-竞争方案
-生态变化
-是否后来提出新 PEP
-问题是否由第三方工具解决
-```
+我会继续找作者说明、同期讨论或状态变更记录。在找到之前，最多列一个待验证的解释。若在团队里撤回提案，最好当场记下谁撤回、日期、触发条件和重开条件，免得后来的人靠今天的产品猜当时的分歧。
 
 ### 4. 与 Deferred 的区别
 
@@ -8319,37 +8903,29 @@ Deferred 是暂缓。Withdrawn 是当前方案退场。
 
 Withdrawn PEP 的价值在于问题追踪。它提醒我们，撤回方案是设计过程的一部分。团队内部设计文档也应该保留撤回原因和替代路径。
 
-### 6. 资料卡
+<a id="exercise-49"></a>
 
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 1, PEP 209 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
+### 练习：撤回和拒绝能否互换？
 
-### 7. 读完应能判断
+有人说“委员会认为数组没有价值，所以否决了 PEP 209”。这句话多加了哪些信息？
 
-读完这一节，我们应该能判断：
+对照答案：擅自添加了裁决主体、否决动作和价值判断。Withdrawn 指作者或发起方撤回，Deferred 表示搁置，Rejected 才表示正式拒绝。具体动机仍需同期材料。
 
-```text
-Withdrawn 和 Rejected 的决策来源有什么不同
-作者撤回方案时，通常要追踪哪些竞争方案或生态变化
-Deferred 和 Withdrawn 在后续可能性上有什么区别
-一个被撤回的问题后来是否进入了库、工具、约定或新 PEP
-团队内部设计文档为什么应该保留撤回原因
-```
-
-### 8. 参考资料
+### 参考资料
 
 - PEP 1: https://peps.python.org/pep-0001/
 - PEP 209: https://peps.python.org/pep-0209/
 - PEP Index: https://peps.python.org/
 
-## 第 50 章 第一批失败语法方案复盘
+[返回目录](#contents)
 
-### 1. 本节位置
+<a id="chapter-50"></a>
 
-本节复盘四个早期语法方案：
+## 第 50 章 两次 @ 提案，四份设计评审
+
+### 1. 本章位置
+
+本章复盘四个早期语法方案：
 
 ```text
 PEP 204：Range Literals
@@ -8367,101 +8943,51 @@ PEP 224：Attribute Docstrings
 | 215 | String Interpolation | Superseded |
 | 224 | Attribute Docstrings | Rejected |
 
-### 3. PEP 204
+### 3. 把 @ 两边的对象换掉
 
-PEP 204 想给 range 增加字面量语法。
+设 `rows = [1, 2]`，`cols = ["a", "b"]`。用这两个列表写 `rows @ cols`，你希望得到四对坐标，还是直接报错？
 
-它处理的痛点是真实的：索引循环、步进、区间表达。Python 后来更多依赖 `range()`、迭代协议、生成器、切片和 `enumerate()`。
-
-### 4. PEP 211
-
-PEP 211 提议用 `@` 表示 outer product，并配套 `__across__` 等特殊方法。
-
-它被拒后，PEP 465 后来接受 `@` 作为矩阵乘法操作符。这说明同一个符号是否合适，取决于语义范围和生态支撑。
-
-### 5. PEP 215
-
-PEP 215 提出 `$` 前缀字符串插值。
-
-它被 PEP 292 替代。字符串格式化方向后来继续演化，经历 `string.Template`、`str.format()` 和 f-string。
-
-### 6. PEP 224
-
-PEP 224 提议属性 docstring：
-
-```python
-class C:
-    a = 1
-    "attribute C.a doc-string"
-```
-
-它要求编译器把赋值后的字符串绑定到属性文档名。Python 后来更多让文档工具、注解和约定处理这类需求。
-
-### 7. 共同模式
-
-这些方案都处理真实需求：
+Greg Wilson 在 2000 年提出的 PEP 211 给了第一种读法。在 Introduction 的双层循环例里，先固定左边的一项，遍历右边，再换下一项。下面是按那项提议想象的结果，不是今天的 Python 语法实验：
 
 ```text
-区间表达
-数值计算
-字符串格式化
-属性文档
+(1, "a")  (1, "b")  (2, "a")  (2, "b")
 ```
 
-它们也共同触碰新增语法成本：
+如果把它概括成“早年只想给循环省两行”，马上会遇到反证。紧接着的一段已经设想让 Numeric 通过 `__across__` 等方法重载它，做矩阵乘法。数学用户希望表达式看起来像纸上的式子，这个诉求两次都在。
 
-```text
-语法空间
-教学成本
-工具链成本
-兼容性
-长期维护收益
-```
+### 4. 后来的协议少承诺了什么
 
-### 8. 工程结论
+Nathaniel J. Smith 在 2014 年写的 PEP 465 把目标收在矩阵乘法上。读 Specification 可见 `__matmul__`、`__rmatmul__` 和原地版本。提案没有给内置列表定义乘法。Python 3.5 引入运算符之后，两个普通列表做 `@` 的这道题仍得到 `TypeError`。
 
-失败语法方案能帮助我们理解 Python 的克制。一个例子写起来更短，不等于语言就应增加新规则。读 PEP 204、211、215、224，要关注它们暴露的问题如何被后来的函数、库、协议或新 PEP 接住。
+对数组库作者，`left * right` 可以继续表示逐元素乘法，`left @ right` 可以表示矩阵乘法；对照 `multiply(left, right)` 和 `matmul(left, right)`，在一串连乘里，中缀写法能保住公式的左右次序。代价由每个学表达式的人承担：又要记一个运算符和优先级。若我的库只需要为两个列表配对，我会选 `itertools.product`，不要求其他类型也解释这个符号。
 
-这一节也把全书的读法放回同一个地方。前面我们从 PEP 元数据读起，逐步看状态、动机、规范、示例、版本边界、打包规范、治理结构和发布节奏。到失败语法方案这里，方法论可以合在一起：先确认 PEP 处在什么流程状态，再读它承认了什么问题，最后判断成本落在谁身上，以及 Python 为什么选择进入、推迟、替代、撤回或拒绝。
+### 5. 决议能证明哪一句
 
-读完这一组失败方案，我们会知道 Python 少了几种语法，也会学会把“为什么没有”当成设计信息来读。成熟语言的形状，既来自被接受的功能，也来自那些被认真讨论后没有进入核心的方案。
+| 问题 | 能查到什么 | 不能据此断言什么 |
+| --- | --- | --- |
+| 211 有没有通过 | 状态为 Rejected，页首回指 465 | 当年的唯一反对理由是循环语义太宽 |
+| 后来谁拍板 | 465 的 Resolution 指向 Guido van Rossum 在 2014 年 4 月 7 日的接受邮件 | 他在这封短邮件中逐条评价了 211 |
+| 数组库有无共识 | 465 的 Intended usage details 记录采用意向和推荐行为 | 每个库都已按同一版本实现 |
 
-### 9. 回到全书方法
+我的判断是，后案缩小了承诺，原文又能列出愿意配合的项目，这让我更容易支持它。若当时各库连哪种乘法该用哪个符号都谈不拢，我会改选具名函数。这是我的投票理由，不能填进那封接受邮件。
 
-以后读任何一份 PEP，都可以按这条线走：
+### 6. 拿另外三案来挑错
 
-```text
-先看状态和类型
-再看 Motivation 里的真实痛点
-接着看 Specification 或方案形状
-继续看成本、兼容性、教学和工具链影响
-最后看 Resolution、替代路径和现行规范入口
-```
+“有函数能做就不用语法”解释不了矩阵乘法。反过来，写得短也不够。第 47 章的区间要和切片共处，第 48 章的插值要区分谁能写表达式。PEP 215 还有明确的替代关系，不能和 204 一起记成被拒。
 
-这条线不是流程表。它训练的是判断力：一个方案为什么值得进入语言，为什么只适合库层，为什么需要等工具成熟，或者为什么应该停在历史里。
+最后看 PEP 224。给类属性赋完值，下一行单独放一条字符串。编译器要把它归给谁？翻到原文末尾记录拒绝理由的段落，Guido 质疑的是赋值和字符串之间没有清楚的语法联系。第 5 章的工具可以从源码提取属性说明，这个后续事实没有替他解释当年的决定。
 
-### 10. 资料卡
+再看第 1 章那张卡。以后填“为什么”时，给每句话找一个能署名的人。找不到当事人说过的话，写下自己的判断和会改变判断的条件，也比替人作答有用。
 
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 204, PEP 211, PEP 215, PEP 224, PEP 292, PEP 465 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
+<a id="exercise-50"></a>
 
-### 11. 读完应能判断
+### 练习：删去一句没有出处的话
 
-读完这一节，我们应该能判断：
+评审意见写道：“211 被拒，因为当时没人需要矩阵乘法；224 被拒，因为后来有了文档生成器。”各找一个反证或证据缺口。
 
-```text
-PEP 204 为什么没有把 range 写法升级成新字面量
-PEP 211 和 PEP 465 为什么同用 `@` 却走向不同
-PEP 215 的字符串插值问题后来怎样继续演化
-PEP 224 为什么没有把属性文档绑定写进编译器
-新增语法和库/API/工具方案之间应该怎样比较长期成本
-如何把 PEP 状态、动机、成本和治理结论合起来读
-```
+对照答案：211 的 Introduction 已写出数组重载计划。224 要回查拒绝段的语法关联问题，工具今日能做什么不能证明历史动机。要推翻这份判断，需找到能明确归属的当时讨论或决议。
 
-### 12. 参考资料
+### 参考资料
 
 - PEP 204: https://peps.python.org/pep-0204/
 - PEP 211: https://peps.python.org/pep-0211/
@@ -8469,3 +8995,6 @@ PEP 224 为什么没有把属性文档绑定写进编译器
 - PEP 224: https://peps.python.org/pep-0224/
 - PEP 292: https://peps.python.org/pep-0292/
 - PEP 465: https://peps.python.org/pep-0465/
+- 接受 PEP 465 的邮件： https://mail.python.org/archives/list/python-dev@python.org/message/D63NDWHPF7OC2Z455MPHOW6QLLSNQUJ5/
+
+[返回目录](#contents)

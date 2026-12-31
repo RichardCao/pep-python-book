@@ -14,7 +14,7 @@ Topic: Typing
 Python-Version: 3.8
 PEP 544 进入 Python 3.8。它让“长得像接口”这件事可以被类型工具理解。
 nominal 和 structural
-nominal subtyping 看继承：
+nominal subtyping 看继承。先定义基类 `class Resource: pass`：
 class FileResource(Resource):
     ...
 structural subtyping 看成员结构：
@@ -34,13 +34,13 @@ def shutdown(resource: SupportsClose) -> None:
 属性也能进协议
 class HasName(Protocol):
     name: str
-只要对象有兼容的 `name` 属性，就满足协议。
+此处约定 `name` 可读可写；只能读的同名属性还不够。
 注意 mutable attribute 的类型安全更复杂。PEP 544 拒绝了 mutable attributes 的协变规则，因为写入会破坏安全性。
 Protocol 可以泛型化
 from typing import Protocol, TypeVar
-T = TypeVar("T")
-class Box(Protocol[T]):
-    def get(self) -> T:
+Result = TypeVar("Result", covariant=True)
+class Box(Protocol[Result]):
+    def get(self) -> Result:
         ...
 这让协议能表达更细的返回类型和参数关系。
 runtime_checkable
@@ -51,11 +51,11 @@ from typing import Protocol, runtime_checkable
 class SupportsClose(Protocol):
     def close(self) -> None:
         ...
-然后：
+令 `obj = Connection()`，再检查：
 isinstance(obj, SupportsClose)
 但这种检查只看成员存在，不会验证完整类型签名。PEP 544 明确不追求复杂运行时检查。
 Protocol 不是 Java interface
-Protocol 可以显式继承：
+也能从旧协议派生新协议。下面独立于开篇的基类示例，沿用刚才定义的 `SupportsClose`：
 class Resource(SupportsClose, Protocol):
     ...
 但它不要求所有实现类声明 “implements”。
@@ -79,6 +79,7 @@ Protocol 的目标是让类型工具理解已有 duck typing，而不是把所�
 .venv-3.11/bin/python pep-book/examples/protocol_example.py
 示例展示 `Protocol`、隐式结构匹配和 `runtime_checkable` 的运行时边界。
 PEP 544 是历史设计文档。Protocol 的当前静态规范看 typing specs，运行时对象和 `runtime_checkable` 行为看 Python 的 `typing.Protocol` 文档。
+一个要求传 force 的 close 方法也可能通过运行时成员检查。静态检查会拒绝这种签名，无参调用则在运行时报 TypeError。
 参考资料
 PEP 544: https://peps.python.org/pep-0544/
 Typing Protocol spec: https://typing.python.org/en/latest/spec/protocol.html

@@ -1,0 +1,27 @@
+C03 result Ada
+C03 first_user_profile Ada
+C03 30 3
+C03 30 3
+Config.__init__() missing 2 required positional arguments: 'timeout' and 'retries'
+C05 Parse a PEP number.
+
+    Raise ValueError for empty input or non-decimal characters.
+     True False
+C45 votes 3 general True ejection False
+C45 votes 4 general True ejection True
+2
+$REPO/pep-book/examples/deprecation_warning_example.py:19: DeprecationWarning: old_reader() is deprecated; use read_pep_card() instead
+  print(old_reader())
+old format
+new format
+None
+None
+PEP 257: Docstring Conventions [Active]
+/tmp/pep02-K2hP0apw/r2/sources/discuss.python.org_t_39233_312.txt:October 10, 2024,  1:09pm
+/tmp/pep02-K2hP0apw/r2/sources/discuss.python.org_t_39233_312.txt:I have now reviewed this PEP (and the thread here - phew!) and I’m pleased to say that PEP 735 (Dependency Groups) is accepted
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0013_.txt:Phase 2: Each core team member can assign zero to five stars to each
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0013_.txt:requires at least a two-thirds majority. With 5 members voting, this
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0013_.txt:It is granted by receiving at least two-thirds positive votes in a
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0013_.txt:Changes to this document require at least a two-thirds majority of
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:Withdrawn
+/tmp/pep02-K2hP0apw/r2/sources/peps.python.org_pep-0209_.txt:This PEP has been withdrawn.

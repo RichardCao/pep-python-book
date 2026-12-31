@@ -58,7 +58,7 @@ source .venvs/py312/bin/activate
 
 ## 当前项目内的 Python 3.11
 
-当前目录已准备一个本地 Python 3.11：
+以下是作者机器的历史配置，不随仓库分发。新环境请先按 README 建立虚拟环境。
 
 ```text
 .local-python/python3.11/usr/bin/python3.11
@@ -107,3 +107,7 @@ python -m pip --version
 - 类型参数语法 `class Box[T]`：Python 3.12+
 
 后续运行示例或写文章时，应优先使用满足该 PEP 要求的 venv。
+
+## 修订版实验
+
+通用环境依赖见 `requirements.txt`，包含解析版本与标记需要的 `packaging`。静态实验锁定 mypy 2.5.0，打包实验另需 pip 26.1.2 和 uv 0.14.0。3.12 及自由线程解释器须单独准备，不能靠激活 3.11 环境改变解释器构建。

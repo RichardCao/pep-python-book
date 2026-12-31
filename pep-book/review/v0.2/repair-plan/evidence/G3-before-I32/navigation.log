@@ -1,0 +1,10 @@
+old 245 296 GoTo 59 outline
+11.示例文件：pep-book/examples/exception_group [93]
+约定原来散在哪里 [141]
+装好了，导入却失败了 [190]
+new 251 302 GoTo 59 outline
+11.示例文件：pep-book/examples/exception_group [94]
+约定原来散在哪里 [143]
+装好了，导入却失败了 [196]
+outside link sample {'https://github.com/RichardCao/pep-python-book', 'items: list[Item]'}
+narrow [390, 375, 50]

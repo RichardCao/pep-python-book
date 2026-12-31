@@ -1,6 +1,6 @@
-# 第 34 节 PEP 673：Self 类型
+# 第 34 章 PEP 673：Self 类型
 
-## 1. 本节问题
+## 1. 本章问题
 
 很多 API 会返回 `self`，尤其是 builder 和 fluent API。麻烦的是：子类调用基类方法后，类型检查器是否还能知道它仍然是那个子类。
 
@@ -28,10 +28,10 @@ from typing import TypeVar
 
 SelfShape = TypeVar("SelfShape", bound="Shape")
 
-
 class Shape:
     def set_scale(self: SelfShape, scale: float) -> SelfShape:
-        ...
+        self.scale = scale
+        return self
 ```
 
 这种写法能保留子类类型，但很重。
@@ -41,8 +41,14 @@ class Shape:
 ```python
 from typing import Self
 
-
 class Shape:
+    def __init__(self, scale: float = 1.0) -> None:
+        self.scale = scale
+
+    @classmethod
+    def from_config(cls, config: dict[str, float]) -> Self:
+        return cls(config["scale"])
+
     def set_scale(self, scale: float) -> Self:
         self.scale = scale
         return self
@@ -66,25 +72,45 @@ class Circle(Shape):
 ## 6. classmethod
 
 ```python
-class Shape:
-    def __init__(self, scale: float) -> None:
-        self.scale = scale
-
-    @classmethod
-    def from_config(cls, config: dict[str, float]) -> Self:
-        return cls(config["scale"])
+circle = Circle.from_config({"scale": 2.0}).set_radius(4.0)
+print(type(circle).__name__, circle.scale, circle.radius)
 ```
 
-`Circle.from_config()` 应返回 `Circle`。
+输出 `Circle 2.0 4.0`。`from_config` 里的 `cls` 收到 `Circle`，接着才能调用子类独有的 `set_radius`。
 
 Self 比 `cls: type[SelfT]` 写法更直观。
 
+### 一行代码就能拆穿工厂的承诺
+
+下面是独立反例，请另开一个文件：
+
+```python
+from typing import Self
+
+class Shape:
+    @classmethod
+    def make(cls) -> Self:
+        return Shape()
+
+class Circle(Shape):
+    def radius(self):
+        return 1
+
+item = Circle.make()
+print(type(item).__name__)
+```
+
+按标注，调用者可以接着写 `item.radius()`。实际打印 `Shape`，再调用就报 `AttributeError`。mypy 在工厂的 `return Shape()` 处报告 `return-value`。若子类都能无参构造，换成 `return cls()` 就能履约。若工厂的职责恰恰是把各种输入归一为基类，请直接声明 `-> Shape`，在类体内注意前向引用。
+
 ## 7. 参数和属性
+
+下面重新定义 `Shape`，沿用 `from typing import Self`。比较前要先给两个实例的 `scale` 赋值。
 
 ```python
 class Shape:
+    scale: float
     def same_scale(self, other: Self) -> bool:
-        ...
+        return self.scale == other.scale
 ```
 
 ```python
@@ -92,7 +118,7 @@ class Node:
     next: Self | None
 ```
 
-这些写法表达接收者的同一具体类型约束。如果方法只是接受任意 `Shape`，就不要写 `other: Self`；`Circle().same_scale(Shape(...))` 应该被类型检查器拒绝。
+`other: Self` 按接收者的静态类型约束参数，并不要求两个对象的运行时类型完全相等。若 `Circle` 继承这里的 `Shape`，`Circle().same_scale(Shape())` 就不满足约定；想接受任意形状，参数应标为 `"Shape"`。
 
 ## 8. 无效位置
 
@@ -142,19 +168,13 @@ classmethod 工厂
 
 PEP 673 是历史设计文档。Self 的当前规范看 typing specs，运行时入口看 Python 的 `typing.Self` 文档。
 
-## 11. 读完应能判断
+## 练习：子类要求必填半径
 
-读完这一节，我们应该能判断：
+若 `Circle` 的构造器必须给半径，直接改成 `cls()` 就够了吗？
 
-```text
-什么时候返回值应该标成 Self
-Self 和 bound TypeVar 解决的是同一类什么问题
-classmethod 工厂为什么适合 Self
-参数或属性里的 Self 是否真的要求接收者的同一具体类型
-什么时候返回固定基类或另一个类就不该用 Self
-```
+对照答案：仍会缺实参。要统一构造约定、传入半径或让子类覆写工厂。`Self` 只表达返回对象与接收者的类型关系。
 
-## 12. 参考资料
+## 参考资料
 
 - PEP 673: https://peps.python.org/pep-0673/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html

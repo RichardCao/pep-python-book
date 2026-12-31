@@ -1,6 +1,6 @@
-# 第 8 节 PEP 342：增强生成器
+# 第 8 章 PEP 342：增强生成器
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 342 的标题是 `Coroutines via Enhanced Generators`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.5。
 
@@ -39,7 +39,7 @@ PEP 342 加入：
 | --- | --- |
 | yield expression | 让 `yield` 有返回值 |
 | `send(value)` | 把值送回暂停点 |
-| `throw(type, value, traceback)` | 在暂停点抛异常 |
+| `throw(ValueError())` | 在暂停点注入异常实例 |
 | `close()` | 请求生成器退出 |
 | `GeneratorExit` | 关闭生成器时注入的特殊异常 |
 | `yield` in `try/finally` | 允许生成器写清理逻辑 |
@@ -72,7 +72,7 @@ counter.send(5)
 
 ## 6. `throw()` 的语义
 
-`throw()` 把异常注入生成器当前暂停点。
+`throw()` 在当前暂停点注入异常。读旧代码时还会遇到 `throw(type, value, traceback)` 这一签名；Python 3.12 起已弃用这种形式，新代码传一个异常实例。
 
 这和 caller 自己抛异常不同。异常会出现在 generator frame 内部，生成器可以捕获、处理、再产出值，或让异常继续传播。
 
@@ -95,11 +95,40 @@ def stream(file):
 
 关闭时如果生成器继续 `yield`，会触发 `RuntimeError`。关闭协议的语义是退出，不是再产出一个值。
 
+### 第一次暂停以后
+
+先预测打印的顺序。这里捕获的是调用者送进来的异常，处理完还有一次暂停。
+
+```python
+def channel():
+    try:
+        try:
+            value = yield "ready"
+        except ValueError:
+            value = "retry"
+        yield value
+    finally:
+        print("release")
+
+stream = channel()
+try:
+    stream.send(3)
+except TypeError:
+    print("not started")
+print(next(stream))
+print(stream.throw(ValueError()))
+stream.close()
+```
+
+输出依次为 `not started`、`ready`、`retry`、`release`。第一次发送时还没有能接收 3 的表达式。改在 `ready` 后调用 `stream.send(3)`，第二个暂停点会交出 3。调用者仅仅停止迭代，仍持有生成器，不能据此断定已经释放资源。
+
 ## 8. 和 PEP 343 的关系
 
 PEP 343 需要一种写法，把生成器用作资源管理模板：
 
 ```python
+from contextlib import contextmanager
+
 @contextmanager
 def opened(path):
     f = open(path)
@@ -129,26 +158,14 @@ PEP 342 改变了生成器的信息流。
 
 PEP 255 的生成器从内向外产值。PEP 342 后，外部也能向暂停点送值、送异常、请求关闭。这个协议后来被 `contextlib`、旧式 coroutine 和早期 async 生态大量使用。
 
-## 练习
+## 练习：清理从哪里开始？
 
-1. 写一个生成器，用 `send()` 接收数字并输出累计值。
-2. 给生成器加入 `try/finally`，观察 `close()` 是否触发清理。
-3. 用 `throw()` 向生成器注入异常，并在内部捕获它。
+回到 `channel()` 那段程序，保留开头发送 3 的尝试。把从 `print(next(stream))` 到 `stream.close()` 的最后三行换成一次 `stream.close()`，还会打印 `release` 吗？
+
+对照答案：不会。首次发送失败后，函数体还没开始，连外层 `try` 都没进入。换成先 `next(stream)` 再关闭，才会经过这个 `finally`。
 
 ## 参考资料
 
 - PEP 342: https://peps.python.org/pep-0342/
 - PEP 255: https://peps.python.org/pep-0255/
 - PEP 343: https://peps.python.org/pep-0343/
-
-## 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-什么时候需要 send()，什么时候普通 next() 已经足够
-为什么刚创建的生成器不能 send 非 None 值
-throw() 是把异常注入暂停点，而不是在 caller 一侧处理异常
-close()、GeneratorExit 和 finally 怎样补上 PEP 255 的清理缺口
-为什么 PEP 342 能支撑 contextlib.contextmanager 和早期 coroutine
-```

@@ -1,12 +1,12 @@
-# 第 15 节 PEP 634/635/636：结构化模式匹配
+# 第 15 章 PEP 634/635/636：结构化模式匹配
 
-## 1. 本节问题
+## 1. 本章问题
 
-前几节依次讨论了声明现场的函数变换、字符串现场的表达式、表达式内部的名字绑定、调用签名里的参数名边界。到了 `match/case`，问题从“表达式怎么写”变成“分支入口应该暴露多少数据结构”。
+前几章依次讨论了声明现场的函数变换、字符串现场的表达式、表达式内部的名字绑定、调用签名里的参数名边界。到了 `match/case`，问题从“表达式怎么写”变成“分支入口应该暴露多少数据结构”。
 
-`match/case` 最容易被误读成 Python 版 `switch`。这个入口能帮助我们认出分支语法，却解释不了最关键的行为：`case x` 为什么几乎什么都能匹配？
+`match/case` 最容易被误读成 Python 版 `switch`。这个入口能帮助我们认出分支语法，却解释不了最关键的行为：`case x` 为什么什么都能匹配？
 
-这一节先从这个反直觉点进入。结构化模式匹配不只比较一个值；它先描述数据形状，再把形状里的部分绑定成名字，最后用条件继续收窄。
+这一章先从这个反直觉点进入。结构化模式匹配不只比较一个值；它先描述数据形状，再把形状里的部分绑定成名字，最后用条件继续收窄。
 
 ## 2. 资料卡
 
@@ -24,24 +24,47 @@ PEP 634 给规则，PEP 635 解释理由，PEP 636 提供教程式引入。今�
 看一段很短的代码：
 
 ```python
-match value:
-    case x:
-        return x
+def echo(value):
+    match value:
+        case x:
+            return x
 ```
 
 如果把 `match` 当成 `switch`，我们会以为 `case x` 是拿 `value` 和已有变量 `x` 比较。
 
 事实不是这样。这里的 `x` 是捕获模式：匹配成功后，当前值被绑定到名字 `x`。
 
-所以 `case x` 几乎能匹配任何值。它更接近：
+所以 `case x` 能匹配任何值。它更接近：
 
 ```python
 x = value
 ```
 
-如果这样的捕获分支后面还跟着没有 guard 的分支，后续分支会不可达，解释器会在语法层面拒绝它。这个限制正是为了防止“看似还有别的 case，其实已经全被接住”的误读。
+只看捕获分支自己有没有守卫（guard）。没有守卫的裸名捕获一定成功，只能排在最后。把下面两个版本分别交给 `compile`。其中一个即使从不调用函数，也会出错。
 
-如果我们想表达“其他情况都接住，但不关心值”，应该写 `_`：
+```python
+def choose(value):
+    match value:
+        case captured if captured < 0:
+            return "negative"
+        case 0:
+            return "zero"
+```
+
+`choose(0)` 先捕获 0，守卫为假，才轮到第二个分支。下面是故意写错的版本；守卫移给常量分支，已经太迟。
+
+```python
+def choose(value):
+    match value:
+        case captured:
+            return "any"
+        case 0 if value == 0:
+            return "zero"
+```
+
+CPython 3.11 在 `case captured:` 报 `SyntaxError`。
+
+接下来，凡是含 `return` 的局部 `match` 片段，都像 `echo` 一样放在函数体里，把待匹配的对象作为形参。单独列出的 `case` 还要放进 `match` 块。要接住所有剩余情况又不绑定名字，写 `_`：
 
 ```python
 match value:
@@ -80,6 +103,19 @@ def describe(event):
 ```
 
 现在每个分支先说明自己要处理的数据轮廓。处理代码不用再重复取字段。
+
+### 用删除一个键的办法验收重构
+
+把上面的函数依次另存为 `before`、`after`。下面只测普通字典和 `None`，以 `{"type": "click", "x": 2, "y": 3}` 为起点。
+
+| 输入 | before | after |
+| --- | --- | --- |
+| 原样 | click at 2, 3 | click at 2, 3 |
+| 删除 y | KeyError: 'y' | unknown |
+| 加 id=4 | click at 2, 3 | click at 2, 3 |
+| 换成 None | unknown | unknown |
+
+我会在接收外部事件时单独报告坏数据。若公开接口已经承诺缺键抛错，就保留原来的字典判断和下标访问，或先校验再分流。新写法还可能接受非 `dict` 的映射，表中四例不能证明全面等价。第 30 章继续追这条缺键事件。
 
 ## 5. 三类常见误读
 
@@ -135,7 +171,6 @@ class Point:
     def __init__(self, x, y):
         self.x = x
         self.y = y
-
 
 match point:
     case Point(x, y):
@@ -197,11 +232,11 @@ pep-book/examples/pattern_matching_example.py
 
 它把形状判断、名字绑定和后续条件放到分支入口。代码围绕数据结构分流时，这会让分支意图更清楚；代码只是做普通布尔判断时，`if/elif` 往往更直接。
 
-## 练习
+## 练习：守卫能挪到下一行吗？
 
-1. 把一个处理字典事件的 `if/elif` 改成 `match/case`，观察哪些字段被提前暴露。
-2. 写一个 `case name:`，再改成 `case Color.RED:`，比较捕获模式和常量模式。
-3. 给类加上 `__match_args__`，再用关键字类模式重写一遍，比较哪种更适合公开 API。
+将捕获分支的守卫移到后一个常量分支。预测编译结果。再分别用 `{"type": "click", "y": 3}` 调用两个版本的 `describe`。如果接口承诺缺键就报错，你选哪一个？
+
+对照答案：前一个分支变成无守卫的不可反驳分支，编译失败，与第二个条件真假无关。这个事件缺 `x`，原版下标会抛 `KeyError`，映射模式失配后得到 `unknown`。要守住旧契约，保留下标检查或显式报错。
 
 ## 参考资料
 
@@ -209,15 +244,4 @@ pep-book/examples/pattern_matching_example.py
 - PEP 635: https://peps.python.org/pep-0635/
 - PEP 636: https://peps.python.org/pep-0636/
 - Python match statement: https://docs.python.org/3/reference/compound_stmts.html#the-match-statement
-
-## 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-某个分支是否真的围绕数据形状展开
-裸名字在 case 中是捕获还是常量引用
-映射模式是在做局部提取还是完整校验
-guard 是否让条件更清楚，而不是把分支写复杂
-普通 if 是否已经比 match 更直接
-```
+- 不可反驳的分支： https://docs.python.org/3.11/reference/compound_stmts.html#irrefutable-case-blocks

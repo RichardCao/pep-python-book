@@ -20,6 +20,7 @@ class MemoryFinder(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path, target=None):
         if fullname != MODULE_NAME:
             return None
+        print("find", fullname)
         return importlib.util.spec_from_loader(fullname, MemoryLoader())
 
 
@@ -29,6 +30,7 @@ def main() -> None:
     try:
         module = importlib.import_module(MODULE_NAME)
         print(f"{module.NAME}:{module.ORIGIN}")
+        print("cached", importlib.import_module(MODULE_NAME) is module)
     finally:
         sys.meta_path.remove(finder)
         sys.modules.pop(MODULE_NAME, None)

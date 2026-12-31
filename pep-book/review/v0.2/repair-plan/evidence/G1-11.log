@@ -1,0 +1,72 @@
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+W011 ((4, 6),)
+W011 ((9, 11),)
+W011 ((24, 26),)
+W011 ((31, 34),)
+W011 ((37, 40),)
+W011 ((57, 58),)
+W011 ((61, 63),)
+W011 ((75, 82),)
+run
+W011 ((88, 90),)
+W011 ((93, 93),)
+make log
+make retry
+wrap retry
+wrap log
+read
+W011 candidates SyntaxError; C11 second timeout propagated
+W012 ((17, 18),)
+W012 ((20, 20),)
+W012 ((22, 22),)
+W012 ((25, 25),)
+W012 ((29, 31),)
+Fred will be 51
+W012 ((44, 45),)
+W012 ((58, 60),)
+W012 ((63, 64),)
+average=2.50
+W012 ((68, 68),)
+W012 ((73, 73),)
+W012 ((76, 76),)
+W012 ((18, 18),)
+tuple fails unless wrapped; width=6 OK
+W013 ((45, 49),)
+W013 ((51, 52),)
+W013 ((56, 60),)
+W013 ((64, 68),)
+W013 ((14, 14),)
+W013 ((37, 37),)
+W013 ((39, 39),)
+W013 ((41, 41),)
+W013 ((72, 72),)
+x after 10
+W013 ((75, 75),)
+x after 42
+[] 'old'
+W014 ((4, 5),)
+(number, /, *, width=4)
+W014 ((16, 17),)
+(positional_only, /, positional_or_keyword, *, keyword_only)
+W014 ((76, 77),)
+(a, b, /, c, d, *, e, f)
+W014 ((26, 26),)
+W014 ((53, 53),)
+W014 ((31, 32), (34, 34))
+W014 ((36, 37), (34, 34))
+W014 ((40, 41), (43, 43))
+W014 ((59, 64),)
+W014 ((69, 71),)
+('card', {})
+('card', {'name': 'source'})
+len/range keyword, renamed keyword and subclass mismatch: TypeError
+W015 case 34 OK
+W015 case 38 OK
+W015 case 40 OK
+W015 case 43 OK
+W015 case 47 OK
+W015 case 49 OK
+W015 case 55 OK
+W015 case 59 OK
+W015 case 62 OK
+W015 case 65 OK

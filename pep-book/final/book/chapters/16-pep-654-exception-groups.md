@@ -1,12 +1,12 @@
-# 第 16 节 PEP 654：异常组与 except*
+# 第 16 章 PEP 654：异常组与 except*
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 654 引入 `ExceptionGroup` 和 `except*`，目标版本是 Python 3.11。
 
 它属于语言核心，也和并发模型关系很深。结构化并发需要同时传播多个任务失败，普通异常模型无法完整表达这种情况。
 
-B04 从异常组开始，然后转向 import 系统。看起来跳跃，其实都在讨论语言运行时如何把复杂现场结构化：这一节处理多个失败如何传播，后几节处理模块如何查找、加载和描述。
+本章先追踪几次失败怎样合并、拆分和继续传播。下一章转向模块导入，换一条运行时路径来追踪。
 
 ## 2. 资料卡
 
@@ -100,6 +100,31 @@ ExceptionGroup(
 
 这保留了错误树结构。
 
+### 剪去一片叶子
+
+```python
+try:
+    try:
+        raise ExceptionGroup("job", [
+            ValueError("bad id"),
+            ExceptionGroup("io", [OSError("disk"), ValueError("bad path")])
+        ])
+    except* ValueError as matched:
+        print(repr(matched))
+except ExceptionGroup as rest:
+    print(repr(rest))
+```
+
+把输出画成两棵树。匹配到的两片叶子分属两个层级。若只数 `len(matched.exceptions)`，恰巧也得到 2，容易误以为分组被摊平了。
+
+```text
+匹配：job → ValueError("bad id")
+          → io → ValueError("bad path")
+剩余：job → io → OSError("disk")
+```
+
+去掉外层捕获，剩余的组会继续传播。这里没有调度任务。`TaskGroup` 在一个任务发生非取消异常时通常会取消同伴；哪些任务来得及失败是另一个问题，不能按提交数量预言叶子数。
+
 ## 8. 禁止混用 except 和 except*
 
 同一个 `try` 中不能同时写 `except` 和 `except*`。
@@ -119,19 +144,23 @@ except* TypeError:
 
 ## 9. 控制流限制
 
-`except*` block 中禁止：
+看跳转的落点。若循环包着 `try`，在 `except*` 子句中用 `break` 或 `continue` 跳回外面的循环，会在编译时得到 `SyntaxError`。用 `return` 直接退出所在函数也一样，否则其余匹配组可能失去处理机会。
 
-```text
-return
-break
-continue
+反过来，下面的循环整个缩进在子句内，两次跳转都留在子句里：
+
+```python
+try:
+    raise ExceptionGroup("batch", [ValueError()])
+except* ValueError:
+    for attempt in range(2):
+        if attempt == 0:
+            continue
+        break
 ```
-
-原因来自独立异常的处理公平性。某个 handler 不能提前终止整个 `try`，让其他匹配组失去处理机会。
 
 ## 10. 和 asyncio.TaskGroup
 
-Python 3.11 的 `asyncio.TaskGroup` 会在多个任务失败时使用 exception group 传播错误。
+Python 3.11 的 `asyncio.TaskGroup` 会等待任务结束，通常把非取消异常组成 `ExceptionGroup` 或 `BaseExceptionGroup` 抛出。`KeyboardInterrupt` 和 `SystemExit` 例外：取消其余任务并等它们结束后，重新抛出原异常。
 
 调用者可以写：
 
@@ -180,19 +209,13 @@ Python 3.11+ 会执行 `ExceptionGroup` 和 `except*` 示例。更低版本只�
 
 评审时重点看 handler 是否按组处理，以及未匹配异常是否有清晰传播路径。
 
-## 13. 读完应能判断
+## 练习：两个坏路径
 
-读完这一节，我们应该能判断：
+把 `OSError` 换成第二个路径错误 `ValueError`。外层会打印空组吗？
 
-```text
-什么时候多个异常应该作为 ExceptionGroup 一起传播
-ExceptionGroup 和 BaseExceptionGroup 的边界在哪里
-except* handler 为什么拿到的是匹配后的异常组
-未匹配异常是否会继续传播
-同一个 try 中为什么不能混用 except 和 except*
-```
+对照答案：不会。三个叶子都被处理，没有剩余异常。匹配组的直接孩子仍只有两个，内层 `io` 有两个叶子。
 
-## 14. 参考资料
+## 参考资料
 
 - PEP 654: https://peps.python.org/pep-0654/
 - Python exception groups: https://docs.python.org/3/library/exceptions.html#exception-groups

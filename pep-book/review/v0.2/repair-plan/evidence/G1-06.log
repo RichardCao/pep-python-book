@@ -1,0 +1,42 @@
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+W006 ((19, 20),)
+ascii
+C06 warning lines [3, 2, 38, 40, 12] conflict TypeError
+W007 ((4, 7),)
+W007 ((24, 26), (28, 31))
+W007 ((34, 35),)
+W007 ((39, 41), (45, 47))
+W007 ((51, 58),)
+W007 ((61, 66),)
+W007 ((71, 75),)
+W007 ((83, 90),)
+1
+2
+W007 ((94, 98),)
+one
+W007 exhausted; callback, early break, counter, tree, fib OK
+W008 ((35, 39), (41, 44))
+0
+5
+12
+W008 ((49, 50),)
+W008 first send TypeError
+W008 ((73, 81),)
+not started
+ready
+retry
+release
+release
+W009 ((18, 22),)
+W009 ((26, 27),)
+W009 ((36, 42),)
+W009 ((48, 55),)
+still running
+W008 ((87, 94),)
+W009 ((62, 69),)
+C08/C09 W008/W009 file closed, ValueError propagated
+W010 ((21, 23),)
+W010 ((26, 27),)
+W010 ((67, 70),)
+W010 ((72, 77),)
+W010 outputs unchanged; 0, False, empty string forwarded, await/yield from hosts OK

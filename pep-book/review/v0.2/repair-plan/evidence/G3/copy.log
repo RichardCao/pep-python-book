@@ -1,0 +1,7 @@
+5 Read a card. True
+9 exit None / order / exit <class 'ValueError'> / discarded
+24 child A ['start', 'seen'] / parent B ['new'] / A / -
+32 PEP ParamSpec: 612 / PEP ParamSpec: 612
+38 ['1.2', '1.8'] / ['1.2', '1.8', '1.9rc1'] / [False, True]
+48 Ada: 007
+45 True

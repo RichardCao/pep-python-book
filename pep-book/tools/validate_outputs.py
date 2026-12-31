@@ -6,8 +6,10 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import shlex
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,6 +52,18 @@ def add(issues: list[Issue], severity: str, path: Path, message: str) -> None:
     issues.append(Issue(severity, path, message))
 
 
+def has_markdown_heading(text: str) -> bool:
+    block = re.search(r"(?m)^# /// script\n((?:#(?: .*)?\n)+?)# ///$", text)
+    if block:
+        try:
+            metadata = tomllib.loads("\n".join(line[2:] for line in block[1].splitlines()))
+        except tomllib.TOMLDecodeError:
+            return True
+        if metadata and metadata.keys() <= {"dependencies", "requires-python", "tool"}:
+            text = text[:block.start()] + text[block.end():]
+    return any(line.startswith("#") for line in text.splitlines())
+
+
 def validate_wechat_txt(path: Path, issues: list[Issue]) -> None:
     text = read_text(path)
     lines = text.splitlines()
@@ -62,7 +76,7 @@ def validate_wechat_txt(path: Path, issues: list[Issue]) -> None:
         add(issues, "error", path, "line 2 must start with 作者按：")
     if any(not line.strip() for line in lines):
         add(issues, "error", path, "wechat txt must not contain blank lines")
-    if any(line.startswith("#") for line in lines):
+    if has_markdown_heading(text):
         add(issues, "error", path, "wechat txt must not contain Markdown headings")
     if "```" in text:
         add(issues, "error", path, "wechat txt must not contain fenced code blocks")
@@ -88,11 +102,14 @@ def validate_book(path: Path, issues: list[Issue], strict_final: bool) -> None:
     if "python3 pep-book/examples" in text:
         add(issues, "error", path, "old example command remains: python3 pep-book/examples")
     if strict_final:
-        if "资料卡" not in text:
-            add(issues, "error", path, "book chapter missing 资料卡")
-        if "读完应能判断" not in text:
-            add(issues, "error", path, "book chapter missing 读完应能判断")
-        if "参考资料" not in text:
+        if not re.search(r"^## 练习：.+\n\n.+\n\n对照答案：\S.+", text, re.M):
+            add(issues, "error", path, "missing task or feedback")
+        if text.count("```") % 2:
+            add(issues, "error", path, "unclosed code fence")
+        for filename in re.findall(r"pep-book/examples/[a-zA-Z0-9_./-]+\.py\b", text):
+            if not (ROOT / filename).is_file():
+                add(issues, "error", path, f"missing example: {filename}")
+        if not re.search(r"^## 参考资料\n\n- .*https://", text, re.M):
             add(issues, "error", path, "book chapter missing 参考资料")
     for token in AI_HOTSPOTS:
         if token in text:
@@ -126,15 +143,13 @@ def run_example_commands(commands: list[tuple[Path, str]], issues: list[Issue]) 
         if cmd in seen:
             continue
         seen.add(cmd)
-        result = subprocess.run(
-            cmd,
-            cwd=ROOT,
-            shell=True,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=20,
-        )
+        try:
+            result = subprocess.run(
+                shlex.split(cmd), cwd=ROOT, text=True, capture_output=True, timeout=20,
+            )
+        except (subprocess.TimeoutExpired, OSError) as error:
+            add(issues, "error", path, f"cannot run {cmd}: {error}")
+            continue
         if result.returncode != 0:
             add(
                 issues,
@@ -216,10 +231,24 @@ def main() -> int:
                 validate_wechat_markdown(path, issues, args.strict_final)
             validate_dates(path, issues, args.review_date)
         for path in book_paths:
-            validate_book(path, issues, args.strict_final)
+            validate_book(path, issues, args.strict_final and args.scope == "final")
             validate_dates(path, issues, args.review_date)
 
-    validate_manifest(issues)
+    if args.scope == "final":
+        for directory, files in [("book", book_paths), ("wechat", wechat_paths)]:
+            numbers = [int(path.name.split("-")[0]) for path in files if path.name.split("-")[0].isdigit()]
+            if len(files) != 50 or numbers != list(range(1, 51)):
+                add(issues, "error", ROOT / "pep-book/final" / directory, "expected exactly units 1–50")
+        referenced = {
+            filename for path in book_paths
+            for filename in re.findall(r"^\.venv-3\.11/bin/python (pep-book/examples/[\w./-]+\.py)$",
+                                       read_text(path), re.M)
+        }
+        for script in (ROOT / "pep-book/examples").glob("*.py"):
+            if rel(script) not in referenced:
+                add(issues, "error", script, "missing example command in chapters")
+    elif args.scope in ('revised', 'both'):
+        validate_manifest(issues)
 
     if args.run_examples:
         if not DEFAULT_PYTHON.exists():

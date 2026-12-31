@@ -1,0 +1,113 @@
+C22 ['created', 'direct', 'waiting', 'scheduled']
+C22 ['created', 'scheduled', 'direct', 'waiting']
+C22 ['created', 'scheduled', 'direct', 'waiting']
+after break
+closed
+closed
+after block
+True
+True
+Wrong.close() missing 1 required positional argument: 'force'
+True
+C28 default accepted
+PEP ParamSpec: 612
+PEP ParamSpec: 612
+C32 no fixtures
+C10-1 def probe(EXPR)
+C10-6 def probe(child)
+C13-6 def probe(pattern, data)
+C17-4 def probe(fullname, loader)
+C15-5 def probe(value)
+C15-8 def probe(command)
+C15-10 def probe(items)
+C15-11 def probe(event)
+C15-12 Point + def probe(point)
+C15-14 def probe(point)
+C15-9 case inside match, ellipsis instrumented
+C15-13 case inside match, ellipsis instrumented
+C22-2 async def probe(fetch)
+C22-4 async def probe(resource)
+C22-5 async def probe(stream)
+C23-4 async def probe(agen)
+C23-6 async def probe(item, cleanup)
+C24-6 async def probe(request_id, current_id, app)
+running on Python 3.11
+PEP 695 source:
+def first[T](items: list[T]) -> T:
+    return items[0]
+
+
+class Box[T]:
+    def __init__(self, value: T) -> None:
+        self.value = value
+
+
+type Response[T] = dict[str, T] | list[T]
+expected SyntaxError before 3.12
+running on Python 3.12
+PEP 695 source:
+def first[T](items: list[T]) -> T:
+    return items[0]
+
+
+class Box[T]:
+    def __init__(self, value: T) -> None:
+        self.value = value
+
+
+type Response[T] = dict[str, T] | list[T]
+Box.value 42
+26 3.11     reveal_type(raw["x"])
+    return raw["x"] * 2 chapter26_bare.py:4: note: Revealed type is "Any"
+Success: no issues found in 1 source file
+26 3.11     return value * 2 chapter26_unchecked.py:5: error: Unsupported operand types for * ("object" and "int")  [operator]
+Found 1 error in 1 file (checked 1 source file)
+26 3.11     return value * 2 Success: no issues found in 1 source file
+30 3.11 label: Label = author Success: no issues found in 1 source file
+30 3.11 label: Label = author chapter30_mutable.py:8: error: Incompatible types in assignment (expression has type "Author", variable has type "Label")  [assignment]
+Found 1 error in 1 file (checked 1 source file)
+32 3.11 attach(read)(1) Success: no issues found in 1 source file
+32 3.11 attach(read)(number=1) chapter32_keyword.py:7: error: Unexpected keyword argument "number"  [call-arg]
+Found 1 error in 1 file (checked 1 source file)
+35 3.12 reveal_type(bounded(MyStr("a"))) chapter35_bounded.py:7: note: Revealed type is "chapter35_bounded.MyStr"
+Success: no issues found in 1 source file
+35 3.12 reveal_type(constrained(MyStr("a"))) chapter35_constrained.py:7: note: Revealed type is "str"
+Success: no issues found in 1 source file
+26 3.11 double(3) Success: no issues found in 1 source file
+26 3.11 double("3") chapter26_error.py:7: error: Argument 1 to "double" has incompatible type "str"; expected "int"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+27 3.11 count = 3 Success: no issues found in 1 source file
+27 3.11 count = "3" chapter27_error.py:2: error: Incompatible types in assignment (expression has type "str", variable has type "int")  [assignment]
+Found 1 error in 1 file (checked 1 source file)
+28 3.11 release(File()) Success: no issues found in 1 source file
+28 3.11 release(Wrong()) chapter28_error.py:14: error: Argument 1 to "release" has incompatible type "Wrong"; expected "Resource"  [arg-type]
+chapter28_error.py:14: note: Following member(s) of "Wrong" have conflicts:
+chapter28_error.py:14: note:     Expected:
+chapter28_error.py:14: note:         def close(self) -> None
+chapter28_error.py:14: note:     Got:
+chapter28_error.py:14: note:         def close(self, force: bool) -> None
+Found 1 error in 1 file (checked 1 source file)
+29 3.11 names: list[str] = ["Ada"] Success: no issues found in 1 source file
+29 3.11 names: list[str] = [3] chapter29_error.py:1: error: List item 0 has incompatible type "int"; expected "str"  [list-item]
+Found 1 error in 1 file (checked 1 source file)
+30 3.11 event: Click = {"type":"click", "x":2, "y":3} Success: no issues found in 1 source file
+30 3.11 event: Click = {"type":"click", "x":2} chapter30_error.py:6: error: Missing key "y" for TypedDict "Click"  [typeddict-item]
+Found 1 error in 1 file (checked 1 source file)
+31 3.11 event: int | str = "ok" Success: no issues found in 1 source file
+31 3.11 event: int | str = None chapter31_error.py:1: error: Incompatible types in assignment (expression has type "None", variable has type "int | str")  [assignment]
+Found 1 error in 1 file (checked 1 source file)
+32 3.11 trace(format_pep)(612, "ParamSpec") Success: no issues found in 1 source file
+32 3.11 trace(format_pep)("ParamSpec", 612) chapter32_error.py:14: error: Argument 1 has incompatible type "str"; expected "int"  [arg-type]
+chapter32_error.py:14: error: Argument 2 has incompatible type "int"; expected "str"  [arg-type]
+Found 2 errors in 1 file (checked 1 source file)
+33 3.11 draw(photo) Success: no issues found in 1 source file
+33 3.11 draw(stack) chapter33_error.py:12: error: Argument 1 to "draw" has incompatible type "Array[Batch, Height, Width]"; expected "Array[Height, Width]"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+33 3.11 draw(Array[Width, Height]()) chapter33_swap.py:12: error: Argument 1 to "draw" has incompatible type "Array[Width, Height]"; expected "Array[Height, Width]"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+34 3.11         return cls() Success: no issues found in 1 source file
+34 3.11         return Shape() chapter34_error.py:5: error: Incompatible return value type (got "Shape", expected "Self")  [return-value]
+Found 1 error in 1 file (checked 1 source file)
+35 3.12 number: int = first([3]) Success: no issues found in 1 source file
+35 3.12 number: int = first(["3"]) chapter35_error.py:3: error: Incompatible types in assignment (expression has type "str", variable has type "int")  [assignment]
+Found 1 error in 1 file (checked 1 source file)

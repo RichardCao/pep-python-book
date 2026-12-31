@@ -2,13 +2,13 @@ PEP 660：editable install 也走 wheel 协议
 作者按：editable install 看起来只是开发便利，背后其实是 frontend 和 backend 怎么分工。
 开发一个 Python 包时，常用命令是：
 python -m pip install -e .
-期望很简单：源码还在当前目录，改了 `.py` 文件后，导入方立刻看到变化。与此同时，依赖、入口点、元数据又要像普通安装一样可用。
+期望很简单：源码还在当前目录，改了 `.py` 文件后，新进程从源码树导入时能看到变化。与此同时，依赖、入口点、元数据又要像普通安装一样可用。
 PEP 660 解决的是现代 `pyproject.toml` 项目的 editable install。它是一份 Final 的 packaging PEP，标题里直接写明了 wheel based。
 PEP 517 当年把 editable install 留给后续 PEP。PEP 660 补上这块。
 editable 模式的承诺
 PEP 660 对 editable install 的用户预期写得很清楚。
-安装后，项目源码仍位于本地源码树。修改 Python 源码后，不需要重新安装就能生效。
-但有些变化仍需要重新安装：
+改动已映射的 Python 源文件，通常不必重装。但已经导入模块的长驻进程可能仍在用旧对象。
+以下改动可能需要重新安装或重新构建：
 新增依赖
 修改 entry points
 修改构建配置
@@ -33,7 +33,7 @@ editable 安装后的元数据应该和普通 wheel 安装保持一致。PEP 660
 今天怎么用
 用户侧仍然是：
 python -m pip install -e .
-项目侧要确认 backend 支持 PEP 660。现代 setuptools、hatchling、flit 等工具通常已经支持，但行为细节可能不同。
+项目侧先确认后端及所用版本支持 PEP 660。随书实验用 setuptools 84.2.1；换了后端，源码映射方式也可能改变。
 调试 editable install 时，重点看：
 backend 是否实现 build_editable
 入口点变化后是否重新安装
@@ -42,6 +42,7 @@ importlib.metadata 看到的版本是否符合预期
 配套示例可以模拟一个 backend 生成临时 editable wheel，并观察 `.pth` 和 `.dist-info` 怎么接上源码树。
 回到命令行
 PEP 660 让 editable install 进入 PEP 517/427 这条标准链路。backend 仍负责具体 editable 机制，frontend 通过临时 wheel 接收结果。下次 `pip install -e .` 没有按预期工作时，别只盯 pip；更该追的是 backend 如何把源码树映射进环境。
+随书实验中，修改源码后，新进程立即读到新值。改了命令名和依赖声明，还要再装一次。
 参考资料
 PEP 660: https://peps.python.org/pep-0660/
 PEP 517: https://peps.python.org/pep-0517/

@@ -1,14 +1,14 @@
-# 第 1 节 读 PEP 的方法
+# 第 1 章 读 PEP 的方法
 
-## 1. 本节位置
+## 1. 借来的是谁的文件？
 
-本书不把 PEP 当语法教程读。
+PEP 是 Python Enhancement Proposal（Python 增强提案）的缩写。读它，可以从一行让你拿不准的代码开始。
 
-语法教程负责回答“这段代码怎么写”。PEP 更适合回答另一组问题：这个特性为什么要进 Python？旧方案卡在哪里？哪些设计被否掉？留下来的规则牺牲了什么？
+同事写下 `with opened(path) as handle:`。你想知道，退出时 Python 会去找 `handle.__exit__` 吗？先别查文件对象有哪些方法。把 `opened(path)` 圈起来，再单独圈出 `handle`。两处有必要指向同一个对象吗？
 
-读者已经有 Python 基础时，PEP 的价值会变得明显。它不再是“官方补充材料”，而是一批带时间戳的设计记录。
+到 PEP 343 的 Motivation and Summary 搜 `auto_retry`。PEP 340 的块可能重试，写在里面的扣款也可能执行两次。让读者从块的外观判断它会不会循环，这是设计者放弃那条路的一个理由。再向下找 PEP 310：如果直接把表达式的结果交给变量，负责收尾的包装器就挡在文件前面。PEP 343 让包装器留下，把进入方法的返回值交出去。
 
-本节先给出一套读法。后面的语言特性、类型系统、打包规范和治理流程，都沿用这套读法。
+现在翻语言参考 The with statement，按步骤找两个动作：保存管理器的退出方法，把 `__enter__()` 的结果赋给目标。今天的规则回答了开头的问题。至于为什么值得让两个对象分开，刚才那段设计史更有用。第 9 章再用一次失败的赋值检验这两步。
 
 ## 2. PEP 和官方文档的分工
 
@@ -95,7 +95,7 @@ Python 的演进被大量生产代码牵制。读这一部分能理解为什么�
 
 ### 5.6 Rejected Ideas
 
-看被否掉的方案。
+找没有采用的方案。标题因文而异，比如 PEP 343 用 Rejected Options。第 24 章还会遇到列在这一栏却只写了延期的建议。
 
 这里很适合技术好奇心强的读者。失败方案会暴露边界：解析器不接受什么，用户心智不接受什么，生态迁移不接受什么。
 
@@ -119,33 +119,18 @@ Python-Version:
 
 这张卡片不替代原文，只做索引。后续写文章或查资料时，可以从卡片回到官方 PEP。
 
-示例：
+我的卡片：
 
-```text
-PEP: 343
-问题：try/finally 能做资源管理，但样板多，协议不统一。
-落地规则：with 语句，上下文管理器协议。
-工程影响：文件、锁、事务、临时目录都能暴露成统一资源协议。
-相关 PEP：342、377。
-```
+| PEP 343 · Final · Standards Track · 2.5 | 回查点 |
+| --- | --- |
+| 旧案 | Motivation and Summary：PEP 310 直接绑定管理器，340 的块可能循环 |
+| 选择 | 管理器保存清理责任，进入方法交出资源；主体不隐含循环 |
+| 反例 | 资源没有退出方法，也可以由包装器负责归还 |
+| 现行规则 | 语言参考 The with statement；异常处理见第 9 章 |
 
-## 7. 用 API 管理 PEP 索引
+## 7. 索引只负责带路
 
-PEP 官方提供 JSON API。系统学习时，建议先把索引拉到本地。
-
-```python
-import json
-from collections import Counter
-from urllib.request import urlopen
-
-peps = json.load(urlopen("https://peps.python.org/api/peps.json"))
-
-print("total", len(peps))
-print(Counter(pep["status"] for pep in peps.values()))
-print(Counter(pep["type"] for pep in peps.values()))
-```
-
-有了索引，就能按状态、类型、主题和版本安排阅读。PEP 数量会继续变化，所以这里的统计更适合做临时阅读地图，而不是当成固定事实写进笔记。
+要批量找同一主题时再打开 PEP JSON 索引，按编号取记录，核对状态和决议链接。条目数会变；把查询日和原文位置记在卡上，比记住总数有用。
 
 ## 8. 初始阅读路线
 
@@ -169,11 +154,11 @@ PEP 是 Python 的设计记录。读它时，要先看状态和类型，再看�
 
 本书后续不会把每篇 PEP 翻译一遍，而是围绕问题、取舍和工程后果来读。读者最好保留一点怀疑：每个进入 Python 的设计都解决了问题，也留下了代价。
 
-## 练习
+## 练习：追查一次看不见的循环
 
-1. 打开 PEP 343，只读页面顶部元数据、Motivation 和 Rejected Ideas，写一张阅读卡。
-2. 找一篇 Rejected PEP，记录它被拒的理由。不要评价对错，只写它暴露了哪类设计风险。
-3. 用 PEP API 统计所有 `typing` 主题 PEP，按状态分组。
+有人说“`with` 遇到异常可以自动重跑整个主体”。查 PEP 343 的 Motivation and Summary 和 Rejected Options，再查语言参考。哪份材料能支持这句话？
+
+对照答案：两处都不能证明今天有这种语义。重试例属于 PEP 340；现行协议允许退出方法抑制异常，执行会越过这个块。要再次执行，调用方可以显式写循环。
 
 ## 参考资料
 
@@ -183,23 +168,5 @@ PEP 是 Python 的设计记录。读它时，要先看状态和类型，再看�
 - PEP 257: https://peps.python.org/pep-0257/
 - PEP 387: https://peps.python.org/pep-0387/
 - PEP API: https://peps.python.org/api/peps.json
-
-## 10. 资料卡
-
-| 字段 | 内容 |
-| --- | --- |
-| 核心 PEP | PEP 1, PEP 8, PEP 13, PEP 20, PEP 257, PEP 343, PEP 387 |
-| 阅读类型 | 设计记录 / 工程判断 |
-| 当前规范入口 | 见参考资料与正文提示 |
-
-## 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-一篇 PEP 应该先按 Status 和 Type 采用哪种读法
-什么时候读 PEP，什么时候转去语言参考、库文档或 PyPA/Typing 规范
-Motivation、Rationale、Rejected Ideas 分别能回答什么问题
-怎样给一篇 PEP 留下可回查的阅读卡片
-哪些历史记录不能直接当作今天的操作手册
-```
+- PEP 343: https://peps.python.org/pep-0343/
+- The with statement: https://docs.python.org/3.11/reference/compound_stmts.html#the-with-statement

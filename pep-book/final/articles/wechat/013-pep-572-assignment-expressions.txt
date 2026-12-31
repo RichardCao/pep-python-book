@@ -10,7 +10,7 @@ Title: Assignment Expressions
 Status: Final
 Type: Standards Track
 Python-Version: 3.8
-语法：
+这是语法记号，不能单独当一条语句执行：
 NAME := expr
 它返回 `expr` 的值，同时把这个值绑定到 `NAME`。
 真实代码比玩具例子重要
@@ -18,9 +18,9 @@ PEP 572 特意讨论了真实代码。
 玩具例子容易被反驳：我不会这么写。
 过度复杂例子也容易被反驳：这太混乱。
 PEP 572 的论证里有一个观察：开发者有时会重复计算子表达式，只为了少写一行或少一层缩进。
-典型例子：
+典型例子。先 import re，令 pattern = re.compile("(a)")，输入 data 先用 "a"，再换 "b"：
 group = pattern.search(data).group(1) if pattern.search(data) else None
-这里 `pattern.search(data)` 调了两次。
+命中才会搜索两次，失配时只搜一次。
 用普通语句可以写清楚：
 match = pattern.search(data)
 group = match.group(1) if match else None
@@ -28,9 +28,12 @@ group = match.group(1) if match else None
 `:=` 给了一个局部复用点：
 if (match := pattern.search(data)) is not None:
     group = match.group(1)
+else:
+    group = None
+拿 `(a)` 连着搜 `a` 和 `b`，第二次得把 `group` 改回 `None`。省掉 `else`，上次的 `'a'` 就混进了这次的结果。
 它不是普通赋值的替代品
 PEP 572 很克制地限制了很多位置。
-比如顶层表达式语句不能直接写：
+例如设 x = 42、f = int。顶层表达式语句不能直接写：
 y := f(x)
 要写只能加括号：
 (y := f(x))
@@ -38,7 +41,7 @@ y := f(x)
 y = f(x)
 这条限制很有意思。PEP 572 并不是想让所有赋值都变成表达式。它只服务那些“表达式内部要复用值”的位置。
 常见场景：while 读取
-传统写法：
+设 file 是已打开的文件，process 负责处理每一块。传统写法：
 while True:
     chunk = file.read(8192)
     if not chunk:
@@ -49,14 +52,14 @@ while chunk := file.read(8192):
     process(chunk)
 这里 `chunk` 的生命周期和循环条件贴在一起。代码短了，也没有重复读取。
 这个场景比较适合 `:=`。
-常见场景：comprehension 过滤
+常见场景：comprehension 过滤。设 items 是输入序列，normalize 返回处理结果或 None。
 filtered = [
     value
     for item in items
     if (value := normalize(item)) is not None
 ]
 这里 `normalize(item)` 的结果既用于过滤，也用于输出。
-没有 `:=` 时，要么重复调用，要么把 comprehension 改成普通循环。
+不用 `:=`，也可以先用 map 做转换，再过滤结果。还有一种直接的办法是展开循环。
 普通循环可能更清楚：
 filtered = []
 for item in items:

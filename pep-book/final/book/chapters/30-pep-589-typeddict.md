@@ -1,6 +1,6 @@
-# 第 30 节 PEP 589：TypedDict
+# 第 30 章 PEP 589：TypedDict
 
-## 1. 本节问题
+## 1. 本章问题
 
 很多 JSON-like 字典不是随意的键值袋。它们有固定 key、每个 key 有自己的值类型，有些 key 还可能缺省。PEP 589 让这种形状能被类型检查器看见。
 
@@ -36,7 +36,6 @@ key 是否 required
 ```python
 from typing import TypedDict
 
-
 class Movie(TypedDict):
     name: str
     year: int
@@ -44,9 +43,10 @@ class Movie(TypedDict):
 
 ## 4. 类型检查
 
-类型检查器应拒绝：
+先建一个符合声明的字典。下面最后两行分别多写一个键、把年份改成字符串，类型检查器都应拒绝：
 
 ```python
+movie: Movie = {"name": "Blade Runner", "year": 1982}
 movie["director"] = "Ridley Scott"
 movie["year"] = "1982"
 ```
@@ -64,9 +64,40 @@ type(m)
 
 TypedDict 不能用于普通 `isinstance()`。
 
+### 找回那条坏掉的点击事件
+
+第 15 章中，`{"type": "click", "x": 2}` 走到了 `unknown`。现在假设业务方要区分“不认识的事件”和“已损坏的点击”。在可信代码里先写清承诺：
+
+```python
+from typing import TypedDict
+
+class Click(TypedDict):
+    type: str
+    x: int
+    y: int
+
+event: Click = {"type": "click", "x": 2}
+```
+
+mypy 在赋值处报 `typeddict-item`，指出少了 `y`。解释器照样造出字典，直到执行 `event["y"]` 才抛 `KeyError`。若调用者来自网络，错误不在源码里，没有检查器会预先读到那个包。
+
+让入口接收 `object`，成功时才造一个新字典。这里接受字典及其子类，忽略多余字段。坐标要求类型恰好是 `int`，所以 `0` 合格，`False` 和自定义 `int` 子类的实例都不合格。
+
+```python
+def parse_click(raw: object) -> Click:
+    if not isinstance(raw, dict) or raw.get("type") != "click":
+        raise ValueError("not a click")
+    left, top = raw.get("x"), raw.get("y")
+    if type(left) is not int or type(top) is not int:
+        raise ValueError("bad coordinates")
+    return {"type": "click", "x": left, "y": top}
+```
+
+现在缺键会在入口得到 `bad coordinates`。这是有意更改失败约定，不是 `TypedDict` 自动加上的保护。若要沿用旧接口对缺键抛 `KeyError` 的约定，就不能悄悄换成这套入口。
+
 ## 6. total
 
-默认所有 key required。
+下面几段分别试验，沿用 `TypedDict` 的导入。默认情况下，这里声明的两个键都必填。
 
 ```python
 class Movie(TypedDict):
@@ -84,11 +115,10 @@ class PartialMovie(TypedDict, total=False):
 
 PEP 589 时代通过 `total` 控制整组 key 的 required 状态。
 
-后续 typing 规范加入了更细粒度的 `Required` 和 `NotRequired`。例如：
+后续规范又加入 `Required` 和 `NotRequired`。在 Python 3.11 及以上，可直接从 `typing` 导入：
 
 ```python
 from typing import Required, TypedDict
-
 
 class MoviePatch(TypedDict, total=False):
     name: Required[str]
@@ -114,7 +144,9 @@ class BookBasedMovie(Movie):
 
 TypedDict 使用结构兼容。
 
-但 value type 是 invariant，因为字典可变。
+先看可写的必填项。假设来源的 `name` 是 `str`，目标的 `name` 是 `object`。若允许这样赋值，接手的人就能往原字典写入整数，破坏来源的约定。所以这里的值类型是不变的。
+
+若目标把同一项声明为 `name: ReadOnly[object]`，它只能读，来源的 `str` 就够用了。`ReadOnly` 在 Python 3.13 加入 `typing`；本书的 3.11 实验从 `typing_extensions` 导入。只读约束由检查器执行，并不会冻结字典。
 
 required 和 non-required key 之间也不能随便互换。
 
@@ -134,7 +166,7 @@ clear()
 
 这会破坏 TypedDict 的固定结构。
 
-当前 typing spec 对带 `extra_items` 的 TypedDict 还有更细的 `dict[str, VT]` 子类型例外。本节先保留日常工程判断：固定结构字典不要随便传给会任意改写普通 dict 的 API。
+当前 typing spec 对带 `extra_items` 的 TypedDict 还有更细的 `dict[str, VT]` 子类型例外。本章先保留日常工程判断：固定结构字典不要随便传给会任意改写普通 dict 的 API。
 
 ## 10. 示例
 
@@ -178,19 +210,13 @@ TypedDict 是静态结构描述，不替代运行时 schema 校验。
 
 PEP 589 是历史设计文档。TypedDict 的当前规范，包括 Required、NotRequired 等后续能力，应以 typing specs 和 Python `typing.TypedDict` 文档为准。
 
-## 12. 读完应能判断
+## 练习：两个看起来都像整数的值
 
-读完这一节，我们应该能判断：
+分别让完整事件的 `y` 等于 0 和 `False`，其余字段不变。入口如何处理？
 
-```text
-什么时候 dict 的 key 结构稳定到值得写 TypedDict
-TypedDict 为什么运行时仍然只是普通 dict
-total=False、Required、NotRequired 分别表达哪种 key 存在性
-为什么 TypedDict 不能随便当作 dict[str, T] 传递
-什么时候应该使用运行时 schema 校验而不是只靠 TypedDict
-```
+对照答案：0 保留，`False` 被拒。只写真假判断会误伤 0，只写 `isinstance(top, int)` 会接受布尔值。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 589: https://peps.python.org/pep-0589/
 - Typing TypedDict spec: https://typing.python.org/en/latest/spec/typeddict.html

@@ -1,4 +1,4 @@
-"""Inspect PEP 735 dependency groups and a tiny PEP 751 lock file."""
+"""Inspect PEP 735 dependency groups and selected PEP 751 fields."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ typing-test = [
 ]
 """
 
-PYLOCK = b"""
+PYLOCK_EXCERPT = b"""
 lock-version = "1.0"
 requires-python = ">=3.12"
 dependency-groups = ["typing-test"]
@@ -51,7 +51,15 @@ def main() -> None:
     for dependency in expand_group(groups, "typing-test"):
         print(f"  {dependency}")
 
-    lock = tomllib.loads(PYLOCK.decode("utf-8"))
+    try:
+        expand_group({"loop": [{"include-group": "loop"}]}, "loop")
+    except ValueError as error:
+        print(error)
+    else:
+        raise AssertionError("cycle accepted")
+
+    print("field excerpt only")
+    lock = tomllib.loads(PYLOCK_EXCERPT.decode("utf-8"))
     print(f"lock-version: {lock['lock-version']}")
     print(f"lock dependency groups: {', '.join(lock['dependency-groups'])}")
     print(f"locked package: {lock['packages'][0]['name']}=={lock['packages'][0]['version']}")

@@ -31,7 +31,8 @@ free-threading 给的是能力窗口，不是并发正确性的保证。并行�
 附：示例代码在 pep-book/examples/optional_gil_example.py。
 运行 .venv-3.11/bin/python pep-book/examples/optional_gil_example.py 后，重点看它如何检查当前解释器是否暴露 GIL 状态 API，并用线程跑一段 CPU 计算。
 这个示例不会把当前 `.venv-3.11` 切换成 free-threaded 构建，也不能证明 PEP 703 的性能收益；它只提醒我们：评估 PEP 703 时要先确认解释器构建和运行时 GIL 状态，再另行审查项目里的共享状态。
-截至 2026-07-13，PEP 703 解释的是设计路线；free-threading 的现行细节应以 Python 官方 HOWTO、C API 文档和 PEP 779 为准。Python 3.13 提供实验性 free-threaded 构建；Python 3.14 起进入官方支持但仍是可选构建，不是默认构建。
+截至 2026-12-30，PEP 703 解释的是设计路线；free-threading 的现行细节应以 Python 官方 HOWTO、C API 文档和 PEP 779 为准。Python 3.13 提供实验性 free-threaded 构建；Python 3.14 起进入官方支持但仍是可选构建，不是默认构建。
+另用同一个自由线程构建加 -X gil=1 对照。两次构建标志相同，实际 GIL 状态却不同。计时时固定四份工作，分别交给一个和两个线程。
 参考资料
 PEP 703: https://peps.python.org/pep-0703/
 PEP 779: https://peps.python.org/pep-0779/

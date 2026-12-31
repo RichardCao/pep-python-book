@@ -22,7 +22,7 @@ pep-book/book-meta/production-plan.md
 pep-book/final/book/full-book.md
 pep-book/final/book/full-book.html
 pep-book/final/book/full-book.pdf
-pep-book/final/reports/book-production-audit-2026-07-13.md
+pep-book/final/reports/revision-v0.2.md
 ```
 
 ## 2. 不变前提
@@ -46,7 +46,7 @@ pep-book/final/reports/book-production-audit-2026-07-13.md
 
 ```bash
 find pep-book/final/book/chapters -maxdepth 1 -name '*.md' | sort
-.venv-3.11/bin/python pep-book/tools/validate_outputs.py --scope final --strict-final --run-examples --review-date 2026-07-13
+.venv-3.11/bin/python pep-book/tools/validate_outputs.py --scope final --strict-final --run-examples --review-date 2026-12-30
 ```
 
 产物：
@@ -74,7 +74,7 @@ review-log.csv 中 50 个单元都有 final book path
 
 ### P1：元信息文件
 
-目的：把书名、作者、版本形态、版权提示、阅读对象和生产规则固定下来。
+目的：固定书名、作者、版本形态、阅读对象和生产规则。
 
 执行：
 
@@ -228,7 +228,7 @@ rg -n "^# |^## " pep-book/final/book/full-book.md
 优先使用项目环境已有工具
 如缺少转换工具，先记录依赖，再安装到当前 venv 或项目工具链
 从 full-book.md 生成 full-book.html
-从 full-book.html 或 full-book.md 生成 full-book.pdf
+从同一套 Markdown 源稿分段排印，合并生成 full-book.pdf
 ```
 
 产物：
@@ -270,7 +270,7 @@ test -s pep-book/final/book/full-book.pdf
 
 ```text
 pep-book/book-meta/cover-brief.md
-可选：pep-book/final/book/cover.png
+封面输入：pep-book/book-meta/peppython.png
 ```
 
 验收：
@@ -290,14 +290,14 @@ pep-book/book-meta/cover-brief.md
 执行：
 
 ```bash
-.venv-3.11/bin/python pep-book/tools/validate_outputs.py --scope final --strict-final --run-examples --review-date 2026-07-13
+.venv-3.11/bin/python pep-book/tools/validate_outputs.py --scope final --strict-final --run-examples --review-date 2026-12-30
 .venv-3.11/bin/python pep-book/tools/check_book_production.py
 ```
 
 产物：
 
 ```text
-pep-book/final/reports/book-production-audit-2026-07-13.md
+pep-book/final/reports/revision-v0.2.md
 ```
 
 验收：
@@ -342,7 +342,7 @@ full-book.md、full-book.html、full-book.pdf 齐全且非空
 最终验证 0 errors / 0 warnings
 未完成标记扫描无未解释命中
 anti-aistyle 风险扫描无未解释命中
-book-production-audit-2026-07-13.md 记录所有验证结果
+首轮记录见 revision-v0.2.md，第二轮记录见 pep-book/review/v0.2/repair-plan/evidence/summary.md
 ```
 
 ## 5. 下一步执行顺序

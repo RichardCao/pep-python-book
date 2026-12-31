@@ -1,6 +1,6 @@
-# 第 9 节 PEP 343：`with` 语句
+# 第 9 章 PEP 343：`with` 语句
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 343 的标题是 `The "with" Statement`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 2.5。
 
@@ -18,45 +18,58 @@ PEP 343 的标题是 `The "with" Statement`。它是 Final 状态的 Standards T
 
 Python 2.5 需要 `from __future__ import with_statement`。Python 2.6 起，`with` 和 `as` 成为常规关键字。
 
-## 3. 旧写法
+## 3. 交出文件，留下包装器
 
-典型 `try/finally`：
+用 `try/finally` 打开和关闭文件没有问题。麻烦在于每个调用者都要记得同一份归还约定。PEP 310 的早期设计把表达式的结果直接绑给变量；若它是包装器，调用者还得绕进去找文件。PEP 340 又允许块隐含循环，参看 PEP 343 的 `auto_retry()` 例。把一笔写操作放进去，光看主体就难以断言它只执行一次。
 
-```python
-f = open(path)
-try:
-    data = f.read()
-finally:
-    f.close()
-```
-
-它清楚，但在大量资源管理场景中重复。重复的骨架会让协议细节散落在各处。
-
-`with` 把进入和退出抽成协议：
+试着拆开这两件事。用内存文件代替磁盘文件，故意让包装器没有 `write` 方法。
 
 ```python
-with open(path) as f:
-    data = f.read()
+from io import StringIO
+
+class Loan:
+    def __init__(self, suppress=False, fail=False):
+        self.suppress = suppress
+        self.fail = fail
+
+    def __enter__(self):
+        if self.fail:
+            raise OSError("unavailable")
+        self.file = StringIO()
+        return self.file
+
+    def __exit__(self, kind, error, trace):
+        self.file.close()
+        print("exit", kind)
+        return self.suppress and kind is ValueError
+
+def record(loan, bad=False):
+    with loan as handle:
+        handle.write("order")
+        if bad:
+            raise ValueError("bad order")
+        return handle.getvalue()
+    return "discarded"
+
+print(record(Loan()))
+print(record(Loan(suppress=True), True))
 ```
 
-## 4. 语义翻译
+第一次先打印 `exit None`，再打印 `order`。返回表达式已经求值，函数还没交还控制权，文件就在这段时间里关上了。第二次退出方法认领了 `ValueError`，于是函数走到块外，返回 `discarded`。
 
-PEP 343 给出 `with EXPR as VAR` 的翻译思路：
+## 4. 沿出口找异常
 
-```python
-mgr = EXPR
-exit = type(mgr).__exit__
-value = type(mgr).__enter__(mgr)
-try:
-    VAR = value
-    BLOCK
-finally:
-    ...
+```text
+Loan → __enter__ 失败 → OSError 传出，不调本层 __exit__
+     → 成功交出文件 → 绑定目标 → 主体
+                         ↓ 失败    ↓ 异常
+                         └────────→ __exit__(类型, 值, 回溯)
+正常离开或 return ────────────────→ __exit__(None, None, None)
 ```
 
-关键点：`VAR` 接收的是 `__enter__()` 返回值，不一定是 `EXPR` 本身。
+再试 `record(Loan(fail=True))` 和 `record(Loan(), True)`，分别单独运行。前者没有退出日志；后者先打印异常类型，再向调用方抛出 `ValueError`。图中假定退出方法自身不抛错。若清理也失败，调用方还得面对新的异常。
 
-这让 context manager 可以是包装对象，而 `as` 暴露内部资源。
+把 `as handle` 换成 `as (left, right)`。这个空文件迭代不出两行，解包时就抛出 `ValueError`，主体一行也没执行。进入已经成功，仍由 `loan` 收到异常。若允许抑制，这次连错误的赋值也会被掩盖。
 
 ## 5. Context Management Protocol
 
@@ -78,7 +91,7 @@ def __exit__(self, exc_type, exc, traceback):
 
 ## 6. 异常吞掉
 
-如果 `__exit__()` 返回真值，异常会被吞掉。默认返回 `None`，异常会继续传播。
+异常退出时，`__exit__()` 返回真值会抑制异常。若方法没有显式返回值，就返回 `None`，异常会继续传播。
 
 这个设计允许 context manager 主动处理异常，但不会让吞异常成为默认行为。
 
@@ -98,6 +111,8 @@ PEP 343 还推动了生成器作为 context manager 模板的写法。
 标准库 `contextlib.contextmanager` 允许：
 
 ```python
+from contextlib import contextmanager
+
 @contextmanager
 def opened(path):
     f = open(path)
@@ -134,7 +149,7 @@ PEP 343 提到文件、锁、线程同步原语、decimal context 等都适合 c
 
 第一个示例手写 `__enter__` / `__exit__`。第二个示例使用 `contextlib.contextmanager`。
 
-两个示例都会在 `pep-book/examples/` 下写入演示输出文件，分别是 `context-output.txt` 和 `contextlib-output.txt`。它们只用于观察进入、退出和清理顺序。
+两个示例都在临时目录创建文件，打印结果后清理，不覆盖仓库里的文件。
 
 ## 10. 小结
 
@@ -142,28 +157,17 @@ PEP 343 把资源管理从惯用 `try/finally` 推成语言协议。
 
 它的重点不只是“自动 close”。它让进入、退出、异常处理和清理都有统一形状。这个协议后来成为 Python 管理临时运行时环境的主要方式。
 
-下一节会回到生成器本身。PEP 342 让生成器能支撑 `contextmanager`；PEP 380 则继续追问：复杂生成器拆成子生成器后，行为还能不能保持一致？
+下一章会回到生成器本身。PEP 342 让生成器能支撑 `contextmanager`；PEP 380 则继续追问：复杂生成器拆成子生成器后，行为还能不能保持一致？
 
-## 练习
+## 练习：事务回滚后还要报错吗？
 
-1. 写一个 context manager，进入时记录开始时间，退出时打印耗时。
-2. 写一个 `__exit__()` 返回 `True` 的例子，并说明为什么要吞异常。
-3. 用 `contextlib.contextmanager` 重写一个手写 context manager。
+把文件换成事务，进入方法交出游标。写入抛错时要求回滚，且上层必须知道失败。退出方法归谁，返回什么？
+
+对照答案：事务管理器持有提交和回滚的权限。收到异常时回滚，返回假值让原异常继续传播；正常退出才提交。若回滚本身失败，不能承诺上层仍只看到原异常。
 
 ## 参考资料
 
 - PEP 343: https://peps.python.org/pep-0343/
 - PEP 342: https://peps.python.org/pep-0342/
 - PEP 310: https://peps.python.org/pep-0310/
-
-## 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-with EXPR as VAR 中，VAR 绑定的是 __enter__() 的返回值还是 EXPR 本身
-__enter__() 成功后，哪些离开路径会调用 __exit__()
-__exit__() 返回真值为什么会吞掉异常
-什么时候应该手写类，什么时候适合 contextlib.contextmanager
-清理失败、异常吞掉和资源暴露边界在代码评审中该怎样检查
-```
+- 语言参考： https://docs.python.org/3.11/reference/compound_stmts.html#the-with-statement

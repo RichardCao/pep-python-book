@@ -1,6 +1,6 @@
-# 第 43 节 PEP 723：单文件脚本也能带依赖声明
+# 第 43 章 PEP 723：单文件脚本也能带依赖声明
 
-## 1. 本节位置
+## 1. 本章位置
 
 有些 Python 文件不会成长为包，也不会拥有完整项目目录。PEP 723 关心的就是这种脚本：它仍是单文件，但依赖和 Python 版本要求需要能被工具读懂。
 
@@ -22,7 +22,7 @@ PEP 页面说明现行规范在 PyPA 的 Inline script metadata 页面。
 
 ## 3. script 块
 
-格式：
+在脚本顶层从行首写 `#`。块内有内容的行，`#` 后至少留一个空格；只写 `#` 表示一行空内容。
 
 ```python
 # /// script
@@ -62,7 +62,7 @@ requires-python
 # ///
 ```
 
-同一类型出现多个块时，工具应报错。未知类型的块不应被读取。
+同一类型出现多个独立的块时，工具必须报错；没有结束的块要忽略，未标准化的块不能读取。
 
 ## 6. 使用边界
 
@@ -82,6 +82,22 @@ gist 或邮件分享的脚本
 需要发布的包
 复杂构建流程
 ```
+
+### 注释不会替你安装包
+
+第 39 章实验最后生成另一份小脚本：
+
+```python
+# /// script
+# dependencies = ["packaging==26.4"]
+# ///
+import packaging
+print(packaging.__version__)
+```
+
+用普通解释器加 `-S` 隔离掉常规站点路径，这次实验在导入时报 `ModuleNotFoundError`。本轮直接用工作区的 CPython 3.11.13 运行却打印 26.2：能找到模块，不等于满足声明的 26.4。用 uv 0.14.0 的 `run --offline --no-index --find-links` 指向本地 wheel 目录，工具读声明、准备环境，随后脚本打印 26.4。
+
+最后复制一份元数据块，用空行隔开，保留一份程序正文。uv 拒绝重复的 PEP 723 块，连导入语句都没跑到。排错时，先问失败的是读声明、准备依赖还是执行程序。
 
 ## 7. 示例
 
@@ -103,19 +119,13 @@ pep-book/examples/inline_script_metadata_example.py
 
 PEP 723 让单文件脚本可以携带机器可读依赖信息。它不要求把脚本改造成项目，也不规定 runner 必须如何安装依赖。工具生态可以在这个格式上提供环境创建、依赖安装、IDE 配置和安全扫描。
 
-## 9. 读完应能判断
+## 练习：删掉本地 wheel 后一定失败吗？
 
-读完这一节，我们应该能判断：
+工具曾成功跑过一次，离线重跑还能用旧环境或缓存。怎样做反证？
 
-```text
-一个 `.py` 文件什么时候适合内联脚本元数据
-`# /// script` 块为什么选择 TOML 而不是从 import 推断依赖
-`dependencies`、`requires-python` 和 `[tool]` 分别服务什么工具需求
-runner 自动安装依赖时，安全风险来自哪里
-什么时候脚本应该升级为 `pyproject.toml` 项目
-```
+对照答案：在没有缓存和现成依赖的隔离目录里重试，并保持禁止联网。声明仍能解析，缺少来源会在准备环境时暴露；重复块则更早失败。
 
-## 10. 参考资料
+## 参考资料
 
 - PEP 723: https://peps.python.org/pep-0723/
 - PyPA Inline script metadata: https://packaging.python.org/en/latest/specifications/inline-script-metadata/

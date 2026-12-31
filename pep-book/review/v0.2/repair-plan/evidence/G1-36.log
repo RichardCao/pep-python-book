@@ -1,0 +1,27 @@
+[] 3.11.13 True
+['-S'] 3.11.13 False
+[] 3.14.11 True
+['-S'] 3.14.11 True
+py3-none-any True
+cp312-cp312-win_amd64 False
+~=1.4 ['1.4', '1.4.5', '1.5']
+~=1.4.5 ['1.4.5']
+requests[security]>=2.31; python_version >= "3.11"
+requests[security,tests]==2.8.*,>=2.8.1; python_version < "3.12"
+pip @ https://github.com/pypa/pip/archive/main.zip
+some-lib<3,>=2.4
+backports.zoneinfo; python_version < "3.9"
+uvloop; sys_platform != "win32"
+invalid marker rejected
+39 8 dict_keys(['build-system'])
+39 16 dict_keys(['build-system'])
+39 42 dict_keys(['build-system'])
+39 46 dict_keys(['build-system'])
+40 13 dict_keys(['project'])
+40 25 dict_keys(['project'])
+40 43 dict_keys(['project'])
+40 50 dict_keys(['project'])
+40 56 dict_keys(['project'])
+40 62 dict_keys(['project'])
+40 65 dict_keys(['project'])
+Cannot declare ('project',) twice (at line 9, column 9)

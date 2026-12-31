@@ -16,7 +16,7 @@ Type: Standards Track
 Python-Version: 2.2
 Requires: PEP 234
 `Requires: PEP 234` 很重要。PEP 234 是 iterator 相关基础。生成器不是孤立特性，它直接接到 iterator protocol 上。
-调用生成器函数时，函数体不会立刻执行。你拿到的是 generator iterator。每次 `next()`，它才跑到下一个 `yield`。
+调用生成器函数时，函数体不会立刻执行。你拿到的是 generator iterator。每次 `next()` 才推进它，直到下一次产值、结束或抛出异常。
 回调为什么难受
 PEP 255 的 Motivation 里提到 `tokenize.py` 和 `tabnanny.py` 这类例子。
 生产者逐个发现 token。消费者要根据前后 token 维护自己的状态。用回调写，生产者代码可能还算自然，消费者这边就要把状态散落到闭包、对象字段或全局变量里。
@@ -30,12 +30,12 @@ def callback(item):
     seen.append(item)
     # 还要记住上一个 item、当前缩进、是否已经遇到目标 token
 调用栈被生产者控制，消费者只能把状态塞到外面。
-生成器把控制权换回来：
+如果把 producer 改成不接收回调、逐项 `yield` 的生成器函数，调用方就能这样写：
 for item in producer():
     ...
 消费者重新拿到普通的 `for`、`break`、局部变量和异常处理。
 一次性列表也不行
-另一个方案是生产者把所有结果先构造出来。
+下面两段是伪代码。假设 tokenize_all 一次构造完整列表，tokenize 逐项产出字符串。
 tokens = tokenize_all(source)
 for token in tokens:
     ...
@@ -67,7 +67,7 @@ def inorder(node):
 PEP 255 当年还没有 `yield from`，但它已经展示了递归生成器的好处：遍历状态留在调用栈和局部变量里，不必手动搬进对象字段。
 `yield` 改变了函数的调用语义
 PEP 255 做了一个很有争议的选择：继续使用 `def`。
-一个函数体里只要出现 `yield`，调用它时就不执行函数体，而是返回 generator iterator。
+普通 `def` 的函数体自身含有 `yield`，调用时就返回生成器迭代器，函数体留到推进时才执行。`async def` 里的 `yield` 则会产生异步生成器。
 def fib():
     a, b = 0, 1
     while True:

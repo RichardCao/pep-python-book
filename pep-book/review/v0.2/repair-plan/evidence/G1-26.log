@@ -1,0 +1,19 @@
+W026 ((28, 31),)
+IndexError list index out of range
+IndexError list index out of range
+W026 ((4, 6),)
+W027 ((36, 38), (52, 55))
+UnboundLocalError cannot access local variable 'x' where it is not associated with a value
+W027 ((58, 58),)
+W027 ((65, 66),)
+W027 ((62, 62),)
+NameError name 'MissingType' is not defined
+W028 ((18, 19), (21, 23), (26, 31))
+W028 ((49, 53), (55, 55), (59, 60))
+W029 ((32, 33),)
+W029 ((37, 37),)
+TypeError isinstance() argument 2 cannot be a parameterized generic
+W030 ((20, 23), (31, 32), (44, 46), (50, 53), (56, 57))
+<class 'dict'>
+TypeError TypedDict does not support instance and class checks
+runtime accepts missing required name: {}

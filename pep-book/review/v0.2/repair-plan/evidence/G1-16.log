@@ -1,0 +1,29 @@
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+W016 ((29, 32),)
+W016 ((37, 45),)
+(ValueError('bad value'),)
+(TypeError('bad type'),)
+W016 ((50, 56),)
+W016 ((61, 66),)
+cannot have both 'except' and 'except*' on the same 'try' (W016, line 5)
+ExceptionGroup('job', [ValueError('bad id'), ExceptionGroup('io', [ValueError('disk'), ValueError('bad path')])])
+W017 ((25, 26),)
+W018 ((31, 31),)
+[('spec', False), ('execute', True)]
+W018 ((31, 31),)
+[('spec', False), ('execute', True), ('spec', False), ('execute', True)]
+W018 ((19, 20), (22, 27))
+Tk imports OK
+W018 ((37, 38),)
+W019 ((30, 31),)
+_NamespacePath(['/tmp/tmpnlcnijpj/project1/acme/plugins', '/tmp/tmpnlcnijpj/project2/acme/plugins'])
+W019 ((43, 46),)
+relative names OK; namespace 2 -> 3
+W019 ((15, 16),)
+W020 ((15, 19), (36, 38), (50, 50))
+json
+$REPO/.local-python/python3.11/usr/lib64/python3.11/json/__init__.py
+<_frozen_importlib_external.SourceFileLoader object at 0x7f3458336910>
+json
+$REPO/.local-python/python3.11/usr/lib64/python3.11/json/__init__.py
+json package vs sys OK

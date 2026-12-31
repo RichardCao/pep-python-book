@@ -2,7 +2,7 @@
 
 ## 第一部分：读 PEP 之前
 
-这一部分先处理读法。PEP 不是普通教程，它同时包含历史、流程、规范、争议和被放弃的方案。读者先知道 PEP 怎么工作，再去看 Pythonic、代码风格、文档字符串和兼容性，后面读语法、类型和打包时会少很多误会。
+从一份代码评审开始。有人想把资源清理改成 with，顺手改掉一个参数名。先到 PEP 343 查语义，再沿 PEP 1 找到谁能作决定。到第 6 章，试着分别回答：哪几行只是风格，哪几行需要给旧用户留迁移期？假设一个函数有时自己打开文件，有时接手调用者传来的文件。两条路径都能读出相同内容，结束后却未必都该关掉文件。把你愿意向调用者作出的承诺写进文档，再回来看这次改动。
 
 - 第 1 章 读 PEP 的方法：`pep-book/final/book/chapters/01-how-to-read-a-pep.md`
 - 第 2 章 PEP 1：PEP 怎么工作：`pep-book/final/book/chapters/02-pep-1-purpose-and-guidelines.md`
@@ -13,14 +13,14 @@
 
 ## 第二部分：控制流与语言表达
 
-这一部分从生成器开始。Python 很多语言特性都在解决一个朴素问题：代码如何表达运行过程。生成器、上下文管理器、装饰器、字符串插值、赋值表达式、位置参数、模式匹配和异常组，看起来分散，背后都在调整“意图”和“控制流”的距离。
+只拿到第一个值就离开，谁还在等你？把生成器的暂停、关闭和资源的归还画在同一张纸上。后半程再把位置换到调用者一侧：交换两个装饰器、删掉一个键，会使哪些观察结果改变？把那条坏掉的点击事件留给第 30 章。试着给图上的每次暂停标出下一步动作：谁会再来取值，谁能发出关闭请求？如果处理过程中另一个任务也失败了，日志里该留下几条错误？最后这个问题会把你带到异常组。
 
 - 第 7 章 PEP 255：生成器让状态留在函数里：`pep-book/final/book/chapters/07-pep-255-simple-generators.md`
 - 第 8 章 PEP 342：生成器开始接收值和异常：`pep-book/final/book/chapters/08-pep-342-enhanced-generators.md`
 - 第 9 章 PEP 343：with 语句和清理协议：`pep-book/final/book/chapters/09-pep-343-with-statement.md`
 - 第 10 章 PEP 380：yield from 怎样拆生成器：`pep-book/final/book/chapters/10-pep-380-yield-from.md`
 - 第 11 章 PEP 318：装饰器把包装放回声明处：`pep-book/final/book/chapters/11-pep-318-decorators.md`
-- 第 12 章 PEP 498：f-string 为什么会赢：`pep-book/final/book/chapters/12-pep-498-f-strings.md`
+- 第 12 章 PEP 498：f-string 何时求值：`pep-book/final/book/chapters/12-pep-498-f-strings.md`
 - 第 13 章 PEP 572：海象表达式的争议和边界：`pep-book/final/book/chapters/13-pep-572-assignment-expressions.md`
 - 第 14 章 PEP 570：位置专用参数怎样保护 API：`pep-book/final/book/chapters/14-pep-570-positional-only.md`
 - 第 15 章 PEP 634/635/636：结构化模式匹配：`pep-book/final/book/chapters/15-pep-634-635-636-structural-pattern-matching.md`
@@ -28,7 +28,7 @@
 
 ## 第三部分：模块、导入与运行时
 
-这一部分转向 Python 程序运行起来之后的样子。模块如何被找到、被创建、被执行；字符串如何在内部表示；async 代码如何保存上下文；GIL 的变化会怎样影响并发直觉。这些主题不总是出现在业务代码里，却会决定工具、框架和库的边界。
+先跟着一个插件进包：换掉程序入口，添一个空文件，再故意中断初始化。弄清 Python 记住了哪些对象之后，换到异步任务和线程里，看同一个名字能指向几份状态。字符串和 GIL 两章则把镜头转向 CPython 为这些抽象付出的代价。可以把同一个实验做两遍。第一次在原进程里重试，第二次重启解释器。不一样的输出，常常比一次成功的导入更能说明问题。
 
 - 第 17 章 PEP 302：import hook 的旧入口：`pep-book/final/book/chapters/17-pep-302-import-hooks.md`
 - 第 18 章 PEP 328：绝对导入与相对导入：`pep-book/final/book/chapters/18-pep-328-absolute-relative-imports.md`
@@ -42,7 +42,7 @@
 
 ## 第四部分：类型系统的扩张
 
-Python 的类型系统不是一次设计完成的。它从类型提示开始，逐步加入变量注解、Protocol、内建泛型、TypedDict、Union 语法、ParamSpec、可变长泛型、Self 和新的类型参数语法。读这一部分时，要同时看语言、类型检查器和规范迁移。
+准备三份容易叫人误判的输入：缺一个键的点击事件、调换实参的函数调用、加了一根轴的图片。每次先记下检查器是否接受，再单独预测程序怎么执行。两列答案不同的地方，往往就是库作者需要补上一道检查的地方。再挑一个检查器放行的例子，删掉一处 `Any`，或把一项可写属性换成只读。观察诊断移到了哪一行。最后试试把新签名放到旧解释器里，看它是否有机会执行到那一行。
 
 - 第 26 章 PEP 484：类型提示：`pep-book/final/book/chapters/26-pep-484-type-hints.md`
 - 第 27 章 PEP 526：变量注解：`pep-book/final/book/chapters/27-pep-526-variable-annotations.md`
@@ -57,7 +57,7 @@ Python 的类型系统不是一次设计完成的。它从类型提示开始，�
 
 ## 第五部分：打包、构建与项目元数据
 
-打包主题容易让人烦躁，因为它不像语法那样马上可见。可是一个 Python 项目怎样声明环境、怎样构建 wheel、怎样写依赖、怎样暴露元数据、怎样做 editable install，都会影响库作者和使用者的日常体验。这一部分把这些规则放到同一张图里看。
+从一台机器上的两个 Python 开始。第 39 章运行一次完整实验，得到一个能安装的教学包 reading-card。第 37 章先教你拆它，后面再查应用依赖、命令入口和锁文件。读到每一次失败，先问：现在运行的是谁的代码，装包的目标又是哪一个环境？请把这次构建的日志留到第 44 章。到时候源码已经改了，命令也改了名字。再装一次锁文件指向的包，新进程会说 `first` 还是 `second`？答案就在最早那份构建记录里。
 
 - 第 36 章 PEP 405：venv 和项目环境：`pep-book/final/book/chapters/36-pep-405-venv.md`
 - 第 37 章 PEP 427：wheel 格式：`pep-book/final/book/chapters/37-pep-427-wheel.md`
@@ -71,16 +71,16 @@ Python 的类型系统不是一次设计完成的。它从类型提示开始，�
 
 ## 第六部分：发布节奏、治理与生态边界
 
-语言特性不会自己进入 Python。谁能做决定，版本怎样发布，兼容期如何安排，规范从 PEP 迁到哪里，这些机制会影响每个库、工具和项目。读完这一部分，再回头看前面的语法和打包章节，会更容易理解那些看似保守的决定。
+一个提案获准，一种语法发布，一个项目允许使用它。这三件事可以隔上好几年。沿两份落款不同的决议查权限，再替 reading-card 定一次最低版本，看看哪些选择需要向用户解释。假设开发机已升级，用户的服务器却还停在旧版本。你会先改测试矩阵，先改安装声明，还是先发迁移通知？把自己承诺过的支持期限写在发布日期旁边，就知道还缺哪些信息。
 
 - 第 45 章 PEP 13：Python 治理机制：`pep-book/final/book/chapters/45-pep-13-python-governance.md`
 - 第 46 章 PEP 602：年度发布周期：`pep-book/final/book/chapters/46-pep-602-annual-release-cycle.md`
 
 ## 第七部分：失败的 PEP 也值得读
 
-Accepted PEP 告诉我们 Python 选择了什么。Rejected、Withdrawn、Superseded PEP 会留下另一种材料：哪些想法被否掉，哪些方案后来换了形式，哪些问题在当时找不到合适的代价结构。本部分不追求补全失败列表，只练一种读法。
+第 1 章的阅读卡还缺一格：如果没有采用这个设计，原来的问题怎么办？区间、模板和数组的遭遇并不相同。最后把两份都想使用 @ 的提案并排读，试着写一条经得起原文核对的评审意见。尝试把评审拆成三栏：作者写了什么，决议能证明什么，你自己会怎样投票。若第二栏缺材料，宁可空着。再写出一个会让你改变投票的条件，看看它应当向谁求证。
 
 - 第 47 章 Rejected PEP 怎么读：`pep-book/final/book/chapters/47-rejected-peps-how-to-read.md`
 - 第 48 章 Superseded PEP 怎么读：`pep-book/final/book/chapters/48-superseded-peps-how-to-read.md`
 - 第 49 章 Withdrawn PEP 怎么读：`pep-book/final/book/chapters/49-withdrawn-peps-how-to-read.md`
-- 第 50 章 第一批失败语法方案复盘：`pep-book/final/book/chapters/50-first-rejected-syntax-peps-review.md`
+- 第 50 章 两次 @ 提案，四份设计评审：`pep-book/final/book/chapters/50-first-rejected-syntax-peps-review.md`

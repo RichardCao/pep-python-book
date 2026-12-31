@@ -1,13 +1,14 @@
 结构化模式匹配怎么读：match 把数据形状写进分支。
 作者按：先记住一个坑：case x 不是比较 x。这个小规则足够把 match/case 从 switch 的误会里拽出来。
 PEP 634/635/636：case x 为什么几乎什么都能匹配
-先看这段代码。
-match value:
-    case x:
-        return x
+先在 Python 3.10 或更新版本看这段代码。
+def echo(value):
+    match value:
+        case x:
+            return x
 如果我们把 match 当成 switch，很容易以为这里是在比较 value 和某个已有变量 x。
 实际不是。case x 是捕获模式。它的意思是：当前值匹配后，把它绑定到名字 x。
-所以这个分支几乎什么都能接住。
+裸名捕获没有守卫时只能排在最后。把守卫加给下一条分支仍会报语法错；加在捕获分支自己身上，条件不满足才有机会接着往下试。
 这个反直觉点，是理解 match/case 的入口。Python 加入的不是一套更花哨的 if/elif，也不是传统 switch。它加入的是一套“先看数据形状，再把里面的部分取出来”的模式语言。
 回到一个普通例子。
 def describe(event):
@@ -29,7 +30,7 @@ def describe(event):
 现在第一个 case 直接说：这是一个 click 事件，需要 x 和 y。第二个 case 说：这是一个 keypress 事件，需要 key。
 分支先画轮廓，再进入处理。
 这也解释了为什么裸名字默认是捕获。模式匹配要做的事，不只是判断，还要把匹配到的部分取出来。
-如果我们想表达“其他情况”，应该写下划线。
+后面单列的 case 都是片段，放进 match 块里读。要接住剩余情况而不绑定名字，就写下划线。
 case _:
     ...
 下划线告诉读者：这个值被接住了，但后面不会用。
@@ -38,7 +39,7 @@ case 0:
     ...
 case "quit":
     ...
-枚举或模块常量通常写成带点名称。
+假设 Color 是定义了 RED 的枚举。枚举或模块常量通常写成带点名称。
 case Color.RED:
     ...
 这样读代码的人不用猜 RED 是新名字还是已有常量。
@@ -54,7 +55,7 @@ PEP 634 又特意排除了 str、bytes、bytearray。字符串技术上像序列
 case {"name": name, "age": age}:
     ...
 它要求 name 和 age 存在，但不要求映射只有这两个键。match/case 不是 schema validator，它只是把当前分支关心的部分取出来。
-类模式把同样的想法放到对象上。
+类模式把同样的想法放到对象上。假设 Point 的实例有 x、y 两个属性，类里写了 __match_args__ = ("x", "y")。
 case Point(x, y):
     ...
 如果 Point 定义了 __match_args__，位置参数就能映射到对象属性。更显式的写法是：
@@ -75,6 +76,7 @@ PEP 634 是历史设计文档里的规则，PEP 635 是理由，PEP 636 是教�
 示例文件：pep-book/examples/pattern_matching_example.py
 运行命令：.venv-3.11/bin/python pep-book/examples/pattern_matching_example.py
 观察重点：映射、序列、类模式和 guard 分别把哪部分信息提前到了 case 行。
+试着只给点击事件传 type 和 x。原来的下标访问会抛 KeyError，映射模式找不到 y，会落到兜底分支。多一个无关的键倒不影响匹配。若业务要求拒收坏数据，得把缺键检查留下。
 参考资料
 PEP 634: https://peps.python.org/pep-0634/
 PEP 635: https://peps.python.org/pep-0635/

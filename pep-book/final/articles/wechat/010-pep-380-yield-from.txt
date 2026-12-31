@@ -1,6 +1,6 @@
 PEP 380：`yield from` 解决的是生成器重构
 作者按：`yield from` 最容易被低估成循环缩写。它处理的是生成器拆分后的行为保持。
-很多人第一次学 `yield from`，会把它理解成：
+很多人第一次学 `yield from`，会把它理解成生成器函数体里的一段循环：
 for x in iterable:
     yield x
 这个理解只对了一小半。
@@ -17,7 +17,7 @@ PEP 255 给了 `yield`。
 PEP 342 让生成器支持 `send()`、`throw()`、`close()`。
 PEP 380 处理这些能力带来的一个新问题：生成器逻辑怎么拆成子函数，还尽量保持原来的行为。
 只有产值时，循环能工作
-最简单的委托：
+假设 `inner()` 返回可迭代对象。先用普通循环转交它产出的值：
 def outer():
     for value in inner():
         yield value
@@ -28,23 +28,21 @@ def outer():
 这时它确实像语法糖。
 `send/throw/close` 让事情变复杂
 PEP 342 后，生成器不只会产值。
-外部可能对 delegating generator 调用：
+外部能对委托生成器做四种操作。下面只列操作，第一项实际写成 `next(reader)`，其余三项调用 reader 上的方法：
 next()
 send(value)
 throw(exc)
 close()
 如果 `outer()` 正在替 `inner()` 转发值，那么这些操作该落到谁身上？
-`send(value)` 应送进 `inner()` 的暂停点。
-`throw(exc)` 应打进 `inner()`。
-`close()` 应关闭 `inner()`。
+`send(None)` 推进一次。只要值不是 `None`，哪怕是 `0` 或空字符串，也会走子迭代器的 `send`。普通异常和退出信号也走不同的路。
 `inner()` 正常结束时，`outer()` 应继续跑。
 手写完整协议会很长。PEP 380 正是把这堆边界收进 `yield from`。
 `yield from` 的语义
 核心规则可以压成几条：
 子迭代器 yield 的值，直接传给 caller。
-若子迭代器支持 `send()`，caller send 进来的值会传给子迭代器；否则非 `None` 的 send 会报错。
-若子迭代器支持 `throw()`，caller throw 进来的异常会优先传给子迭代器；否则异常会继续抛出。
-关闭 delegating generator 时，子迭代器同样会被关闭。
+送入 `None` 等同于取下一项。发送其他值需要子迭代器实现 `send()`，否则报 `AttributeError`。
+普通异常优先交给子迭代器的 `throw()`；缺少该方法，就在外层委托点抛出。
+关闭外层或注入 `GeneratorExit` 时，若子迭代器有 `close()`，先调用它。退出信号不走普通异常的转发路线。
 子生成器 return 的值，成为 yield from 表达式的值。
 这就不只是少写循环。
 `yield from` 让外部 caller 和 subgenerator 之间建立一条通道。外层生成器暂时像透明管道。
@@ -87,9 +85,9 @@ PEP 380 还提到优化机会。
 今天写代码时，不一定要为了性能用 `yield from`。但这个动机说明，语言语法有时会为实现留优化入口。
 和 async/await 的关系
 `yield from` 后来在 `asyncio` 早期代码里很重要。`await` 出现前，基于生成器的 coroutine 会用 `yield from` 等待 Future 或子协程。
-今天你大概率写：
+在现代 `async def` 里，若 `coro()` 返回可等待对象，可以写：
 result = await coro()
-而不是：
+早期的普通生成器函数里，若 `coro()` 返回的是可委托的子生成器，才可能看到：
 result = yield from coro()
 但理解 `yield from`，有助于理解 Python 的 async 历史：`await` 不是凭空落下来的，它踩在生成器协议上。
 什么时候用

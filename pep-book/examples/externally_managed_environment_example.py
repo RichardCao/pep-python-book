@@ -31,6 +31,8 @@ def main() -> None:
             encoding="utf-8",
         )
         print(f"sample marker error: {parse_marker(marker)}")
+        for in_venv in (False, True):
+            print("in venv", in_venv, "blocked", not in_venv and marker.is_file())
 
 
 if __name__ == "__main__":

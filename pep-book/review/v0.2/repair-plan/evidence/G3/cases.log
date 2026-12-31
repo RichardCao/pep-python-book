@@ -1,0 +1,53 @@
+C05 None True False
+not started
+ready
+retry
+release
+C08 closed before first yield
+ready None
+[]
+ready 7
+count 2
+[]
+C10 'list_iterator' object has no attribute 'send'
+C10 ['next', 'next', 'send', 'throw', 'close']
+C11 2 sees old binding [True, True]
+C11 3 sees old binding [False, False]
+C12 30 0 ['compute', 'format']
+C12 30 1 ['compute']
+C12 30 2 []
+C12 10 0 ['compute', 'format']
+C12 10 1 ['compute', 'format']
+C12 10 2 ['compute', 'format']
+C13 2 a a 2
+C13 2 b None 1
+C13 3 a a 1
+C13 3 b None 1
+C13 removed else: old
+6 33 33
+C15 echo(0) = 0
+C16 return SyntaxError
+C16 continue SyntaxError
+C16 break SyntaxError
+C16 inner loop accepted; outer: 'break', 'continue' and 'return' cannot appear in an except* block
+find pep302_virtual
+find pep302_virtual
+C17/C18 memory: 1 1 1 (blocked) 2
+C18 built-in False
+C27 None List[int] AnnAssign
+C30 <class 'NoneType'> bad coordinates
+C30 {'type': 'click', 'x': 2, 'y': 0}
+C30 <class 'bool'> bad coordinates
+C30 <class '__main__.types_and_factories.<locals>.Coordinate'> bad coordinates
+C32 typing.Concatenate
+Circle 2.0 4.0
+C34 Circle 2.0 4.0
+Shape
+C38 1.0.0-alpha 1.0.0a0 1.0.0a0 None
+C38 1.0.0+build 1.0.0+build 1.0.0 build
+['1.2', '1.8']
+['1.2', '1.8', '1.9rc1']
+[False, True]
+Ada: 007
+C48 'number' Ada: $number
+C50 unsupported operand type(s) for @: 'list' and 'list'

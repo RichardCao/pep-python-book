@@ -19,7 +19,7 @@ typing-test = [
 ]
 每个组是一个列表。列表项可以是 PEP 508 依赖字符串，也可以是 include 表。
 include-group
-include 写法：
+要改写前面的 `typing-test`，用下面的定义替换原项，不要在同一表里再写一遍：
 typing-test = [
   { include-group = "typing" },
   { include-group = "test" },
@@ -34,23 +34,15 @@ PEP 751：pylock.toml
 PEP 751 定义锁文件。规范文件名是：
 pylock.toml
 pylock.<name>.toml
-文件格式是 TOML。基础字段包括：
+文件格式是 TOML。下面只是文件头节选，后面还需要包记录等信息：
 lock-version = "1.0"
 requires-python = ">=3.12"
 environments = ["sys_platform == 'linux'"]
 dependency-groups = ["test", "docs"]
 created-by = "some-locker"
-`lock-version` 必须存在。PEP 751 当前定义的初始版本是 `"1.0"`。
+`lock-version` 和 `created-by` 必须存在。PEP 751 定义的初始格式版本是 `"1.0"`。
 packages 记录安装结果
-锁文件会记录包：
-[[packages]]
-name = "requests"
-version = "2.32.3"
-[[packages.wheels]]
-name = "requests-2.32.3-py3-none-any.whl"
-url = "https://files.pythonhosted.org/..."
-[packages.wheels.hashes]
-sha256 = "..."
+查看工具生成的 [[packages]] 记录，先找文件来源与身份，再核对平台标签和真实散列。仅有名字和版本的节选不能拿来安装。
 这里开始进入可复现安装的细节：版本、wheel、URL、sdist、VCS、目录来源都可能进入锁文件；marker 描述安装条件，hash 用于完整性校验。
 今天怎么用
 依赖组适合写进项目源码：
@@ -61,7 +53,7 @@ docs = ["mkdocs"]
 一个简单心智模型：
 pyproject.toml：人写的意图
 pylock.toml：工具写的结果
-配套示例可以解析依赖组、展开 `include-group`，并读取一个极简 `pylock.toml`。
+配套示例可以解析依赖组、展开 `include-group`，检测循环，读取锁文件字段节选。真实的两包复装请看随书 packaging_lab.py。
 输入和输出
 PEP 735 把项目工作流依赖放进标准 `[dependency-groups]`。PEP 751 把解析后的安装结果放进标准 `pylock.toml`。前者偏人类可维护，后者偏机器可复现。判断一个依赖文件该手写还是该生成，先看它是在表达意图，还是在记录解析结果。
 参考资料

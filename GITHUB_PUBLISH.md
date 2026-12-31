@@ -1,59 +1,24 @@
 # GitHub 发布说明
 
-目标账号：
+仓库：[RichardCao/pep-python-book](https://github.com/RichardCao/pep-python-book)，默认分支为 `main`。发行标签使用 `v主版本.次版本.修订号`，PDF 附件统一命名为 `pep-python.pdf`。
 
-```text
-https://github.com/RichardCao
-```
+## v0.2.0
 
-建议仓库名：
+- [发行说明](https://github.com/RichardCao/pep-python-book/releases/tag/v0.2.0) · [PDF 下载](https://github.com/RichardCao/pep-python-book/releases/download/v0.2.0/pep-python.pdf)
+- [本次验收记录](pep-book/review/v0.2/repair-plan/evidence/summary.md) · [成品 SHA-256](pep-book/review/v0.2/repair-plan/evidence/G3/outputs.sha256)
+- 历史附件：[v0.1.0 PDF](https://github.com/RichardCao/pep-python-book/releases/download/v0.1.0/pep-python.pdf)
 
-```text
-pep-python-book
-```
+## 核对发布附件
 
-## 本地仓库
+在仓库根目录运行，需要已登录的 GitHub CLI：
 
 ```bash
-git init
-git branch -M main
-git add .
-git commit -m "Initial release"
+set -e
+download_dir=$(mktemp -d)
+gh release download v0.2.0 -p pep-python.pdf -D "$download_dir"
+git show v0.2.0:pep-book/final/book/full-book.pdf > "$download_dir/tag.pdf"
+cmp "$download_dir/tag.pdf" "$download_dir/pep-python.pdf"
+sha256sum "$download_dir/pep-python.pdf"
 ```
 
-## 创建远程仓库
-
-当前机器没有安装 `gh` 命令。可以任选一种方式发布。
-
-### 方式一：网页创建仓库
-
-1. 打开 `https://github.com/new`
-2. Owner 选择 `RichardCao`
-3. Repository name 填 `pep-python-book`
-4. 不要勾选自动生成 README、LICENSE 或 `.gitignore`
-5. 创建后运行：
-
-```bash
-git remote add origin git@github.com:RichardCao/pep-python-book.git
-git push -u origin main
-```
-
-如果使用 HTTPS：
-
-```bash
-git remote add origin https://github.com/RichardCao/pep-python-book.git
-git push -u origin main
-```
-
-HTTPS 推送时 GitHub 会要求使用 Personal Access Token，而不是账号密码。
-
-### 方式二：安装并登录 GitHub CLI
-
-```bash
-gh auth login
-gh repo create RichardCao/pep-python-book --public --source=. --remote=origin --push
-```
-
-## PDF
-
-`pep-book/final/book/full-book.pdf` 可以直接入库。后续如果 PDF 继续变大，建议放到 GitHub Release。
+后续发行前，先同步扉页、介绍稿和 README 的版本信息，按 [README](README.md) 重新构建并验收。获得发布授权后，从通过验收的提交创建新标签和 Release。重新下载附件并核对，保留旧标签与附件。

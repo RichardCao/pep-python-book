@@ -1,0 +1,60 @@
+before chapters 50 155933
+before wechat 50 126890
+before md 166774
+before 440 Counter({'python': 229, 'text': 141, 'bash': 53, 'toml': 16, 'ini': 1}) SyntaxError 36 [(10, 1), (10, 6), (12, 9), (13, 1), (13, 6), (13, 8), (15, 1), (15, 4), (15, 5), (15, 8), (15, 9), (15, 10), (15, 11), (15, 12), (15, 13), (15, 14), (16, 5), (17, 4), (22, 2), (22, 4), (22, 5), (23, 4), (23, 5), (23, 6), (24, 6), (27, 11), (27, 12), (35, 2), (35, 3), (35, 4), (35, 5), (35, 6), (35, 7), (35, 8), (35, 9), (35, 10)]
+after chapters 50 163033
+after wechat 50 131333
+after md 174405
+after 442 Counter({'python': 232, 'text': 140, 'bash': 53, 'toml': 16, 'ini': 1}) SyntaxError 35 [(10, 1), (10, 6), (12, 9), (13, 1), (13, 6), (13, 8), (15, 4), (15, 5), (15, 8), (15, 9), (15, 10), (15, 11), (15, 12), (15, 13), (15, 14), (16, 5), (17, 4), (22, 2), (22, 4), (22, 5), (23, 4), (23, 5), (23, 6), (24, 6), (27, 11), (27, 12), (35, 2), (35, 3), (35, 4), (35, 5), (35, 6), (35, 7), (35, 8), (35, 9), (35, 10)]
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)] $REPO/.venv-3.11/bin/python
+pip 26.1.2
+packaging 26.2
+pymupdf 1.28.0
+pypdf 6.14.2
+reportlab 5.0.0
+pillow 12.3.0
+commands 77 44
+pep-book/examples/assignment_expression_example.py 0 572 -> Assignment Expressions / 570 -> Python Positional-Only Parameters
+pep-book/examples/async_await_example.py 0 alpha:done / beta:done
+pep-book/examples/async_generator_example.py 0 closed / odds [1, 3] / first 0 / closed
+pep-book/examples/build_backend_pyproject_example.py 0 build-system requires: /   setuptools>=68 /   wheel / backend module: setuptools.build_meta / backend object: <module>
+pep-book/examples/builtin_generics_example.py 0 True / <class 'list'> / (<class 'str'>,) / TypeError
+pep-book/examples/context_manager_example.py 0 PEP 343 introduced the with statement.
+pep-book/examples/contextlib_contextmanager_example.py 0 opened / inside / closed
+pep-book/examples/contextvars_example.py 0 req-a req-a / req-b req-b / cleared
+pep-book/examples/decorator_example.py 0 PEP 318 / call render_title / PEP 318
+pep-book/examples/dependency_groups_lock_file_example.py 0 expanded typing-test: /   mypy /   types-requests /   pytest /   coverage /   useful-types / cyclic include: loop -> loop / field excerpt only / lock-version: 1.0 / lock dependency groups: typing-test / locked package: pytest==8.3.0
+pep-book/examples/deprecation_warning_example.py 0 old format / new format
+pep-book/examples/docstring_conventions_example.py 0 Store a compact reading card for one PEP. / Return the display label used in article drafts. / PEP 257: Docstring Conventions [Active]
+pep-book/examples/editable_install_hooks_example.py 0 editable wheel: demo_pkg-0.1.0-py3-none-any.whl /   demo_pkg_editable.pth /   demo_pkg-0.1.0.dist-info/METADATA /   demo_pkg-0.1.0.dist-info/WHEEL /   demo_pkg-0.1.0.dist-info/RECORD / pth content: / $REPO/src
+pep-book/examples/enhanced_generator_example.py 0 0 / 5 / 12
+pep-book/examples/exception_group_example.py 0 value errors: 2 / type errors: 1
+pep-book/examples/externally_managed_environment_example.py 0 stdlib: $REPO/.local-python/python3.11/usr/lib64/python3.11 / in venv: True / system marker path would be: $REPO/.local-python/python3.11/usr/lib64/python3.11/EXTERNALLY-MANAGED / sample m
+pep-book/examples/f_string_example.py 0 PEP 498 / PEP 498: Literal String Interpolation / created=2015-08-01 / debug: pep.number=498
+pep-book/examples/import_hook_example.py 0 find pep302_virtual / PEP 302:memory / cached True
+pep-book/examples/inline_script_metadata_example.py 0 requires-python: >=3.11 / dependencies: /   requests<3 /   rich
+pep-book/examples/modulespec_example.py 0 json / True / registered True / registered True / after failure False True / pep451_virtual / memory / from spec
+pep-book/examples/namespace_package_example.py 0 regular False first project1 / file True None / portions 2 / alpha True / beta True / regular False first project2 / file True None / portions 2 / alpha True / beta True / regular True first project1 / file True /tmp/tmp9u3oqy9c/project1/ac
+pep-book/examples/optional_gil_example.py 0 3.11.13 / Py_GIL_DISABLED None / gil status api unavailable / workers 1 seconds [0.1019, 0.0962, 0.0936] / workers 2 seconds [0.1157, 0.1206, 0.1179]
+pep-book/examples/paramspec_example.py 0 call format_pep / PEP 612: ParamSpec / format_pep / {'func': typing.Callable[~P, ~R], 'return': typing.Callable[~P, ~R]}
+pep-book/examples/pattern_matching_example.py 0 mapping click at (12, 8) / sequence move to (3, 4) / origin click / diagonal click at 5 / quit / point at (2, 9) / unknown event
+pep-book/examples/pep8_import_layout_example.py 0 2
+pep-book/examples/positional_only_example.py 0 pep-0570 / TypeError
+pep-book/examples/project_metadata_example.py 0 name: demo-pkg / version: 0.1.0 / requires-python: >=3.11 / dependencies: /   requests>=2.31,<3 /   typing-extensions; python_version < '3.12' / optional dependencies: /   dev: pytest>=8, ruff>=0.5 /   docs: mkdocs>=1.6 / scripts: /   demo
+pep-book/examples/protocol_example.py 0 connection closed / True / cache closed / True
+pep-book/examples/relative_import_example.py 0 __main__ None $REPO/pep-book/examples/pep_328_demo / ImportError: attempted relative import with no known parent package / __main__ pep_328_demo $REPO/pep-book/examples / PEP 328: absolute
+pep-book/examples/self_type_example.py 0 Circle / 3.0 / 4.0 / {'scale': <class 'float'>, 'return': typing.Self}
+pep-book/examples/simple_generator_example.py 0 A B C D E
+pep-book/examples/type_hints_example.py 0 typing / 6 / PEP 484 / {'items': typing.Sequence[~T], 'return': ~T}
+pep-book/examples/type_parameter_syntax_example.py 0 running on Python 3.11 / PEP 695 source: / def first[T](items: list[T]) -> T: /     return items[0] /  /  / class Box[T]: /     def __init__(self, value: T) -> None: /         self.value = value /  /  / type Response[T] = dict[str, T] | lis
+pep-book/examples/typeddict_example.py 0 <class 'dict'> / {'name': <class 'str'>, 'year': <class 'int'>} / Blade Runner (1982) / {'year': 2015}
+pep-book/examples/typing_protocol_example.py 0 connection closed / cache closed
+pep-book/examples/unicode_representation_example.py 0 pep len= 3 max=U+0070 size= 52 / cafe len= 4 max=U+0066 size= 53 / café len= 4 max=U+00E9 size= 77 / 汉字 len= 2 max=U+6C49 size= 78 / 🐍 len= 1 max=U+1F40D size= 80
+pep-book/examples/union_types_example.py 0 True / True / True / TypeError / 604
+pep-book/examples/variable_annotations_example.py 0 {'module_count': <class 'int'>, 'module_name': <class 'str'>} / {'captain': <class 'str'>, 'damage': <class 'int'>, 'stats': typing.ClassVar[dict[str, int]]} / unbound local
+pep-book/examples/variadic_generics_example.py 0 Array 1 (<class 'int'>,) / Array 2 (<class 'int'>, <class 'int'>) / Array 3 (<class 'int'>, <class 'int'>, <class 'int'>)
+pep-book/examples/venv_layout_example.py 0 executable: $REPO/.venv-3.11/bin/python / sys.prefix: $REPO/.venv-3.11 / sys.base_prefix: $REPO/.local-python/python3.11/usr / in venv: True / pyvenv.cfg: $HOME
+pep-book/examples/version_dependency_specifier_example.py 0 PEP 440 ordering: /   1.2rc1 /   1.2 /   1.2.post1 /   1.10 /  / Specifier >=1.2,<2: /   1.1: False /   1.2: True /   1.8: True /   2.0: False /  / PEP 508 requirement: /   name: requests /   extras: ['security'] /   specifier: >=2.31 /   m
+pep-book/examples/wheel_inspection_example.py 0 wheel: demo_pkg-0.1.0-py3-none-any.whl /   demo_pkg/__init__.py /   demo_pkg-0.1.0.dist-info/METADATA /   demo_pkg-0.1.0.dist-info/WHEEL /   demo_pkg-0.1.0.dist-info/RECORD /  / WHEEL metadata: / Wheel-Version: 1.0 / Generator: pep-book-exa
+pep-book/examples/yield_from_example.py 0 [PEP 255] / - yield / - generator iterator / [PEP 342] / - send / - throw / - close / items=5
+43 example programs

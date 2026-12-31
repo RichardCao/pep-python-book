@@ -1,0 +1,288 @@
+Checked files: 100
+Errors: 0
+Warnings: 0
+no source changes
+detected expected exactly units
+detected missing example
+detected missing task or feedback
+detected missing task or feedback
+detected missing 参考资料
+
+second edition: v0.2-test 修订候选版 / 2026-12-29
+usage: pep8_import_layout_example.py [-h] [--live] [output]
+pep8_import_layout_example.py: error: PEP index unavailable: simulated timeout
+
+assignment_expression_example.py
+572 -> Assignment Expressions
+570 -> Python Positional-Only Parameters
+async_await_example.py
+alpha:done
+beta:done
+async_generator_example.py
+closed
+odds [1, 3]
+first 0
+closed
+build_backend_pyproject_example.py
+build-system requires:
+  setuptools>=68
+  wheel
+backend module: setuptools.build_meta
+backend object: <module>
+builtin_generics_example.py
+True
+<class 'list'>
+(<class 'str'>,)
+TypeError
+context_manager_example.py
+PEP 343 introduced the with statement.
+contextlib_contextmanager_example.py
+opened
+inside
+closed
+contextvars_example.py
+req-a req-a
+req-b req-b
+cleared
+decorator_example.py
+PEP 318
+call render_title
+PEP 318
+dependency_groups_lock_file_example.py
+expanded typing-test:
+  mypy
+  types-requests
+  pytest
+  coverage
+  useful-types
+cyclic include: loop -> loop
+field excerpt only
+lock-version: 1.0
+lock dependency groups: typing-test
+locked package: pytest==8.3.0
+deprecation_warning_example.py
+old format
+new format
+<repo>/pep-book/examples/deprecation_warning_example.py:19: DeprecationWarning: old_reader() is deprecated; use read_pep_card() instead
+  print(old_reader())
+docstring_conventions_example.py
+Store a compact reading card for one PEP.
+Return the display label used in article drafts.
+PEP 257: Docstring Conventions [Active]
+editable_install_hooks_example.py
+editable wheel: demo_pkg-0.1.0-py3-none-any.whl
+  demo_pkg_editable.pth
+  demo_pkg-0.1.0.dist-info/METADATA
+  demo_pkg-0.1.0.dist-info/WHEEL
+  demo_pkg-0.1.0.dist-info/RECORD
+pth content:
+<repo>/src
+enhanced_generator_example.py
+0
+5
+12
+exception_group_example.py
+value errors: 2
+type errors: 1
+externally_managed_environment_example.py
+stdlib: <work>/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11
+in venv: True
+system marker path would be: <work>/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/EXTERNALLY-MANAGED
+sample marker error: Use a virtual environment for project dependencies.
+in venv False blocked True
+in venv True blocked False
+f_string_example.py
+PEP 498
+PEP 498: Literal String Interpolation
+created=2015-08-01
+debug: pep.number=498
+import_hook_example.py
+find pep302_virtual
+PEP 302:memory
+cached True
+inline_script_metadata_example.py
+requires-python: >=3.11
+dependencies:
+  requests<3
+  rich
+modulespec_example.py
+json
+True
+registered True
+registered True
+after failure False True
+pep451_virtual
+memory
+from spec
+namespace_package_example.py
+regular False first project1
+portions 2
+alpha True
+beta True
+regular False first project2
+portions 2
+alpha True
+beta True
+regular True first project1
+portions 1
+alpha True
+beta False
+regular True first project2
+portions 1
+alpha True
+beta False
+optional_gil_example.py
+3.11.18
+Py_GIL_DISABLED None
+gil status api unavailable
+workers 1 seconds [0.1863, 0.1828, 0.181]
+workers 2 seconds [0.2542, 0.2444, 0.2512]
+paramspec_example.py
+call format_pep
+PEP 612: ParamSpec
+format_pep
+{'func': typing.Callable[~P, ~R], 'return': typing.Callable[~P, ~R]}
+pattern_matching_example.py
+mapping click at (12, 8)
+sequence move to (3, 4)
+origin click
+diagonal click at 5
+quit
+point at (2, 9)
+unknown event
+pep8_import_layout_example.py
+2
+positional_only_example.py
+pep-0570
+TypeError
+project_metadata_example.py
+name: demo-pkg
+version: 0.1.0
+requires-python: >=3.11
+dependencies:
+  requests>=2.31,<3
+  typing-extensions; python_version < '3.12'
+optional dependencies:
+  dev: pytest>=8, ruff>=0.5
+  docs: mkdocs>=1.6
+scripts:
+  demo -> demo_pkg.cli:main
+protocol_example.py
+connection closed
+True
+cache closed
+True
+relative_import_example.py
+__main__ None <repo>/pep-book/examples/pep_328_demo
+ImportError: attempted relative import with no known parent package
+__main__ pep_328_demo <repo>/pep-book/examples
+PEP 328: absolute and relative imports
+self_type_example.py
+Circle
+3.0
+4.0
+{'scale': <class 'float'>, 'return': typing.Self}
+simple_generator_example.py
+A B C D E
+type_hints_example.py
+typing
+6
+PEP 484
+{'items': typing.Sequence[~T], 'return': ~T}
+type_parameter_syntax_example.py
+running on Python 3.11
+PEP 695 source:
+def first[T](items: list[T]) -> T:
+    return items[0]
+
+
+class Box[T]:
+    def __init__(self, value: T) -> None:
+        self.value = value
+
+
+type Response[T] = dict[str, T] | list[T]
+expected SyntaxError before 3.12
+typeddict_example.py
+<class 'dict'>
+{'name': <class 'str'>, 'year': <class 'int'>}
+Blade Runner (1982)
+{'year': 2015}
+typing_protocol_example.py
+connection closed
+cache closed
+unicode_representation_example.py
+pep len= 3 max=U+0070 size= 52
+cafe len= 4 max=U+0066 size= 53
+café len= 4 max=U+00E9 size= 77
+汉字 len= 2 max=U+6C49 size= 78
+🐍 len= 1 max=U+1F40D size= 80
+union_types_example.py
+True
+True
+True
+TypeError
+604
+variable_annotations_example.py
+{'module_count': <class 'int'>, 'module_name': <class 'str'>}
+{'captain': <class 'str'>, 'damage': <class 'int'>, 'stats': typing.ClassVar[dict[str, int]]}
+unbound local
+variadic_generics_example.py
+Array 1 (<class 'int'>,)
+Array 2 (<class 'int'>, <class 'int'>)
+Array 3 (<class 'int'>, <class 'int'>, <class 'int'>)
+venv_layout_example.py
+executable: <repo>/.venv-3.11/bin/python
+sys.prefix: <repo>/.venv-3.11
+sys.base_prefix: <work>/python/cpython-3.11.18-linux-x86_64-gnu
+in venv: True
+pyvenv.cfg: <repo>/.venv-3.11/pyvenv.cfg
+  home = <work>/python/cpython-3.11-linux-x86_64-gnu/bin
+  include-system-site-packages = false
+  version = 3.11.18
+version_dependency_specifier_example.py
+PEP 440 ordering:
+  1.2rc1
+  1.2
+  1.2.post1
+  1.10
+
+Specifier >=1.2,<2:
+  1.1: False
+  1.2: True
+  1.8: True
+  2.0: False
+
+PEP 508 requirement:
+  name: requests
+  extras: ['security']
+  specifier: >=2.31
+  marker: python_version >= "3.11"
+  marker result: True
+wheel_inspection_example.py
+wheel: demo_pkg-0.1.0-py3-none-any.whl
+  demo_pkg/__init__.py
+  demo_pkg-0.1.0.dist-info/METADATA
+  demo_pkg-0.1.0.dist-info/WHEEL
+  demo_pkg-0.1.0.dist-info/RECORD
+
+WHEEL metadata:
+Wheel-Version: 1.0
+Generator: pep-book-example
+Root-Is-Purelib: true
+Tag: py3-none-any
+
+RECORD:
+demo_pkg/__init__.py,sha256=kUR5RAFc7HCeiqdlX36dZOHkUI5wI6V_43RpEcD8b-0,22
+demo_pkg-0.1.0.dist-info/METADATA,sha256=iFk8EbWVW3f_vZiP9EhqDFtfQ94nz3SsdkDRXGoj2bE,52
+demo_pkg-0.1.0.dist-info/WHEEL,sha256=PeypJkIC0VYPgA4W6C3_0aHVlHf1PUNIYN3vIlouWQA,87
+demo_pkg-0.1.0.dist-info/RECORD,,
+yield_from_example.py
+[PEP 255]
+- yield
+- generator iterator
+[PEP 342]
+- send
+- throw
+- close
+items=5

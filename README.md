@@ -15,11 +15,11 @@
 
 ## 成品入口
 
-PDF 下载：
+[下载 v0.2.0 PDF](https://github.com/RichardCao/pep-python-book/releases/download/v0.2.0/pep-python.pdf) · [HTML](pep-book/final/book/full-book.html) · [Markdown](pep-book/final/book/full-book.md) · [发行说明](https://github.com/RichardCao/pep-python-book/releases/tag/v0.2.0)
 
-```text
-https://github.com/RichardCao/pep-python-book/releases/latest/download/full-book.pdf
-```
+v0.2.0（2026-12-31）共 7 部 50 章、253 页，配套 50 篇文章。新版补充了反例、练习和对照实验，重点修订了导入、异步、类型系统与打包章节。详见[第二轮修订与复验记录](pep-book/review/v0.2/repair-plan/evidence/summary.md)。
+
+历史版本：[v0.1.0 PDF](https://github.com/RichardCao/pep-python-book/releases/download/v0.1.0/pep-python.pdf)。
 
 ```text
 pep-book/final/articles/wechat/       公众号文章
@@ -54,10 +54,28 @@ python3.11 -m venv .venv-3.11
 
 ```bash
 .venv-3.11/bin/python pep-book/tools/check_book_production.py
-.venv-3.11/bin/python pep-book/tools/validate_outputs.py --scope final --strict-final --run-examples --review-date 2026-07-13
+.venv-3.11/bin/python pep-book/tools/validate_outputs.py --scope final --strict-final --run-examples --review-date 2026-12-30
 ```
 
-PDF 构建依赖本机可用的 headless Chrome / Google Chrome。
+PDF 构建需要能在命令行运行的 `google-chrome` 和中文字体（如 Noto Sans CJK SC）。仅构建 Markdown 与 HTML 可去掉 `--pdf`。只用可信仓库源码构建和执行示例。通用校验不依赖远端 PEP API。
+
+## 专项实验
+
+以下为独立的可选步骤，使用 Linux、CPython 3.11，先进入上面的环境。下载轮子时需联网，运行打包实验时仅使用本地文件。请使用全新的 wheelhouse 目录。
+
+```bash
+source .venv-3.11/bin/activate
+python -m pip install pip==26.1.2 mypy==2.5.0 uv==0.14.0
+python pep-book/tools/type_lab.py
+python -m pip download --only-binary=:all: -d wheelhouse setuptools==84.2.1 packaging==26.4 wheel==0.48.0
+python pep-book/tools/packaging_lab.py wheelhouse
+```
+
+类型实验预期出现诊断；打包实验预期两次构建失败，随后验证可编辑安装、锁定和复装，脚本整体应返回 0。pip lock 与 uv 的 pylock 支持仍有实验性限制。临时目录和锁中的本地文件地址只在一次运行中有效。
+
+第 35 章请另用 Python 3.12 运行 `pep-book/examples/type_parameter_syntax_example.py`，第 25 章另用 3.14 自由线程版对照默认状态和 `-X gil=1`。第 4 章联网统计须显式传 `--live`。更多环境说明见 [PYTHON_ENV.md](PYTHON_ENV.md)。
+
+勘误请在项目 Issues 附章号、版次、最小输入、解释器版本和实际结果，勿附敏感信息。
 
 ## 目录结构
 
@@ -83,7 +101,7 @@ pep-book/review/checklist-book.md
 pep-book/review/checklist-wechat.md
 ```
 
-最终审计报告：
+本轮执行记录见 [v0.2 工作表](pep-book/review/v0.2/README.md)。以下为旧版审计：
 
 ```text
 pep-book/final/reports/full-review-audit-2026-07-13.md

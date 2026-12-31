@@ -1,0 +1,379 @@
+3.11.13 0 /tmp/pep02-K2hP0apw/r2/venv.2mQPnX $REPO/.local-python/python3.11/usr True
+3.11.13 1 $REPO/.local-python/python3.11/usr $REPO/.local-python/python3.11/usr False
+3.14.11 0 /tmp/pep02-K2hP0apw/r2/venv.CDNQu6 /tmp/pep02-K2hP0apw/python/cpython-3.14.11+freethreaded-linux-x86_64-gnu True
+3.14.11 1 /tmp/pep02-K2hP0apw/r2/venv.CDNQu6 /tmp/pep02-K2hP0apw/python/cpython-3.14.11+freethreaded-linux-x86_64-gnu True
+stdlib: $REPO/.local-python/python3.11/usr/lib64/python3.11
+in venv: True
+system marker path would be: $REPO/.local-python/python3.11/usr/lib64/python3.11/EXTERNALLY-MANAGED
+sample marker error: Use a virtual environment for project dependencies.
+in venv False blocked True
+in venv True blocked False
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m pip wheel --no-deps -v -w /tmp/tmp7h9qavhh/dist /tmp/tmp7h9qavhh/project
+Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+Processing /tmp/tmp7h9qavhh/project
+  Installing build dependencies: started
+  Running command installing build dependencies
+  Using pip 26.1.2 from /tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip (python 3.11)
+  Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist, file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+  Processing /tmp/pep02-K2hP0apw/minimal/setuptools-84.2.1-py3-none-any.whl
+  Installing collected packages: setuptools
+  Successfully installed setuptools-84.2.1
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Running command Getting requirements to build wheel
+  No module named 'packaging'
+  Getting requirements to build wheel: finished with status 'done'
+ERROR: Exception:
+Traceback (most recent call last):
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/cli/base_command.py", line 109, in _run_wrapper
+    status = _inner_run()
+             ^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/cli/base_command.py", line 102, in _inner_run
+    return self.run(options, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/cli/req_command.py", line 101, in wrapper
+    return func(self, options, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/commands/wheel.py", line 138, in run
+    requirement_set = resolver.resolve(reqs, check_supported_wheels=True)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/resolver.py", line 79, in resolve
+    collected = self.factory.collect_root_requirements(root_reqs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/factory.py", line 597, in collect_root_requirements
+    reqs = list(
+           ^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/factory.py", line 553, in _make_requirements_from_install_req
+    cand = self._make_base_candidate_from_link(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/factory.py", line 228, in _make_base_candidate_from_link
+    self._link_candidate_cache[link] = LinkCandidate(
+                                       ^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 326, in __init__
+    super().__init__(
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 168, in __init__
+    self.dist = self._prepare()
+                ^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 246, in _prepare
+    dist = self._prepare_distribution()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 337, in _prepare_distribution
+    return preparer.prepare_linked_requirement(self._ireq, parallel_builds=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/operations/prepare.py", line 542, in prepare_linked_requirement
+    return self._prepare_linked_requirement(req, parallel_builds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/operations/prepare.py", line 661, in _prepare_linked_requirement
+    dist = _get_prepared_distribution(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/operations/prepare.py", line 77, in _get_prepared_distribution
+    abstract_dist.prepare_distribution_metadata(
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/distributions/sdist.py", line 55, in prepare_distribution_metadata
+    self._install_build_reqs(build_env_installer)
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/distributions/sdist.py", line 132, in _install_build_reqs
+    build_reqs = self._get_build_requires_wheel()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/distributions/sdist.py", line 107, in _get_build_requires_wheel
+    return backend.get_requires_for_build_wheel()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_internal/utils/misc.py", line 700, in get_requires_for_build_wheel
+    return super().get_requires_for_build_wheel(config_settings=cs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_impl.py", line 196, in get_requires_for_build_wheel
+    return self._call_hook(
+           ^^^^^^^^^^^^^^^^
+  File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_impl.py", line 402, in _call_hook
+    raise BackendUnavailable(
+pip._vendor.pyproject_hooks._impl.BackendUnavailable: Cannot import 'bridge'
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m pip wheel --no-deps -v -w /tmp/tmp7h9qavhh/dist /tmp/tmp7h9qavhh/project
+Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+Processing /tmp/tmp7h9qavhh/project
+  Installing build dependencies: started
+  Running command installing build dependencies
+  Using pip 26.1.2 from /tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip (python 3.11)
+  Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist, file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+  Processing /tmp/pep02-K2hP0apw/minimal/setuptools-84.2.1-py3-none-any.whl
+  Processing /tmp/pep02-K2hP0apw/minimal/packaging-26.4-py3-none-any.whl
+  Installing collected packages: setuptools, packaging
+
+  Successfully installed packaging-26.4 setuptools-84.2.1
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Running command Getting requirements to build wheel
+  running egg_info
+  creating reading_card.egg-info
+  writing reading_card.egg-info/PKG-INFO
+  writing dependency_links to reading_card.egg-info/dependency_links.txt
+  writing entry points to reading_card.egg-info/entry_points.txt
+  writing requirements to reading_card.egg-info/requires.txt
+  writing top-level names to reading_card.egg-info/top_level.txt
+  writing manifest file 'reading_card.egg-info/SOURCES.txt'
+  reading manifest file 'reading_card.egg-info/SOURCES.txt'
+  writing manifest file 'reading_card.egg-info/SOURCES.txt'
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Running command Preparing metadata (pyproject.toml)
+  running dist_info
+  creating /tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info
+  writing /tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/dependency_links.txt
+  writing entry points to /tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/entry_points.txt
+  writing requirements to /tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/requires.txt
+  writing top-level names to /tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/SOURCES.txt'
+  writing manifest file '/tmp/pip-modern-metadata-bo96ycbk/reading_card.egg-info/SOURCES.txt'
+  creating '/tmp/pip-modern-metadata-bo96ycbk/reading_card-1.0.dist-info'
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: reading-card
+  Building wheel for reading-card (pyproject.toml): started
+  Running command Building wheel for reading-card (pyproject.toml)
+  running bdist_wheel
+  running build
+  running build_py
+  creating build/lib
+  copying card.py -> build/lib
+  running egg_info
+  writing reading_card.egg-info/PKG-INFO
+  writing dependency_links to reading_card.egg-info/dependency_links.txt
+  writing entry points to reading_card.egg-info/entry_points.txt
+  writing requirements to reading_card.egg-info/requires.txt
+  writing top-level names to reading_card.egg-info/top_level.txt
+  reading manifest file 'reading_card.egg-info/SOURCES.txt'
+  writing manifest file 'reading_card.egg-info/SOURCES.txt'
+  installing to build/bdist.linux-x86_64/wheel
+  running install
+  running install_lib
+  creating build/bdist.linux-x86_64/wheel
+  copying build/lib/card.py -> build/bdist.linux-x86_64/wheel/.
+  running install_egg_info
+  Copying reading_card.egg-info to build/bdist.linux-x86_64/wheel/./reading_card-1.0-py3.11.egg-info
+  running install_scripts
+  creating build/bdist.linux-x86_64/wheel/reading_card-1.0.dist-info/WHEEL
+  creating '/tmp/pip-ephem-wheel-cache-ega2gjz3/wheels/c6/47/f6/19ef5f640bfad126740a8f4bb4384f1b2e674d8a183efd642f/tmphmqx2hzr/.tmp-nebu3aju/reading_card-1.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+  adding 'card.py'
+  adding 'reading_card-1.0.dist-info/METADATA'
+  adding 'reading_card-1.0.dist-info/WHEEL'
+  adding 'reading_card-1.0.dist-info/entry_points.txt'
+  adding 'reading_card-1.0.dist-info/top_level.txt'
+  adding 'reading_card-1.0.dist-info/RECORD'
+  removing build/bdist.linux-x86_64/wheel
+  Building wheel for reading-card (pyproject.toml): finished with status 'done'
+  Created wheel for reading-card: filename=reading_card-1.0-py3-none-any.whl size=1398 sha256=e1652d12993a6f218610c5cc66b56f5e89b2e2110c684a7b8932fcb75541e95b
+  Stored in directory: /tmp/pip-ephem-wheel-cache-ega2gjz3/wheels/c6/47/f6/19ef5f640bfad126740a8f4bb4384f1b2e674d8a183efd642f
+Successfully built reading-card
+Metadata-Version: 2.4
+Name: reading-card
+Version: 1.0
+Requires-Dist: packaging==26.4
+
+Wheel-Version: 1.0
+Generator: setuptools (1.0)
+Root-Is-Purelib: true
+Tag: py3-none-any
+
+
+[console_scripts]
+read-card = card:main
+
+card.py,sha256=Ntsc-bAgYeg2H_s13KsGubWdSLgWgWlprj_sk41NSHE,31
+reading_card-1.0.dist-info/METADATA,sha256=mgwdUKOQiY6norFD8h1mUwE1XuWKlxM4d9gKjrXbFWY,85
+reading_card-1.0.dist-info/WHEEL,sha256=CX0Fy3eiVo9cZAaWibtH5QpJJxiiANfjFeuB9RmzRQI,88
+reading_card-1.0.dist-info/entry_points.txt,sha256=k_gG1nm0xwoxUf1PJv1u4HySIyQx-PP1xbiIxZDSKpQ,40
+reading_card-1.0.dist-info/top_level.txt,sha256=7lqK6_V-8ib5tz4IY1DiEtVjR0rKFXbbD0lgAhAEZk8,5
+reading_card-1.0.dist-info/RECORD,,
+
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m pip wheel --no-deps -v -w /tmp/tmp7h9qavhh/dist /tmp/tmp7h9qavhh/project
+Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+Processing /tmp/tmp7h9qavhh/project
+  Installing build dependencies: started
+  Running command installing build dependencies
+  Using pip 26.1.2 from /tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip (python 3.11)
+  Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist, file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+  Processing /tmp/pep02-K2hP0apw/minimal/setuptools-84.2.1-py3-none-any.whl
+  Processing /tmp/pep02-K2hP0apw/minimal/packaging-26.4-py3-none-any.whl
+  Installing collected packages: setuptools, packaging
+
+  Successfully installed packaging-26.4 setuptools-84.2.1
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Running command Getting requirements to build wheel
+  configuration error: You cannot provide a value for `project.version` and list it under `project.dynamic` at the same time
+  DESCRIPTION:
+      According to PEP 621:  Build back-ends MUST raise an error if the metadata
+      specifies a field statically as well as being listed in dynamic.
+
+  GIVEN VALUE:
+      {
+          "version": "1.0",
+          "...": " # ...",
+          "dynamic": [
+              "version"
+          ]
+      }
+
+  OFFENDING RULE: 'PEP 621'
+
+  DEFINITION:
+      {
+          "see": "https://packaging.python.org/en/latest/specifications/pyproject-toml/#dynamic"
+      }
+  Traceback (most recent call last):
+    File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 389, in <module>
+      main()
+    File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 373, in main
+      json_out["return_val"] = hook(**hook_input["kwargs"])
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 143, in get_requires_for_build_wheel
+      return hook(config_settings)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 333, in get_requires_for_build_wheel
+      return self._get_build_requires(config_settings, requirements=[])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 301, in _get_build_requires
+      self.run_setup()
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 317, in run_setup
+      exec(code, locals())  # noqa: S102 # exec is intentional here
+      ^^^^^^^^^^^^^^^^^^^^
+    File "<string>", line 1, in <module>
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/__init__.py", line 117, in setup
+      return distutils.core.setup(**attrs)  # type: ignore[return-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/_distutils/core.py", line 142, in setup
+      dist.parse_config_files()
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/dist.py", line 762, in parse_config_files
+      pyprojecttoml.apply_configuration(self, filename, ignore_option_errors)
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/config/pyprojecttoml.py", line 72, in apply_configuration
+      config = read_configuration(filepath, True, ignore_option_errors, dist)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/config/pyprojecttoml.py", line 149, in read_configuration
+      validate(subset, filepath)
+    File "/tmp/pip-build-env-n851o6x1/overlay/lib/python3.11/site-packages/setuptools/config/pyprojecttoml.py", line 61, in validate
+      raise ValueError(f"{error}\n{summary}") from None
+  ValueError: invalid pyproject.toml config: `project.version`.
+  configuration error: You cannot provide a value for `project.version` and list it under `project.dynamic` at the same time
+  error: subprocess-exited-with-error
+
+  × Getting requirements to build wheel did not run successfully.
+  │ exit code: 1
+  ╰─> No available output.
+
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  full command: /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python /tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py get_requires_for_build_wheel /tmp/tmp032anjpq
+  cwd: /tmp/tmp7h9qavhh/project
+  Getting requirements to build wheel: finished with status 'error'
+ERROR: Failed to build 'file:///tmp/tmp7h9qavhh/project' when getting requirements to build wheel
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m venv --without-pip /tmp/tmp7h9qavhh/edit
+
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m pip --python /tmp/tmp7h9qavhh/edit/bin/python install -e /tmp/tmp7h9qavhh/project
+Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+Obtaining file:///tmp/tmp7h9qavhh/project
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Processing /tmp/pep02-K2hP0apw/minimal/packaging-26.4-py3-none-any.whl (from reading-card==1.0)
+Building wheels for collected packages: reading-card
+  Building editable for reading-card (pyproject.toml): started
+  Building editable for reading-card (pyproject.toml): finished with status 'done'
+  Created wheel for reading-card: filename=reading_card-1.0-0.editable-py3-none-any.whl size=2927 sha256=7772e2af08bf3baa65aa38ee1be0000e3bf8056f8bbbc512269c44b0238adc40
+  Stored in directory: /tmp/pip-ephem-wheel-cache-9rqdks70/wheels/c6/47/f6/19ef5f640bfad126740a8f4bb4384f1b2e674d8a183efd642f
+Successfully built reading-card
+Installing collected packages: packaging, reading-card
+
+Successfully installed packaging-26.4 reading-card-1.0
+$ /tmp/tmp7h9qavhh/edit/bin/read-card
+first
+$ /tmp/tmp7h9qavhh/edit/bin/read-card
+second
+$ /tmp/tmp7h9qavhh/edit/bin/python -c import wheel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'wheel'
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m pip --python /tmp/tmp7h9qavhh/edit/bin/python install -e /tmp/tmp7h9qavhh/project
+Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+Obtaining file:///tmp/tmp7h9qavhh/project
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Processing /tmp/pep02-K2hP0apw/minimal/wheel-0.48.0-py3-none-any.whl (from reading-card==1.0)
+Requirement already satisfied: packaging==26.4 in /tmp/tmp7h9qavhh/edit/lib/python3.11/site-packages (from reading-card==1.0) (26.4)
+Building wheels for collected packages: reading-card
+  Building editable for reading-card (pyproject.toml): started
+  Building editable for reading-card (pyproject.toml): finished with status 'done'
+  Created wheel for reading-card: filename=reading_card-1.0-0.editable-py3-none-any.whl size=2938 sha256=26d66cbfa1a746607269fea7f2f784cbd1600465c5084a37f955577bffd84255
+  Stored in directory: /tmp/pip-ephem-wheel-cache-25sudpb4/wheels/c6/47/f6/19ef5f640bfad126740a8f4bb4384f1b2e674d8a183efd642f
+Successfully built reading-card
+Installing collected packages: wheel, reading-card
+  Attempting uninstall: reading-card
+    Found existing installation: reading-card 1.0
+    Uninstalling reading-card-1.0:
+      Successfully uninstalled reading-card-1.0
+
+Successfully installed reading-card-1.0 wheel-0.48.0
+$ /tmp/tmp7h9qavhh/edit/bin/new-card
+second
+$ /tmp/tmp7h9qavhh/edit/bin/python -c import wheel; print(wheel.__version__)
+0.48.0
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m pip lock --group test -o /tmp/tmp7h9qavhh/pylock.toml
+WARNING: pip lock is currently an experimental command. It may be removed/changed in a future release without prior warning.
+Looking in links: file:///tmp/pep02-K2hP0apw/minimal, file:///tmp/tmp7h9qavhh/dist
+Processing /tmp/tmp7h9qavhh/dist/reading_card-1.0-py3-none-any.whl
+Processing /tmp/pep02-K2hP0apw/minimal/packaging-26.4-py3-none-any.whl (from reading-card==1.0)
+lock-version = "1.0"
+created-by = "pip"
+
+[[packages]]
+name = "packaging"
+version = "26.4"
+
+[[packages.wheels]]
+name = "packaging-26.4-py3-none-any.whl"
+url = "file:///tmp/pep02-K2hP0apw/minimal/packaging-26.4-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+
+[[packages]]
+name = "reading-card"
+version = "1.0"
+
+[[packages.wheels]]
+name = "reading_card-1.0-py3-none-any.whl"
+url = "file:///tmp/tmp7h9qavhh/dist/reading_card-1.0-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "e1652d12993a6f218610c5cc66b56f5e89b2e2110c684a7b8932fcb75541e95b"
+
+$ /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python -m venv --without-pip /tmp/tmp7h9qavhh/clean
+
+$ uv pip sync --offline --python /tmp/tmp7h9qavhh/clean/bin/python /tmp/tmp7h9qavhh/pylock.toml
+warning: The `--pylock` option is experimental and may change without warning. Pass `--preview-features pylock` to disable this warning.
+Using Python 3.11.18 environment at: /tmp/tmp7h9qavhh/clean
+Prepared 2 packages in 24ms
+Installed 2 packages in 4ms
+ + packaging==26.4
+ + reading-card==1.0
+$ /tmp/tmp7h9qavhh/clean/bin/read-card
+first
+$ /tmp/tmp7h9qavhh/clean/bin/python -c import card, packaging; print(card.__file__, packaging.__version__)
+/tmp/tmp7h9qavhh/clean/lib/python3.11/site-packages/card.py 26.4
+$ /tmp/tmp7h9qavhh/edit/bin/python -S /tmp/tmp7h9qavhh/report.py
+Traceback (most recent call last):
+  File "/tmp/tmp7h9qavhh/report.py", line 4, in <module>
+    import packaging
+ModuleNotFoundError: No module named 'packaging'
+$ uv run --offline --no-index --find-links /tmp/pep02-K2hP0apw/minimal --python /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python /tmp/tmp7h9qavhh/report.py
+Installed 1 package in 2ms
+26.4
+$ uv run --offline --no-index --find-links /tmp/pep02-K2hP0apw/minimal --python /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python /tmp/tmp7h9qavhh/report.py
+error: The script contains multiple PEP 723 metadata blocks

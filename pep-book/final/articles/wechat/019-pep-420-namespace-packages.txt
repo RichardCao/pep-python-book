@@ -14,7 +14,7 @@ PEP 420 进入 Python 3.3。它让 import machinery 自己构造 namespace packa
 PEP 420 之前，常见写法是：
 from pkgutil import extend_path
 __path__ = extend_path(__path__, __name__)
-这段代码要放在每个 portion 的 `__init__.py` 里。
+这里把分散在不同位置的每一部分叫作 portion。旧方案得在各自的 `__init__.py` 里放这段代码。
 问题随之出现：
 每个 distribution 都要提供同样的 `__init__.py`。
 `__init__.py` 不能安心放业务名字，因为哪个 portion 先被导入取决于 `sys.path` 顺序。
@@ -25,7 +25,7 @@ PEP 420 用 portion 描述 namespace package 的一部分。
 假设目录结构是：
 project1/acme/plugins/alpha.py
 project2/acme/plugins/beta.py
-两个 `acme/plugins` 目录都没有 `__init__.py`。
+两个项目的 `acme` 和 `acme/plugins` 目录里都没有 `__init__.py`。
 当 `project1` 和 `project2` 都在 `sys.path` 上时：
 import acme.plugins.alpha
 import acme.plugins.beta
@@ -39,7 +39,7 @@ PEP 420 的扫描规则可以简化成：
 这里的“继续扫描”很关键。regular package 一旦找到就返回；namespace package 要收集所有可见 portion。
 动态路径计算
 PEP 420 还要求 namespace package 的路径能跟随 parent path 变化。
-典型场景：
+再建 project3/acme/plugins/gamma.py，沿途也不加初始化文件。从三个项目的共同父目录启动解释器，仍只把前两个项目加入搜索路径，然后执行：
 import sys
 import acme.plugins.alpha
 sys.path.append("project3")
@@ -49,7 +49,7 @@ import acme.plugins.gamma
 和 regular package 的差异
 namespace package 和 regular package 使用起来很像，但有几个边界：
 没有 __init__.py
-通常没有 __file__
+没有单个源文件可指，`__file__` 可能缺失或为 `None`，找位置看 `__path__`。
 __path__ 由导入系统维护
 多个 portion 可以来自不同目录或 loader
 所以不要在 namespace package 的顶层 `__init__.py` 里放初始化逻辑，因为它根本不存在。
@@ -69,6 +69,7 @@ namespace package 是为了分布式所有权，不是为了偷懒。
 .venv-3.11/bin/python pep-book/examples/namespace_package_example.py
 示例会临时创建两个项目目录，让它们共同贡献 `acme.plugins`。
 看到没有 `__init__.py` 的包目录时，不要立刻判断它少了文件。先看它是否在表达分布式所有权，以及 `__path__` 是否由多个 portion 共同组成。
+给第一个项目的 acme 增加空的 __init__.py，另开进程再查。即便先搜索第二个项目，最终选中的常规包也只让 alpha 可见。
 参考资料
 PEP 420: https://peps.python.org/pep-0420/
 Python import system: https://docs.python.org/3/reference/import.html

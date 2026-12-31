@@ -1,0 +1,6 @@
+old landmarks ['11. 示例文件：pep-book/examples/exception_group_example', '3. 约定原来散在哪里没有类型提示时，函数边界仍然有约定，只是散在不同地方：文档字符串README注', '装好了，导入却失败了接下来的教学项目叫 reading-card ，可导入的模块叫 card 。先不']
+old {'pages': 245, 'bookmarks': 59, 'goto': 0, 'external': 209, 'unique': 134, 'sha256': '6a68bd879d6eb7e656fb7fcf0796dd99f64dda71fd7eb9276f22c8c193afb877'}
+bookmark unmatched []
+short [(1, 0, ''), (7, 162, '第一部分：读 PEP 之前从'), (43, 159, '第二部分：控制流与语言表达只'), (96, 176, '第三部分：模块、导入与运行时'), (141, 155, '第四部分：类型系统的扩张准备'), (232, 156, '第六部分：发布节奏、治理与生'), (239, 155, '第七部分：失败的 PEP 也')]
+missing links {'https://github.com/pypa/pip/archive/main.zip', 'https://github.com/example/demo-pkg"', 'https://example.com"'}
+new {'pages': 251, 'bookmarks': 59, 'goto': 0, 'external': 210, 'unique': 134, 'sha256': '6eaf92fd7fa426256fa255f22a490a3558572ce08b5ce68cec1062ea27f40562'}

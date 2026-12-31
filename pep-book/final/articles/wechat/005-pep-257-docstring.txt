@@ -5,7 +5,7 @@ PEP 257：docstring 是运行时接口的一部分
 PEP 257 处理的就是这件事。
 它是 Active 状态的 Informational PEP，标题是 `Docstring Conventions`。它不规定某种 markup 语法，不管你用 reStructuredText、Google style、NumPy style，还是别的格式。它管更上层的东西：docstring 放在哪里，长什么结构，第一句承担什么作用。
 docstring 和 comment 不是一类东西
-看这个类：
+看这个类。公众号纯文本省掉了空行，复制时请在类的说明和方法之间、两处多行说明的摘要和正文之间各补一个空行。
 class PepCard:
     """Store a compact reading card for one PEP."""
     def label(self) -> str:
@@ -65,17 +65,19 @@ docstring 应该写什么
 比如：
 def parse_pep_number(value: str) -> int:
     """Parse a PEP number.
-    Raise ValueError if the input is empty or contains non-digit characters.
+    Raise ValueError for empty input or non-decimal characters.
     """
-    if not value.isdigit():
+    if not value.isdecimal():
         raise ValueError(value)
     return int(value)
-这里最有价值的信息不是“parse”这个动作，函数名已经说了。异常边界才值得写进去。
+上标 `²` 能通过 `isdigit()`，却不是十进制数字。写清这里用的是 `isdecimal()`，调用者才知道它会被拒绝。
 好的 docstring 不翻译函数名。它补调用者不知道的条件。
 docstring 和类型注解怎么分工
-现代 Python 有类型注解后，docstring 不该再重复类型信息。
+签名已经标明类型，说明就可以留给行为。试试这个完整的例子：
+from pathlib import Path
 def read(path: Path) -> str:
     """Read text from a UTF-8 file."""
+    return path.read_text(encoding="utf-8")
 这里 `Path` 和 `str` 已经在签名里。docstring 该写编码、异常、缓存、权限、路径语义这些类型系统不表达的信息。
 如果 docstring 里写满 `path: Path`、`return: str`，它会变成另一份容易过期的签名。
 类型注解管形状。docstring 管行为。
@@ -97,6 +99,7 @@ Sphinx、pydoc 等文档生成。
 异常、副作用、可选参数、返回值语义有没有说清？
 类型注解已经表达的东西，有没有被重复写一遍？
 这比纠结具体 markup 风格更早。
+换成 CPython 的 -OO 模式再试，函数文档可能只剩 None。赋值后面的属性说明需要文档工具从源码提取。
 参考资料
 PEP 257: https://peps.python.org/pep-0257/
 PEP 8: https://peps.python.org/pep-0008/

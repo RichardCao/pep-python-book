@@ -11,7 +11,7 @@ PEP 668 要减少这种冲突。
 EXTERNALLY-MANAGED 文件
 PEP 668 的标记文件叫：
 EXTERNALLY-MANAGED
-它放在标准库目录里。安装器在安装前做两个检查：
+它放在默认安装方案的标准库目录中。默认安装前做两个检查：
 当前是否在虚拟环境外：sys.prefix == sys.base_prefix
 stdlib 目录下是否存在 EXTERNALLY-MANAGED
 两个条件都成立时，安装器应该退出并提示错误。
@@ -25,7 +25,7 @@ PEP 668 不禁止你使用 Python 包。它限制的是直接改系统基础环�
 推荐路径：
 python3 -m venv .venv
 .venv/bin/python -m pip install requests
-在 venv 里，`sys.prefix != sys.base_prefix`，PEP 668 的拦截条件不成立。
+正常启动并加载 `site` 的标准 venv 中，`sys.prefix != sys.base_prefix`，拦截条件不成立。若用 `-S` 排查，先对照第 36 篇的版本差异。
 override 是危险按钮
 PEP 668 和当前规范建议安装器提供覆盖方式，例如 pip 的 `--break-system-packages`。这个名字很直白，意思就是你知道自己可能破坏系统包管理边界。
 日常开发不应该靠它。容器、CI、服务器镜像里应尽量用 venv、专用基础镜像或发行版包管理器。

@@ -16,18 +16,18 @@ Python-Version: 3.3
 这对 Unicode 生态很糟糕：语言层说 `str` 是 Unicode，运行时内部却把实现细节暴露给用户和扩展。
 PEP 393 的目标是让 CPython 根据字符串内容选择合适表示。
 三类存储宽度
-PEP 393 的核心思路：
+先找整串中最大的码点。看它落在哪一行，就知道这串中每个码点用多宽的存储单元：
 U+0000 到 U+007F   -> 1 字节表示，ASCII compact 快路径
 U+0080 到 U+00FF   -> 1 字节表示，Latin-1 范围
 U+0100 到 U+FFFF   -> 2 字节表示
 U+10000 及以上     -> 4 字节表示
-同一个程序里，不同字符串可以有不同内部宽度。
+例如在 CPython 中，"A🐍" 里的 A 也用 4 字节单元。换一串，宽度可能就变了。
 "pep"
 "类型"
 "🐍"
 它们在 Python 层都是 `str`，内部存储可以不同。
 compact object
-PEP 393 定义了几层结构：
+按 PEP 393 当年的设计，结构分成几层。不要把这张旧清单当成新版 CPython 的头文件：
 PyASCIIObject
 PyCompactUnicodeObject
 PyUnicodeObject
@@ -55,6 +55,8 @@ PEP 393 的价值不在于让业务代码写得更复杂，而在于把复杂度
 运行：
 .venv-3.11/bin/python pep-book/examples/unicode_representation_example.py
 示例会输出几类字符串的长度、最大码点和 `sys.getsizeof()`。
+这里的旧式 wstr 布局是迁移史。CPython 3.12 按 PEP 623 移除了这类兼容字段。
 参考资料
 PEP 393: https://peps.python.org/pep-0393/
 Python Unicode C API: https://docs.python.org/3/c-api/unicode.html
+PEP 623: https://peps.python.org/pep-0623/

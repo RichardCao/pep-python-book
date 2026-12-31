@@ -1,3 +1,9 @@
+import sys
+
+
+if __name__ == "__main__":
+    print(__name__, __package__, sys.path[0])
+
 from .helpers import format_title
 
 

@@ -1,12 +1,12 @@
-# 第 13 节 PEP 572：赋值表达式
+# 第 13 章 PEP 572：赋值表达式
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 572 的标题是 `Assignment Expressions`。它是 Final 状态的 Standards Track PEP，目标版本是 Python 3.8。
 
-它引入 `NAME := expr`，也就是常说的海象运算符。本节关注它为什么进入 Python，以及它为什么被限制在许多语法位置之外。
+它引入 `NAME := expr`，也就是常说的海象运算符。本章关注它为什么进入 Python，以及它为什么被限制在许多语法位置之外。
 
-上一节把表达式放进字符串现场；这一节更进一步，把名字绑定放进表达式。能力更强，争议也更大。
+上一章把表达式放进字符串现场；这一章更进一步，把名字绑定放进表达式。能力更强，争议也更大。
 
 ## 2. 资料卡
 
@@ -18,7 +18,7 @@ PEP 572 的标题是 `Assignment Expressions`。它是 Final 状态的 Standards
 | Type | Standards Track |
 | Python-Version | 3.8 |
 
-基本语法：
+语法记号如下，不能单独当一条语句运行：
 
 ```python
 NAME := expr
@@ -32,26 +32,28 @@ PEP 572 强调真实代码。
 
 支持者观察到，开发者有时为了少写一行或少一层缩进，会重复计算表达式。
 
-示例：
+设 `pattern` 是带一个捕获组的正则表达式，`data` 是输入字符串。
 
 ```python
 group = pattern.search(data).group(1) if pattern.search(data) else None
 ```
 
-表达式重复调用。
-
-赋值表达式允许：
+命中时，条件和取组各搜一次；失配时只搜一次。用 `:=` 保存搜索结果，两条路径都只搜一次：
 
 ```python
 if (match := pattern.search(data)) is not None:
     group = match.group(1)
+else:
+    group = None
 ```
 
-它适合“计算一次，并在相邻表达式里复用”的场景。
+试试用 `(a)` 先搜 `a`，再搜 `b`。两种写法都应先得到 `'a'`，再得到 `None`。漏掉 `else`，第二轮就会沿用上一轮的 `'a'`；第一次就失配，`group` 甚至可能还没有绑定。
 
 ## 4. 常见用法
 
 ### 4.1 while 读取
+
+设 `file` 是已打开的文件，`process` 逐块处理读出的内容。小试时可用 `io.StringIO("input")` 和 `print`（先 `import io`）。
 
 ```python
 while chunk := file.read(8192):
@@ -69,6 +71,7 @@ while True:
 ```
 
 ### 4.2 正则匹配
+下面两行放在接收 `pattern` 和 `data` 的函数里：
 
 ```python
 if (match := pattern.search(data)) is not None:
@@ -76,6 +79,8 @@ if (match := pattern.search(data)) is not None:
 ```
 
 ### 4.3 comprehension 复用
+
+设 `items` 是输入序列，`normalize` 返回处理结果或 `None`。可先用 `items = [0, None, 1]` 和 `normalize = lambda item: item` 试试。
 
 ```python
 filtered = [
@@ -91,7 +96,7 @@ filtered = [
 
 PEP 572 禁止一些容易混淆的位置。
 
-例如，顶层表达式语句不能直接写：
+例如，设 `x = 42`、`f = int`，顶层表达式语句不能直接写：
 
 ```python
 y := f(x)
@@ -139,6 +144,18 @@ f"{x:=10}"
 - 这个名字是否污染了外层作用域。
 - comprehension 中的使用是否清楚。
 
+### 展开时别漏掉最后一次赋值
+
+```python
+values = [" a ", " "]
+words = [word for raw in values if (word := raw.strip())]
+print(words, repr(word))
+```
+
+结果是 `['a']` 和 `''`。第二次调用虽然没留下列表元素，却给外层的 `word` 赋了值。展开时要先做 `word = raw.strip()`，再按真假决定是否追加。若把赋值放进成功分支，最后一次清空就丢了。普通 `for` 还会在外层留下 `raw`，这一点也不同。
+
+若过滤、赋值和输出各自还有条件，我宁可把步骤拆开。想在 `for raw in (items := values)` 这个推导式的可迭代部分顺便命名，语法就不允许。
+
 ## 8. 适用边界
 
 适合：
@@ -170,25 +187,13 @@ PEP 572 给 Python 增加了表达式内部绑定名字的能力。
 
 它的价值不在炫技，而在少数真实场景中减少重复计算和结构拆散。它的风险也明显：一旦用来压缩多步逻辑，可读性会快速下降。
 
-## 练习
+## 练习：空输入的旧值
 
-1. 把一个 `while True` 读取循环改成赋值表达式。
-2. 找一个赋值表达式例子，改回普通语句，比较哪一个更清楚。
-3. 在 f-string 中尝试 `x:=10` 和 `(x:=10)`，观察差异。
+先写 `word = "old"`，把 `values` 改成空列表。执行推导式后两个变量各是什么？
+
+对照答案：`words` 是空列表，`word` 仍为 `"old"`。一次赋值也没发生。若先前没有绑定，在模块顶层读取它将得到 `NameError`。
 
 ## 参考资料
 
 - PEP 572: https://peps.python.org/pep-0572/
 - PEP 498: https://peps.python.org/pep-0498/
-
-## 11. 读完应能判断
-
-读完这一节，我们应该能判断：
-
-```text
-赋值表达式是否真的避免了相邻表达式里的重复计算
-普通赋值语句是否比 := 更清楚
-绑定的名字是否会污染后续作用域或 comprehension 读法
-f-string 中是否需要用括号区分赋值表达式和格式说明
-代码是否只是为了省一行而把多步逻辑压进表达式
-```

@@ -1,6 +1,6 @@
-# 第 42 节 PEP 668：为什么系统 Python 会拒绝 pip install
+# 第 42 章 PEP 668：为什么系统 Python 会拒绝 pip install
 
-## 1. 本节位置
+## 1. 本章位置
 
 PEP 405 让项目可以拥有自己的虚拟环境。PEP 668 从另一侧补上边界：系统 Python 由发行版或外部包管理器维护时，Python 安装器不应该默认进去改文件。
 
@@ -24,14 +24,14 @@ PEP 页面说明现行规范在 PyPA 的 Externally Managed Environments 页面�
 
 发行版包管理器和 pip 可能管理同一个 Python 路径。
 
-示例：
+以下两行只描述潜在冲突，**请勿执行**。实验只用后文的临时目录模拟。
 
 ```text
 apt install python3-requests
 python3 -m pip install requests -U
 ```
 
-这会让系统包管理器和 Python 安装器争夺文件所有权。
+两个工具可能争用同一个包。若系统环境已标记为外部托管，安装器还可能直接拒绝第二条命令。
 
 ## 4. 安装器检查
 
@@ -55,6 +55,8 @@ EXTERNALLY-MANAGED
 位置由：
 
 ```python
+import sysconfig
+
 sysconfig.get_path("stdlib", sysconfig.get_default_scheme())
 ```
 
@@ -86,6 +88,12 @@ python3 -m venv .venv
 
 系统级软件使用发行版包管理器。
 
+### 同一块标记，换一个安装目标
+
+不必碰系统目录。配套脚本在临时目录放一个 `EXTERNALLY-MANAGED` 文件，模拟默认方案的标准库目录。先令 `in_venv=False`，再改成 `True`。样本文件始终存在，模拟的 `blocked` 却从真变成假。
+
+这只是两项条件的演算，没真的让安装器写系统目录。实际安装可以照第 39 章做：创建专用虚拟环境，再让 pip 通过 `--python` 明确指向目标解释器。即便标准库和基础解释器共用，项目依赖也进各自的环境。
+
 ## 8. 示例
 
 文件：
@@ -104,21 +112,15 @@ pep-book/examples/externally_managed_environment_example.py
 
 ## 9. 工程结论
 
-PEP 668 给系统 Python 加了可检测边界。安装器看到外部托管标记后，应引导用户使用 venv 或发行版包管理器。对项目开发来说，这强化了一个实践：不要把项目依赖装进系统基础环境。
+PEP 668 给系统 Python 加了可检测边界。在虚拟环境外，安装器看到外部托管标记后，应引导用户使用 venv 或发行版包管理器。对项目开发来说，这强化了一个实践：不要把项目依赖装进系统基础环境。
 
-## 10. 读完应能判断
+## 练习：把标记放进项目根目录
 
-读完这一节，我们应该能判断：
+仅把同名文件放在当前工作目录，能触发标准里的检查吗？
 
-```text
-当前解释器是不是系统基础环境，而不是 venv
-`EXTERNALLY-MANAGED` 标记文件为什么要放在 stdlib 目录
-pip 报 externally managed 时，为什么首选创建 venv
-什么时候 override 只是受控例外，不能当作日常开发习惯
-为什么 PEP 668 的当前行为要查 PyPA Externally Managed Environments 规范
-```
+对照答案：不能。检查的是默认安装方案的标准库目录，还要看目标是否在虚拟环境外。发行版若另有策略，要按它提供的说明排查。
 
-## 11. 参考资料
+## 参考资料
 
 - PEP 668: https://peps.python.org/pep-0668/
 - PyPA Externally Managed Environments: https://packaging.python.org/en/latest/specifications/externally-managed-environments/

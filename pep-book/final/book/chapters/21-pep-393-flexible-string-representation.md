@@ -1,12 +1,10 @@
-# 第 21 节 PEP 393：灵活字符串表示
+# 第 21 章 PEP 393：灵活字符串表示
 
-## 1. 本节问题
+## 1. 本章问题
 
 很多 Python 程序把字符串当成“字符序列”，这在语言层是对的。但解释器必须回答一个更具体的问题：这些字符在内存里到底用几个字节存？
 
-PEP 393 的标题是 `Flexible String Representation`，目标版本是 Python 3.3。
-
-它属于运行时章节。它不改变 Python 层 `str` API，却改变 CPython 存储 Unicode 字符串的方式。
+PEP 393 改变了 CPython 存储 Unicode 字符串的方式，Python 层仍然操作同一种 `str`。
 
 ## 2. 资料卡
 
@@ -45,7 +43,7 @@ Python 层仍看到统一的 `str`。
 
 ## 5. 结构层级
 
-PEP 393 定义：
+以下是 PEP 393 当年的结构与字段，不是现行布局清单。尤其注意 `state.ready`，CPython 3.12 已按 PEP 623 将它移除。
 
 ```text
 PyASCIIObject
@@ -74,7 +72,7 @@ ASCII 字符串路径更短。Python 程序里大量标识符、属性名、模�
 
 ## 7. legacy object
 
-PEP 393 保留 legacy object 以兼容旧 C API。
+以下是 PEP 393 当年的过渡设计。CPython 3.12 按 PEP 623 移除了 `wstr` 等兼容字段，不能照这段历史推断新版布局。
 
 某些对象创建时未提供最大字符，先使用 `wstr`，之后在 `PyUnicode_READY` 时准备标准内部表示。
 
@@ -101,6 +99,17 @@ for text in ["abc", "é", "汉", "🐍"]:
 
 具体数字依赖版本和平台。结论不要建立在某个固定字节数上。
 
+### 一行文本，三种长度
+
+```python
+import sys
+
+for sample in ("AA", "éé", "汉字", "A😀"):
+    print(sample, len(sample), len(sample.encode()), sys.getsizeof(sample))
+```
+
+`len` 数的是 Unicode 码点，这里都是 2。一个看起来像 é 的组合序列 `"e\u0301"` 也占两个码点。这四个样本的 UTF-8 字节数依次是 2、4、6、5。最后一行明明比汉字少一个编码字节，CPython 的内部表示却要容纳那个高码点，连旁边的 A 也使用较宽的单元。对象头、对齐、是否为纯 ASCII 都会影响最后一列。换解释器或版本，不要把某次量出的字节数当作协议。
+
 ## 10. 示例
 
 文件：
@@ -122,7 +131,7 @@ pep-book/examples/unicode_representation_example.py
 普通 Python 代码应遵守：
 
 ```text
-字符数不等于字节数
+码点数不等于编码后的字节数
 I/O 边界显式 encode/decode
 内存问题用真实数据测量
 C 扩展使用现代 Unicode API
@@ -130,19 +139,14 @@ C 扩展使用现代 Unicode API
 
 PEP 393 的设计让 Python 层保持简单，把表示选择留给运行时。
 
-## 12. 读完应能判断
+## 练习：把表情移到开头
 
-读完这一节，我们应该能判断：
+改成 `"😀A"`，能靠调整顺序减少这段 UTF-8 的长度或最大码点吗？
 
-```text
-为什么 Python 层的 str 可以统一，CPython 内部却要分多种宽度
-为什么 narrow/wide build 差异会影响用户和扩展生态
-为什么 len(s) 不能替代实际内存测量
-什么时候只需要显式 encode/decode，什么时候才需要关心 Unicode C API
-为什么运行时 PEP 的价值常常是把复杂度藏到稳定边界之后
-```
+对照答案：两者都不变。若要估传输量应当按指定编码测字节，若要估对象开销应在目标解释器测量。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 393: https://peps.python.org/pep-0393/
 - Python Unicode C API: https://docs.python.org/3/c-api/unicode.html
+- PEP 623: https://peps.python.org/pep-0623/

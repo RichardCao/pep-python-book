@@ -1,0 +1,51 @@
+C07 A
+['B']
+
+C08 ['not started', 'ready', 'retry', 'release']
+C08 ['not started']
+C08 ['not started', 'release']
+C15 name capture 'captured' makes remaining patterns unreachable (choose, line 3)
+C15 'x'
+AA 2 2 51
+éé 2 4 75
+汉字 2 6 78
+A😀 2 5 84
+combining 2 3
+regular False first project1
+file True None
+portions 2
+alpha True
+beta True
+regular False first project2
+file True None
+portions 2
+alpha True
+beta True
+regular True first project1
+file True /tmp/tmp9jc5k595/project1/acme/__init__.py
+portions 1
+alpha True
+beta False
+regular True first project2
+file True /tmp/tmp9jc5k595/project1/acme/__init__.py
+portions 1
+alpha True
+beta False
+C10-1 def probe(EXPR)
+C10-6 def probe(child)
+C13-6 def probe(pattern, data)
+C17-4 def probe(fullname, loader)
+C15-5 def probe(value)
+C15-8 def probe(command)
+C15-10 def probe(items)
+C15-11 def probe(event)
+C15-12 Point + def probe(point)
+C15-14 def probe(point)
+C15-9 case inside match, ellipsis instrumented
+C15-13 case inside match, ellipsis instrumented
+C22-2 async def probe(fetch)
+C22-4 async def probe(resource)
+C22-5 async def probe(stream)
+C23-4 async def probe(agen)
+C23-6 async def probe(item, cleanup)
+C24-6 async def probe(request_id, current_id, app)

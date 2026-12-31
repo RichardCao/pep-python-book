@@ -19,7 +19,9 @@ request B 设置 request_id = B
 request A 恢复执行
 如果 `request_id` 存在线程局部变量里，request A 恢复时可能读到 B 的值。
 线程没变，task 变了。
-最小化看，问题像这样：
+让两个任务分别调用下面的函数：
+import asyncio
+import threading
 local = threading.local()
 async def handle(name):
     local.request_id = name
@@ -44,22 +46,22 @@ default 和缺失值
 locale = ContextVar("locale", default="zh-CN")
 也可以在 `get()` 时传默认值：
 locale.get("en-US")
-如果没有默认值，也没有在当前 context 中设置，`get()` 会抛 `LookupError`。
+当前没有绑定时，上面先取调用时的 `en-US`，省略参数才用 `zh-CN`。两处都没给默认值且没有绑定时，`get()` 会抛 `LookupError`。
 这比悄悄返回 `None` 更适合调试上下文泄漏。
 Context
 `Context` 是一组 context variable 到值的映射。
 复制当前上下文：
 import contextvars
 ctx = contextvars.copy_context()
-在指定上下文中运行代码：
+在指定上下文中运行同步函数，这里取 `function = locale.get`：
 ctx.run(function)
 这个 API 对框架和任务调度器很重要。业务代码通常只需要 `ContextVar`。
 asyncio 集成
 PEP 567 要求 asyncio task 支持 context。
-创建 task 时，当前 context 会被复制到新 task。不同 task 修改同一个 `ContextVar` 时，彼此不会覆盖。
-这让日志 trace id、认证信息、decimal context 这类数据可以安全地跟随异步调用链。
+默认创建任务时，会复制当前的上下文绑定。重新绑定不会串值；两个任务如果拿着同一张列表，原地追加却能被对方看到。PEP 567 对 Context 可序列化和可变映射写的是延期，而非永久否决。
+可以让日志的 trace id 跟随调用链。若传的是可变的认证对象，复制绑定并不能阻止其他任务修改它。
 Token 为什么重要
-写中间件时，常见模式是：
+把这段放入 `async def middleware(handler):`，沿用前面的 `request_id`，并让 `handler()` 返回可等待对象：
 token = request_id.set("req-42")
 try:
     await handler()

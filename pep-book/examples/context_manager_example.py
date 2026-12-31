@@ -1,4 +1,5 @@
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 class ManagedTextFile:
@@ -17,11 +18,12 @@ class ManagedTextFile:
 
 
 def main() -> None:
-    path = Path("pep-book/examples/context-output.txt")
-    with ManagedTextFile(path) as file:
-        file.write("PEP 343 introduced the with statement.\n")
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "context-output.txt"
+        with ManagedTextFile(path) as file:
+            file.write("PEP 343 introduced the with statement.\n")
 
-    print(path.read_text(encoding="utf-8").strip())
+        print(path.read_text(encoding="utf-8").strip())
 
 
 if __name__ == "__main__":

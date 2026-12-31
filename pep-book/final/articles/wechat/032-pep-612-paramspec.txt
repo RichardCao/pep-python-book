@@ -18,10 +18,10 @@ Topic: Typing
 Python-Version: 3.10
 PEP 页面说明它是历史文档，当前规范在 typing specs。
 问题：Callable[..., R] 太松
-考虑一个日志装饰器：
+沿用上面的 `Callable` 和 `R`。考虑一个日志装饰器，传入的可调用对象未必有 `__name__`：
 def add_logging(func: Callable[..., R]) -> Callable[..., R]:
     def inner(*args: object, **kwargs: object) -> R:
-        print(func.__name__)
+        print(getattr(func, "__name__", type(func).__name__))
         return func(*args, **kwargs)
     return inner
 被装饰函数原本可能是：
@@ -35,7 +35,7 @@ P = ParamSpec("P")
 R = TypeVar("R")
 def trace(func: Callable[P, R]) -> Callable[P, R]:
     def inner(*args: P.args, **kwargs: P.kwargs) -> R:
-        print(func.__name__)
+        print(getattr(func, "__name__", type(func).__name__))
         return func(*args, **kwargs)
     return inner
 `P` 表示参数列表。`R` 表示返回值。
@@ -58,7 +58,7 @@ def with_request(
     def inner(*args: P.args, **kwargs: P.kwargs) -> R:
         return func(Request(), *args, **kwargs)
     return inner
-`Concatenate[Request, P]` 表示原函数参数列表前面多一个 `Request`。
+`Concatenate[Request, P]` 给原参数列表加了一个位置前缀 `Request`。不要假定它还支持某个特定的关键字名。
 包装后暴露给调用者的是 `Callable[P, R]`。
 它主要处理前缀参数，不是任意位置增删参数的通用签名编辑器。
 和 Protocol 的关系
@@ -81,6 +81,7 @@ ParamSpec 服务静态类型关系。运行时要保留签名，仍然需要 `fu
 .venv-3.11/bin/python pep-book/examples/paramspec_example.py
 示例展示 `ParamSpec` 标注透明装饰器，以及运行时函数仍可正常调用。
 签名保留效果，需要用 mypy、pyright 这类型检查器观察错误提示。
+随书 `type_lab.py` 把 `number` 和 `title` 的实参调换。即使另用 `wraps` 保住函数名，也只有保留参数规范的版本能让检查器指出这里的错序。
 参考资料
 PEP 612: https://peps.python.org/pep-0612/
 Typing generics spec: https://typing.python.org/en/latest/spec/generics.html

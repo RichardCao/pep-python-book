@@ -25,11 +25,19 @@ def main() -> None:
     print(PEP_695_SOURCE.strip())
 
     if sys.version_info < (3, 12):
-        print("skip compile: PEP 695 syntax requires Python 3.12+")
+        try:
+            compile(PEP_695_SOURCE, "<pep-695-demo>", "exec")
+        except SyntaxError:
+            print("expected SyntaxError before 3.12")
+        else:
+            raise AssertionError("unexpected syntax support")
         return
 
-    compile(PEP_695_SOURCE, "<pep-695-demo>", "exec")
-    print("compile ok")
+    namespace = {}
+    exec(PEP_695_SOURCE, namespace)
+    box = namespace["Box"](namespace["first"]([42]))
+    assert box.value == 42
+    print("Box.value", box.value)
 
 
 if __name__ == "__main__":

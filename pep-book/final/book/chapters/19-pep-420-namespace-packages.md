@@ -1,10 +1,8 @@
-# 第 19 节 PEP 420：隐式命名空间包
+# 第 19 章 PEP 420：隐式命名空间包
 
-## 1. 本节位置
+## 1. 本章位置
 
-PEP 420 的标题是 `Implicit Namespace Packages`，目标版本是 Python 3.3。
-
-它属于导入系统章节。它处理 package 的所有权问题：一个逻辑 package 可以由多个目录、多个 distribution、多个系统包共同提供。
+两个项目都想提供 `acme.plugins` 下的模块，谁来放 `__init__.py`？PEP 420 允许它们各自提供一部分，称为一个 portion。导入时，这些分散的目录可以共同组成一个命名空间包。
 
 ## 2. 资料卡
 
@@ -31,7 +29,7 @@ namespace package 的重点是 portion 可以分布在不同位置。
 
 ## 4. 旧方案
 
-PEP 420 之前，常见方式是 `pkgutil.extend_path()`：
+PEP 420 之前，常见方式是在包的 `__init__.py` 中调用 `pkgutil.extend_path()`：
 
 ```python
 from pkgutil import extend_path
@@ -39,7 +37,7 @@ from pkgutil import extend_path
 __path__ = extend_path(__path__, __name__)
 ```
 
-setuptools 也提供 `pkg_resources.declare_namespace()`。
+早期 setuptools 还提供过 `pkg_resources.declare_namespace()`。
 
 这些方案都需要在 `__init__.py` 中执行代码。多个 distribution 共同提供同一个 namespace 时，`__init__.py` 文件会变成冲突点。
 
@@ -62,7 +60,7 @@ namespace package 不包含 `__init__.py`。
 
 namespace package 有 `__path__`。
 
-它由导入系统维护，不需要手写列表。
+它由导入系统维护。先按第 8 节搭好两个项目，在没有任何 `__init__.py` 的情况下试：
 
 ```python
 import acme.plugins
@@ -76,7 +74,7 @@ print(acme.plugins.__path__)
 
 PEP 420 要求 namespace package 的 `__path__` 能响应 parent path 的变化。
 
-示例：
+再建一个同样没有初始化文件的 `project3/acme/plugins/gamma.py`。在三个项目的共同父目录启动解释器，按上例导入前两个插件所在的包，先执行 `import sys`：
 
 ```python
 sys.path.append("project3")
@@ -93,11 +91,23 @@ import acme.plugins.gamma
 | --- | --- | --- |
 | `__init__.py` | 有 | 没有 |
 | portion | 单一目录层级 | 可来自多个位置 |
-| `__file__` | 通常有 | 通常没有 |
+| `__file__` | 通常指向初始化文件 | 没有对应的单个源文件；属性可能不存在，也可能为 `None` |
 | 初始化代码 | 可写在 `__init__.py` | 不存在 |
 | `__path__` | 包目录 | 导入系统维护的路径集合 |
 
 namespace package 一旦创建，在 Python 层仍是 package，可以继续导入子模块。
+
+### 一份空文件让插件消失了
+
+搭两个目录。`project1/acme/plugins/alpha.py` 和 `project2/acme/plugins/beta.py` 各放一个插件，起初没有任何 `__init__.py`。把两个项目根加入搜索路径，分别按正序、逆序启动新进程。
+
+| project1/acme 的变化 | 先查谁 | plugins 路径数 | 找到的名字 |
+| --- | --- | --- | --- |
+| 无 | 任一 | 2 | alpha、beta |
+| 新增空的 __init__.py | project1 | 1 | alpha |
+| 保留这个文件 | project2 | 1 | alpha |
+
+最后一行最值得查。查找器先把 project2 的目录记作候选，继续走，直到 project1 出现一个常规包。于是它选择常规包，先记下的目录没有参与合并。只在同一个进程里交换路径，可能看到第 17 章留下的旧缓存。
 
 ## 9. 打包含义
 
@@ -129,7 +139,7 @@ pep-book/examples/namespace_package_example.py
 .venv-3.11/bin/python pep-book/examples/namespace_package_example.py
 ```
 
-示例用临时目录创建两个 portion，并导入同一个 namespace 下的两个模块。
+脚本会打印 `acme` 是否有 `__file__` 及其值。在 CPython 3.11 中，命名空间包可以打印 `True None`。要找组成目录，看 `__path__`；再用 `find_spec` 判断两个模块是否都可见。
 
 ## 11. 工程结论
 
@@ -145,19 +155,13 @@ namespace package 适合多个独立发布单元共享命名空间。
 
 使用 namespace package 时，应明确它服务于“分布式所有权”。
 
-## 12. 读完应能判断
+## 练习：文件放到另一边
 
-读完这一节，我们应该能判断：
+删掉 project1 的标记，只在 `project2/acme` 下加 `__init__.py`。新进程先查 project1，会找到谁？
 
-```text
-一个包目录缺少 __init__.py 是错误还是 namespace package 设计
-portion、distribution 和 namespace package 分别指什么
-namespace package 的 __path__ 为什么可能来自多个位置
-动态修改 parent path 后导入系统应如何发现新 portion
-何时需要分布式所有权，何时普通 regular package 更清楚
-```
+对照答案：只找到 beta。先遇到的候选目录不能阻止后面的常规包胜出。这里假设包初始化代码没有自行扩展搜索路径。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 420: https://peps.python.org/pep-0420/
 - Python import system: https://docs.python.org/3/reference/import.html

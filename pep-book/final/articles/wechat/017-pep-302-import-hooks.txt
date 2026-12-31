@@ -21,11 +21,11 @@ loader 负责加载模块
 可插拔从这里开始。
 meta path
 PEP 302 引入 `sys.meta_path`。
-它是一组 finder。导入开始时，解释器会先询问这些 finder。
+普通导入先看 `sys.modules`。命中模块就复用，值为 `None` 则报 `ModuleNotFoundError`。只有缺键才轮到 `sys.meta_path` 上的 finder。假设已建好 `my_finder`：
 import sys
 sys.meta_path.insert(0, my_finder)
 放到前面意味着有机会在常规路径搜索前处理导入。
-这对打包器、沙箱、远程模块、内存模块、监控工具都很重要。
+打包器和内存模块常用这一招。它拦不住已有的模块引用，不能当成安全边界。
 path hooks
 另一条注册线是 `sys.path_hooks`。
 它面向 `sys.path` 里的路径项。路径项不一定是文件系统目录，也可以是 zip 文件、虚拟路径、带特殊前缀的字符串。
@@ -38,16 +38,16 @@ PEP 302 的原始协议使用 `find_module()` 和 `load_module()`。
 所以读 PEP 302 时，不要照抄旧 API 写新代码。新代码应该用 `importlib.abc.MetaPathFinder` 和 `importlib.abc.Loader`。
 import 不是文件读取
 `import spam` 不等于“从磁盘读 spam.py”。
-它的流程更像：
-检查 sys.modules
-询问 meta_path
-处理包路径和 sys.path
-得到 spec
+以普通的首次导入为例。假设顶层模块由现代加载器提供，初始化成功：
+查 sys.modules，确认没有这个键
+按顺序询问 sys.meta_path 上的查找器
+如果走到基于路径的查找器，才搜索 sys.path
+查找器返回 spec
 创建模块对象
+根据 spec 设置导入属性
 写入 sys.modules
-设置导入属性
-执行模块代码
-返回模块对象
+由加载器执行模块代码
+从 sys.modules 取回模块
 文件系统只是默认实现之一。
 这解释了很多现象：为什么循环导入会看到半初始化模块，为什么测试能 monkeypatch `sys.modules`，为什么 zipapp 可以运行。
 工程上怎么用
@@ -64,6 +64,7 @@ import hook 很强，也很容易让项目变难调试。它适合基础设施�
 .venv-3.11/bin/python pep-book/examples/import_hook_example.py
 示例用现代 `importlib` API 注册一个内存模块 finder/loader。输出能看到模块不是来自磁盘文件。
 写 import hook 前，先问它是不是基础设施需求。普通业务依赖、路径整理和配置开关，通常不该塞进 import 阶段。
+重新导入同一个名字，示例打印 cached True，查找器没有再次收到查询。
 参考资料
 PEP 302: https://peps.python.org/pep-0302/
 Python import system: https://docs.python.org/3/reference/import.html

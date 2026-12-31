@@ -1,10 +1,8 @@
-# 第 17 节 PEP 302：新的 import hook
+# 第 17 章 PEP 302：新的 import hook
 
-## 1. 本节位置
+## 1. 本章位置
 
-PEP 302 的标题是 `New Import Hooks`，目标版本是 Python 2.3。
-
-它属于导入系统章节。虽然现代 Python 已经使用 `importlib`、`ModuleSpec`、`find_spec()` 等更新接口，PEP 302 仍是理解 import 可插拔机制的入口。
+模块不在磁盘上，能不能直接 `import`？试着让一个查找器只认一个名字。PEP 302 在 Python 2.3 引入的钩子如今仍能看到，接口则已换成 `find_spec()` 等新写法。
 
 ## 2. 资料卡
 
@@ -53,7 +51,7 @@ PEP 302 拆出两个角色：
 
 `sys.meta_path` 是 meta hook 列表。
 
-导入开始时，解释器会先遍历它：
+普通导入先查 `sys.modules`。已有完整模块就复用；值为 `None` 时抛出 `ModuleNotFoundError`；没有这个键，才按顺序询问 `sys.meta_path` 上的查找器。假设已创建 `finder`，这样把它排在最前：
 
 ```python
 import sys
@@ -77,7 +75,7 @@ meta hook 可以在常规 `sys.path` 搜索前处理模块导入。
 sys.path_importer_cache
 ```
 
-缓存避免每次导入都重新判断路径项类型。
+这里缓存的是路径项对应的查找器或 `None`，不是 `sys.modules` 里的模块对象。
 
 ## 7. 包和 __path__
 
@@ -95,13 +93,12 @@ sys.path_importer_cache
 import importlib.abc
 import importlib.util
 
-
 class Finder(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path, target=None):
         ...
 ```
 
-返回值是 `ModuleSpec`：
+找到目标模块且已准备好 `loader` 时，把 `find_spec` 方法体内的省略号换成这一行，返回 `ModuleSpec`。若不负责这个名字，返回 `None` 让其他查找器接手：
 
 ```python
 return importlib.util.spec_from_loader(fullname, loader)
@@ -115,23 +112,13 @@ class Loader(importlib.abc.Loader):
         module.answer = 42
 ```
 
-## 9. import 的大致流程
+## 9. 第二次查询去哪了？
 
-可以按这个顺序理解：
+在一次全新的进程里，让 `MemoryFinder` 只为 `pep302_virtual` 打印查询，并为它返回内存加载器。其余名字返回 `None`，让下一位查找器接手。运行本章的脚本，记下 `find` 的行数。
 
-```text
-查 sys.modules
-遍历 sys.meta_path
-处理 package path
-遍历 sys.path
-得到 ModuleSpec
-创建模块对象
-写入 sys.modules 并设置导入属性
-执行模块代码
-返回模块对象
-```
+第一次没有缓存，导入系统依次询问 `sys.meta_path` 上的查找器。内存查找器给出规格，导入系统据此创建、登记并执行模块。第二次输出 `cached True`，没有第二行 `find`。这次连查找器都没问。
 
-实际实现细节更多，但这个顺序很重要：模块代码执行前，模块对象通常已经在 `sys.modules` 中。失败时导入系统再按规则清理。这能解释循环导入为什么会看到半初始化模块。
+只有走到基于路径的查找器时，才需要看搜索目录。顶层模块通常查 `sys.path`，子模块查父包的 `__path__`。第 18 章会换一个程序入口，让这个区别显形。脚本在 `finally` 里撤下自定义查找器并清除示例模块，不把一次实验带到下一次。
 
 ## 10. 示例
 
@@ -156,7 +143,7 @@ import hook 是基础设施工具。
 适合：
 
 ```text
-插件加载、打包工具、测试替身、代码生成、沙箱和远程模块。
+插件加载、打包工具、测试替身和代码生成。导入钩子管不到已经拿到的模块引用，不能单靠它隔离不受信任的代码。
 ```
 
 不适合：
@@ -167,20 +154,15 @@ import hook 是基础设施工具。
 
 import hook 改动的是解释器查找模块的路径。它的调试成本高，应该靠清晰边界和小范围使用来控制风险。
 
-## 12. 读完应能判断
+## 练习：只撤查找器
 
-读完这一节，我们应该能判断：
+第一次导入成功后撤下查找器，保留缓存。第二次导入会失败吗？再把缓存条目设成 `None` 呢？
 
-```text
-何时需要 meta_path finder，何时只是普通导入路径问题
-path hooks 和 path_importer_cache 分别参与哪一段搜索
-为什么新代码应使用 find_spec、ModuleSpec 和 exec_module
-模块为什么要在执行代码前进入 sys.modules
-import hook 是否属于基础设施需求，而不是业务捷径
-```
+对照答案：完整模块仍在缓存时导入成功。显式的 `None` 会让导入报 `ModuleNotFoundError`，与删除键、重新开始搜索不同。只在独立进程试验。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 302: https://peps.python.org/pep-0302/
 - Python import system: https://docs.python.org/3/reference/import.html
 - Python importlib: https://docs.python.org/3/library/importlib.html
+- 模块缓存： https://docs.python.org/3.11/reference/import.html#the-module-cache

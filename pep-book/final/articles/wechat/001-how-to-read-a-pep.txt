@@ -7,7 +7,7 @@
 如果你已经会写 Python，读 PEP 的收益也在这里。它能帮你看见 Python 的“螺丝”：语法、工具链、社区流程、兼容性政策，怎么拧在一起。
 先别从 PEP 0 按编号刷
 PEP 0 是索引。它适合查，不适合当目录从头刷。
-编号只说明提交顺序，不说明学习顺序。按编号读，很快会撞上发布计划、撤回提案、流程文档、早期历史包袱。你会以为自己在学 Python，其实大半时间在考古。
+编号用来查找提案，连提交先后都不能只看它。比如 Python 3.0 的提案专门开了 3000 号段。按编号读，很快会撞上发布计划、撤回提案和流程文档。你会以为自己在学 Python，其实大半时间在考古。
 更好的开局，是先读几篇“读法类”的 PEP：
 PEP 1：PEP 机制本身怎么工作。
 PEP 20：Python 的审美和偏执。
@@ -24,7 +24,7 @@ with open("notes.txt", encoding="utf-8") as f:
     text = f.read()
 教程会说：这样能自动关闭文件。
 PEP 343 会把问题往前推：为什么资源管理要进语法？为什么是 `__enter__` / `__exit__`？异常传播怎么处理？`with` 后面的表达式到底何时求值？有没有别的拼法？
-这不是“多知道一点背景”那么轻。你写数据库连接、锁、临时目录、事务、测试 fixture 时，背后都在用同一套协议。
+换成数据库事务、锁、临时目录或测试夹具，也可以用这套协议。退出时该提交、回滚还是释放资源，要看管理器怎么写。
 PEP 的读法要从“学 API”切到“看协议”。
 先看页面顶部
 PEP 页面最上面那块元数据别跳过。
@@ -119,13 +119,14 @@ PEP 257 Docstring Conventions
 PEP 387 Backwards Compatibility Policy
 读完后做两件事。
 第一，给每篇写一张卡片。
-第二，挑一个你熟悉的 Python 特性，比如 f-string、venv、typing、`match/case`，去找对应 PEP。只看顶部元数据、Motivation、Rejected Ideas。
+第二，挑一个你熟悉的 Python 特性，比如 f-string、venv、typing、`match/case`，去找对应 PEP。先找顶部元数据，再找动机和备选方案。原文小节名会变，PEP 343 用的是 Motivation and Summary 和 Rejected Options。
 这一步会改变读感：PEP 不再是一堆编号，而是一张能导航的设计地图。
 带着怀疑读
 读 PEP 最好带一点怀疑。
 不要默认“进入 Python 的设计就是最优解”。更有意思的问法是：如果我是当时的库作者、工具作者、核心开发者，我会卡在哪个地方？
 比如读 PEP 343 时，可以追问一句：如果没有 `with`，只靠 `try/finally` 和库函数，项目代码会在哪些地方开始变脏？这个问题比“`with` 怎么写”更接近 PEP 的价值。
 Python 的很多设计，妙处不在漂亮，在于它被现实磨过。PEP 里留下的，正是那些磨痕。
+想试这套读法，去 PEP 343 的 Motivation and Summary 找 auto_retry，再读 Rejected Options。重试属于早期方案；今天 as 得到进入方法的返回值，退出责任仍在管理器。
 参考资料
 PEP 1: https://peps.python.org/pep-0001/
 PEP 8: https://peps.python.org/pep-0008/
@@ -133,3 +134,5 @@ PEP 20: https://peps.python.org/pep-0020/
 PEP 257: https://peps.python.org/pep-0257/
 PEP 387: https://peps.python.org/pep-0387/
 PEP API: https://peps.python.org/api/peps.json
+PEP 3000 · PEP Numbering: https://peps.python.org/pep-3000/#pep-numbering
+PEP 343: https://peps.python.org/pep-0343/

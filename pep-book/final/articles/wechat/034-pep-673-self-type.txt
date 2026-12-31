@@ -1,6 +1,6 @@
 PEP 673：Self 让 fluent API 不再绕 TypeVar
 作者按：链式调用的难点不在 return self，而在类型检查器能不能继续看见子类。
-很多方法会返回 `self`：
+假设 `shape` 支持下面两个方法，且第一个方法返回自身，就能这样连写：
 shape.set_scale(2.0).set_color("red")
 如果方法标成返回基类：
 class Shape:
@@ -28,6 +28,11 @@ class Shape:
 `Self` 把它变成：
 from typing import Self
 class Shape:
+    def __init__(self, scale: float = 1.0) -> None:
+        self.scale = scale
+    @classmethod
+    def from_config(cls, config: dict[str, float]) -> Self:
+        return cls(config["scale"])
     def set_scale(self, scale: float) -> Self:
         self.scale = scale
         return self
@@ -41,27 +46,23 @@ Circle().set_scale(2.0).set_radius(4.0)
 `set_scale()` 后仍能保留 `Circle` 类型。
 fluent API 最需要的能力就在这里。
 classmethod
-`Self` 也适合 classmethod：
-class Shape:
-    def __init__(self, scale: float) -> None:
-        self.scale = scale
-    @classmethod
-    def from_config(cls, config: dict[str, float]) -> Self:
-        return cls(config["scale"])
-`Circle.from_config(...)` 的返回类型应是 `Circle`，不是 `Shape`。
+circle = Circle.from_config({"scale": 2.0}).set_radius(4.0)
+print(type(circle).__name__, circle.scale, circle.radius)
+输出 `Circle 2.0 4.0`。工厂定义在基类里，调用它的却是 `Circle`，所以 `cls` 构造出来的对象能接着设半径。
 旧写法要给 `cls` 标 `type[SelfShape]`，可读性差很多。
 参数和属性中的 Self
-`Self` 可以用于参数：
+另开一段，沿用 `from typing import Self`。这里只看参数的静态约定，实际比较前还要给两个实例的 `scale` 赋值：
 class Shape:
+    scale: float
     def same_scale(self, other: Self) -> bool:
         return self.scale == other.scale
 也可以用于属性：
 class Node:
     next: Self | None
-这类写法表达“这个位置必须保持接收者的同一具体类型”。如果方法只是接受任意 `Shape`，就不要写 `other: Self`；`Circle().same_scale(Shape(...))` 应该被类型检查器拒绝。
+`Self` 跟着接收者的静态类型走。假设 `Circle` 继承这个 `Shape`，检查器会拒绝 `Circle().same_scale(Shape())`。想接受任意形状，就把参数标成 `"Shape"`。
 不能在哪里用
 PEP 673 对 `Self` 的位置有限制。
-不能在类外随便写：
+下面是静态反例。类外没有接收者，检查器会拒绝这种写法，不能指望解释器在定义时拦截：
 def f(x: Self) -> Self:
     ...
 `Self` 必须在类上下文中绑定到当前类。

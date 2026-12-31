@@ -67,9 +67,9 @@ PEP 1 这块很值得借。
 Draft 还在草案阶段，别当落地规则。
 Accepted 表示设计被接受，但还要看实现和版本。
 Provisional 表示已经接纳进参考实现，但还要等真实反馈，未来仍可能被拒绝或撤回。
-Final 表示相关实现已经进入主线，PEP 多半转成历史记录。
+读语言特性的 PEP，Final 通常意味着参考实现已完成并合入主线。换成打包规范，就不能凭这个词断定哪个安装器已经支持它。
 Rejected 说明方案被拒，但拒绝理由值得读。
-Withdrawn 是作者撤回。
+Withdrawn 表示作者或发起方撤回了提案。要知道缘由，得另找当时的说明。
 Superseded 表示被后来的 PEP 替代。
 Deferred 表示暂时搁置，通常要看搁置原因和后续是否恢复。
 Active 多见于仍然有效的流程或信息文档。PEP 1 就是 Active。
@@ -115,8 +115,11 @@ PEP 1 给后面所有 PEP 加了一层底色。
 读 PEP 之前，先知道这套流程怎么运行：什么东西值得正式提案，提案应该包含哪些材料，谁能推动，谁能决策，状态怎么变化，历史记录怎么留下。
 之后再读 `with`、`async`、typing、packaging，就不会只盯着语法和配置。你会开始看每个设计背后的拉扯。
 那才是 PEP 最好玩的地方。
+拿 PEP 735 来说，Stephen Rosen 写提案，Brett Cannon 担任 Sponsor，Paul Moore 在 2024 年 10 月 10 日以受托人身份接受。谁作决定，要顺着 Resolution 找落款。
 参考资料
 PEP 1: https://peps.python.org/pep-0001/
 PEP 13: https://peps.python.org/pep-0013/
 PEP 387: https://peps.python.org/pep-0387/
 PEP API: https://peps.python.org/api/peps.json
+PEP 735: https://peps.python.org/pep-0735/
+接受帖：https://discuss.python.org/t/39233/312

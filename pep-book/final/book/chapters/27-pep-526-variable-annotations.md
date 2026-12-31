@@ -1,6 +1,6 @@
-# 第 27 节 PEP 526：变量注解
+# 第 27 章 PEP 526：变量注解
 
-## 1. 本节问题
+## 1. 本章问题
 
 PEP 484 把函数参数和返回值的类型约定写进注解，但变量仍常常躲在注释里。空列表、稍后赋值的属性、类变量和实例变量，都需要一个更稳定的表达位置。
 
@@ -23,7 +23,7 @@ PEP 页面说明它是历史文档，当前规范应参考 typing specs 和 Pyth
 
 ## 3. type comment 的局限
 
-PEP 484 支持：
+PEP 484 支持类型注释。这里的 `List` 来自 `typing`，做静态检查前先 `from typing import List`：
 
 ```python
 items = []  # type: List[int]
@@ -31,17 +31,17 @@ items = []  # type: List[int]
 
 这种写法能服务类型检查器，但它仍是注释。
 
-问题包括：
+在 PEP 526 提出时，类型注释有几处不便：
 
 ```text
 编辑器高亮不一致
-AST 不能直接表达
+缺少专门的带注解赋值节点
 未初始化变量难写
 普通注释和类型注释混在一起
 运行时读取困难
 ```
 
-PEP 526 将变量注解变成语法。
+在 Python 3.11 里，把上面那行存成字符串 `source`，导入 `ast` 后试试 `ast.parse(source).body[0].type_comment`。默认得到 `None`；给 `parse` 传 `type_comments=True`，同一个 `Assign` 节点的这个字段就能读出字符串 `'List[int]'`。PEP 526 的冒号写法则会生成 `AnnAssign` 节点。
 
 ## 4. 基本语法
 
@@ -52,7 +52,7 @@ names: list[str] = []
 
 这里用了现代 Python 写法。PEP 526 目标版本是 Python 3.6，当时常见写法仍是 `typing.List[str]`；内置集合泛型来自后续 PEP 585。
 
-三种写法在类型意义上对应：
+以下是三种独立写法的示意。`annotation` 代表类型，`value` 代表初值，只有第二种没赋值：
 
 ```python
 var = value  # type: annotation
@@ -64,7 +64,7 @@ var: annotation = value
 
 ## 5. 未初始化变量
 
-模块中：
+在还没给 `x` 赋过值的独立模块中：
 
 ```python
 x: int
@@ -81,7 +81,7 @@ def f():
     print(x)
 ```
 
-会抛 `UnboundLocalError`，因为注解使 `x` 成为局部变量。
+定义时不报错。调用 `f()` 时会抛 `UnboundLocalError`，因为注解使 `x` 成为局部变量。
 
 ## 6. __annotations__
 
@@ -101,11 +101,30 @@ User.__annotations__
 
 局部变量注解不创建函数调用级别的 `__annotations__`。
 
+### 一个能看见的求值时刻
+
+把下面几行存成独立文件。第一次不要加 future 导入，第二次在最前面加 `from __future__ import annotations`。
+
+```python
+def mark():
+    print("evaluated")
+    return int
+
+class Card:
+    count: mark()
+
+print("defined", hasattr(Card, "count"))
+print(Card.__annotations__)
+```
+
+这里故意让注解表达式有副作用，只观察解释器，不是推荐给检查器的类型写法。CPython 3.11 先打印 `evaluated`，再打印 `defined False`；3.14 默认推迟到读取注解时才打印 `evaluated`。加了 future 导入，两版都保留字符串 `'mark()'`，直接读字典不调用它。需要消费注解时，3.14 可查 `annotationlib`，求值前要信任来源。 直接看 `__annotations__` 和用 `typing.get_type_hints(Card)` 解析字符串、查找名字是两件事；后者也可能执行代码。
+
+模块顶层的 `count: int` 没有为名字赋值；同样的声明在类体不创建属性，在函数里却会影响局部名字的判定。静态实验另用合法类型 `int`，再赋字符串会报 `assignment`。
+
 ## 7. ClassVar
 
 ```python
 from typing import ClassVar
-
 
 class Starship:
     damage: int
@@ -118,7 +137,7 @@ class Starship:
 
 ## 8. 表达式注解
 
-PEP 526 允许某些表达式目标：
+PEP 526 也允许给属性和下标目标加注解。先执行 `from types import SimpleNamespace`，再令 `obj = SimpleNamespace()`、`data = {}`：
 
 ```python
 obj.x: int = 0
@@ -145,7 +164,7 @@ global x: int
 name: str, age: int = row
 ```
 
-推荐先声明，再解包：
+假设 `row = ("Ada", 18)`，可先声明，再解包：
 
 ```python
 name: str
@@ -185,20 +204,16 @@ stub 文件
 
 PEP 526 的价值在于给类型工具稳定语法，不在于引入变量声明制度。
 
-## 12. 读完应能判断
+## 练习：外面明明有 count
 
-读完这一节，我们应该能判断：
+在模块里令 `count = 7`。函数体只有 `count: int` 和 `return count`。会返回 7 吗？
 
-```text
-变量注解和赋值是不是两件事
-什么时候空容器或稍后赋值需要显式变量注解
-为什么局部变量注解会影响作用域判断
-ClassVar 解决的是类变量和实例变量的哪条边界
-什么时候应该用 get_type_hints 而不是直接消费 __annotations__
-```
+对照答案：会抛 `UnboundLocalError`。局部注解让编译器按局部名字处理，运行时却没有赋值。推迟注解求值也不会补上这个值。
 
-## 13. 参考资料
+## 参考资料
 
 - PEP 526: https://peps.python.org/pep-0526/
 - Typing specification: https://typing.python.org/en/latest/spec/index.html
 - Python typing docs: https://docs.python.org/3/library/typing.html
+- 注解读取： https://docs.python.org/3.14/howto/annotations.html
+- PEP 649: https://peps.python.org/pep-0649/

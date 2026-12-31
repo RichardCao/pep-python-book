@@ -36,7 +36,7 @@ assert isinstance(list[str], GenericAlias)
 虽然 `list[str]` 能在运行时存在，但它不能用于参数化的 `isinstance()`：
 isinstance(["a"], list[str])
 这会抛 `TypeError`。
-运行时仍然只能检查：
+若只问容器是不是列表，可写成：
 isinstance(["a"], list)
 元素类型检查交给静态工具或专门校验逻辑。
 哪些类型支持
@@ -65,7 +65,7 @@ from __future__ import annotations
 在旧版本中，这能让注解延迟成字符串，写出一些较新的类型形式。
 但 PEP 585 的运行时泛型能力从 Python 3.9 开始。代码是否能执行、类型工具是否理解、运行时是否需要 introspection，这三件事要分开判断。
 工程上怎么用
-Python 3.9+ 项目：
+Python 3.9+ 项目可以这样写签名（实现略）：
 def normalize(items: list[str]) -> dict[str, int]:
     ...
 更老版本项目：

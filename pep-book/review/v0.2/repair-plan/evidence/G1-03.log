@@ -1,0 +1,28 @@
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+W003 ((30, 30),)
+W003 ((32, 32),)
+W003 ((32, 32),)
+W003 ((59, 60),)
+W003 ((72, 72),)
+W003 ((67, 67),)
+Ada/Ada; mismatch KeyError users; clean, filter, wildcard and explicit imports OK
+W004 ((24, 25),)
+W004 ((27, 27),)
+W004 ((30, 33),)
+W004 ((54, 54),)
+W004 ((57, 57),)
+W004 ((71, 78),)
+module __value, class _Card__value, __doc__ unchanged; import fixtures and loader OK
+samples/live/path: 2/1/1; timeout and malformed JSON: CLI exit 2
+W005 ((9, 13), (15, 16))
+Store a compact reading card for one PEP.
+Return the display label used in article drafts.
+W005 ((23, 25),)
+W005 ((32, 34),)
+W005 ((36, 38),)
+W005 ((44, 45),)
+W005 ((51, 54),)
+W005 ((77, 80),)
+Read a card. True
+None True
+docstrings, pydoc, signatures, normalization, UTF-8 and -OO OK

@@ -21,3 +21,5 @@ pep-book/examples/__pycache__/
 # Local rendering scratch files.
 *.tmp
 *.bak
+
+/wheelhouse/

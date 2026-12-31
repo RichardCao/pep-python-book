@@ -1,0 +1,4 @@
+<code>def first[Item](items: list[Item]) -&gt; Item: ...</code>
+<code>[x](y)</code> <a href="#contents">go</a>
+<strong>请勿执行</strong>
+<a href="#chapter-31">Union <code>|</code></a>

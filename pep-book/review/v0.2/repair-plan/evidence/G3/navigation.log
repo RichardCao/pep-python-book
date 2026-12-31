@@ -1,0 +1,22 @@
+390px frame: client, scroll, chapters, broken [375, 375, 50, 0]
+R00 245 296 59 pages GoTo bookmarks
+69 str.format()支持__format__协议，但常有重复："Thevalueis{value}." 不只是简单字符串插值。第12章PEP498：f-string何时求值v0.2修订候选版/2026-12-3069返回目录
+74 示例：group=pattern.search(data).group(1)ifpattern.searc 经难读，普通循环更合适。第13章PEP572：海象表达式的争议和边界v0.2修订候选版/2026-12-3074返回目录
+89 第16章PEP654：异常组和并发失败1.本章位置PEP654引入ExceptionGroup和excep 存信息，但语言级处理能力不足。第16章PEP654：异常组和并发失败v0.2修订候选版/2026-12-3089返回目录
+93 11.示例文件：pep-book/examples/exception_group_example.py运 l#except-clause第16章PEP654：异常组和并发失败v0.2修订候选版/2026-12-3093返回目录
+141 3.约定原来散在哪里没有类型提示时，函数边界仍然有约定，只是散在不同地方：文档字符串README注释变量命 “全部精确”和“干脆不写”之间选择。第26章PEP484：类型提示v0.2修订候选版/2026-12-30141返回目录
+160 第30章PEP589：TypedDict1.本章问题很多JSON-like字典不是随意的键值袋。它们有固定 key是否required第30章PEP589：TypedDictv0.2修订候选版/2026-12-30160返回目录
+178 4.Self写法fromtypingimportSelfclassShape:defset_scale(s ype[SelfT]写法更直观。第34章PEP673：Self类型v0.2修订候选版/2026-12-30178返回目录
+181 第35章PEP695：类型参数语法1.本章问题旧式泛型写法先在模块里造TypeVar，再在函数、类或别名里 ngspec和Python文档。第35章PEP695：类型参数语法v0.2修订候选版/2026-12-30181返回目录
+190 装好了，导入却失败了接下来的教学项目叫reading-card，可导入的模块叫card。先不激活环境，直接 vironments规范。第36章PEP405：venv和项目环境v0.2修订候选版/2026-12-30190返回目录
+G1 253 304 59 pages GoTo bookmarks
+70 str.format()支持__format__协议，但常有重复。以下短例用value=42、name=" sive()也不调用。第12章PEP498：f-string何时求值v0.2修订候选版/2026-12-3070返回目录
+75 设pattern是带一个捕获组的正则表达式，data是输入字符串。group=pattern.search tch.group(1)第13章PEP572：海象表达式的争议和边界v0.2修订候选版/2026-12-3075返回目录
+90 第16章PEP654：异常组和并发失败1.本章位置PEP654引入ExceptionGroup和excep 存信息，但语言级处理能力不足。第16章PEP654：异常组和并发失败v0.2修订候选版/2026-12-3090返回目录
+94 调用者可以写：try:...except*TimeoutErrorasgroup:...except*OS 未匹配异常是否有清晰传播路径。第16章PEP654：异常组和并发失败v0.2修订候选版/2026-12-3094返回目录
+143 3.约定原来散在哪里没有类型提示时，函数边界仍然有约定，只是散在不同地方：文档字符串README注释变量命 “全部精确”和“干脆不写”之间选择。第26章PEP484：类型提示v0.2修订候选版/2026-12-30143返回目录
+163 第30章PEP589：TypedDict1.本章问题很多JSON-like字典不是随意的键值袋。它们有固定 key是否required第30章PEP589：TypedDictv0.2修订候选版/2026-12-30163返回目录
+166 这表示整体默认可以缺key，但name必须存在。这个能力属于PEP589之后的演进，当前细节应看typin pedDict的固定结构。第30章PEP589：TypedDictv0.2修订候选版/2026-12-30166返回目录
+182 第34章PEP673：Self类型1.本章问题很多API会返回self，尤其是builder和fluent 这种写法能保留子类类型，但很重。第34章PEP673：Self类型v0.2修订候选版/2026-12-30182返回目录
+191 10.示例文件：pep-book/examples/type_parameter_syntax_examp nse[T]=...是类型别名。第35章PEP695：类型参数语法v0.2修订候选版/2026-12-30191返回目录
+197 装好了，导入却失败了接下来的教学项目叫reading-card，可导入的模块叫card。先不激活环境，直接 vironments规范。第36章PEP405：venv和项目环境v0.2修订候选版/2026-12-30197返回目录

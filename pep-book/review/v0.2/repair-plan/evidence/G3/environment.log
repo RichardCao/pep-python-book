@@ -1,0 +1,17 @@
+Wed Dec 30 17:10:50 UTC 2026
+Python 3.11.13
+Python 3.12.16
+Python 3.14.11
+Python 3.11.18
+pip 26.1.2 from /tmp/pep02-K2hP0apw/clean/.venv-3.11/lib/python3.11/site-packages/pip (python 3.11)
+mypy 2.5.0 (compiled: yes)
+typing_extensions 4.16.0
+/tmp/pep02-K2hP0apw/env/bin/uv
+uv 0.14.0 (x86_64-unknown-linux-gnu)
+Google Chrome 143.0.7499.109
+NotoSansCJKsc-Regular.otf: "Noto Sans CJK SC" "Regular"
+03bdca75a84dd32300394b664c8de83d445f761fe4b346112b41c60dbeac16a4  /tmp/pep02-K2hP0apw/r2/peps.json
+81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2  /tmp/pep02-K2hP0apw/minimal/packaging-26.4-py3-none-any.whl
+ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2  /tmp/pep02-K2hP0apw/minimal/setuptools-84.2.1-py3-none-any.whl
+3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab  /tmp/pep02-K2hP0apw/minimal/wheel-0.48.0-py3-none-any.whl
+https://github.com/RichardCao/pep-python-book 200

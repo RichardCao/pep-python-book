@@ -27,7 +27,8 @@ def shutdown(resource: SupportsClose) -> None:
 
 
 def main() -> None:
-    for resource in [Connection(), Cache()]:
+    resources: list[SupportsClose] = [Connection(), Cache()]
+    for resource in resources:
         shutdown(resource)
         print(isinstance(resource, RuntimeCloseable))
 

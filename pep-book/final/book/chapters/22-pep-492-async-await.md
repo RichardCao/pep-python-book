@@ -1,12 +1,10 @@
-# 第 22 节 PEP 492：async 和 await
+# 第 22 章 PEP 492：async 和 await
 
-## 1. 本节问题
+## 1. 本章问题
 
 在 PEP 492 之前，Python 已经能用 generator 表达暂停和恢复。但同一个 `def` 既可能在生产数据，也可能在参与异步调度，读者和工具都要猜语义。
 
-PEP 492 的标题是 `Coroutines with async and await syntax`，目标版本是 Python 3.5。
-
-它是异步章节的起点。前面的生成器 PEP 解释了暂停和委托机制，PEP 492 将 coroutine 提升为独立语法。
+PEP 492 给原生协程引入了独立语法。要看出它和普通生成器的区别，先观察调用时拿到的对象。
 
 ## 2. 资料卡
 
@@ -35,6 +33,8 @@ PEP 342 和 PEP 380 让 generator 可以参与协作式调度。
 
 ## 4. async def
 
+本章先看函数体里没有 `yield` 的 `async def`。加上 `yield`，调用结果就换成第 23 章的异步生成器。
+
 ```python
 async def fetch():
     return 42
@@ -47,30 +47,55 @@ coroutine object 需要被 `await`，或交给事件循环运行。
 这里要区分三层对象：
 
 ```text
-coroutine object：调用 async def 得到的待推进计算
-Task：事件循环中被调度执行的 coroutine
+coroutine object：调用协程函数得到的待推进计算
+Task：包装协程、在事件循环中驱动它执行的任务对象
 Future：表示将来完成的结果容器
 ```
 
-调用 `async def` 不等于调度；`asyncio.create_task()` 或 `asyncio.gather()` 才会让多个 coroutine 进入事件循环并发推进。
+调用协程函数只创建对象。要把它作为独立任务安排执行，可以用 `asyncio.create_task()`，也可以在任务组里用 `group.create_task()`。直接 `await` 则沿当前任务继续执行。
 
 ## 5. await
+
+下面这一行放在 `async def main():` 的函数体内，沿用前面的 `fetch`。在普通脚本里，导入 `asyncio` 后用 `asyncio.run(main())` 启动。
 
 ```python
 value = await fetch()
 ```
 
-`await` 暂停当前 coroutine，等待 awaitable 完成并取得结果。
+`await` 等待可等待对象完成并取得结果；需要等待时才可能把执行权交回调度器。
 
 PEP 492 接受的 awaitable 包括：
 
 ```text
 native coroutine object
 types.coroutine() 标记的 generator-based coroutine
-实现 __await__ 的对象
+__await__() 返回迭代器的对象
 ```
 
 这样新旧 asyncio 代码可以迁移共存。
+
+### 三声招呼的先后
+
+事件循环负责在任务之间安排执行。下面只给它一个机会切换，猜猜谁先打印名字。
+
+```python
+import asyncio
+
+async def greet(name):
+    print(name)
+
+async def main():
+    pending = greet("scheduled")
+    print("created")
+    task = asyncio.create_task(pending)
+    await greet("direct")
+    print("waiting")
+    await task
+
+asyncio.run(main())
+```
+
+CPython 3.11 的默认任务工厂下，输出 `created → direct → waiting → scheduled`。直接等待的协程没有需要挂起的操作，控制权没回到事件循环。把 `await asyncio.sleep(0)` 放在创建任务之后，先给调度器机会，次序会变。3.12 起若主动选择立即执行的任务工厂，协程甚至能在创建任务时开始，不能把上面这个次序写成 `async def` 的保证。
 
 ## 6. types.coroutine
 
@@ -82,7 +107,7 @@ types.coroutine() 标记的 generator-based coroutine
 
 ## 7. async with
 
-PEP 492 引入异步上下文管理：
+下面是 `async def` 内的局部片段，`resource` 须是异步上下文管理器：
 
 ```python
 async with resource:
@@ -100,7 +125,7 @@ __aexit__
 
 ## 8. async for
 
-异步迭代：
+同样放进 `async def`，`stream` 须是异步可迭代对象，例如第 23 章的 `ticker(3)`：
 
 ```python
 async for item in stream:
@@ -118,7 +143,7 @@ __anext__
 
 ## 9. RuntimeWarning
 
-native coroutine 若从未 await 就被回收，会触发 `RuntimeWarning`。
+在 CPython 中，原生协程对象若从未启动也没有显式关闭就被回收，通常会触发 `RuntimeWarning`。
 
 这用于捕获常见错误：
 
@@ -160,26 +185,21 @@ pep-book/examples/async_await_example.py
 
 ```text
 async 不会让 CPU 计算自动并行
-调用 async 函数只得到 coroutine object
+调用不带 yield 的 async def 得到 coroutine object
 异步 API 会向调用链上传染
 忘记 await 是实际 bug
 ```
 
 PEP 492 的意义是把异步边界写进语法。
 
-## 13. 读完应能判断
+## 练习：多写一个 await
 
-读完这一节，我们应该能判断：
+只把 `await greet("direct")` 连写两遍，能保证已调度任务在第二遍前开始吗？
 
-```text
-为什么 generator-based coroutine 曾经可行，但读写边界不够清楚
-为什么 async def 调用后只是得到 coroutine object
-await 接受哪些 awaitable，以及这怎样帮助旧 asyncio 生态迁移
-为什么 async with 和 async for 需要独立协议
-为什么 async 是并发结构，不是 CPU 性能按钮
-```
+对照答案：不能。这两次直接等待都可以同步结束。若下一步依赖另一个任务的结果，应等待那个任务本身。
 
-## 14. 参考资料
+## 参考资料
 
 - PEP 492: https://peps.python.org/pep-0492/
 - Python asyncio tasks: https://docs.python.org/3/library/asyncio-task.html
+- 立即执行工厂： https://docs.python.org/3.12/library/asyncio-task.html#eager-task-factory

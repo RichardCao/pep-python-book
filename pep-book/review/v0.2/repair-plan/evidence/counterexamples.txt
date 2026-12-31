@@ -1,0 +1,30 @@
+C05 None True False
+not started
+ready
+retry
+release
+C08 closed before first yield
+ready None
+[]
+ready 7
+count 2
+[]
+C10 ['next', 'next', 'send', 'throw', 'close']
+C11 2 sees old binding [True, True]
+C11 3 sees old binding [False, False]
+C12 f-string, parameters, guarded: 1 1 0
+C13 2 None
+C13 3 'old'
+C15 'return' outside function
+C16 inner loop accepted; outer: 'break', 'continue' and 'return' cannot appear in an except* block
+C17 cached with no finders; None blocks import
+C18 built-in False
+C27 None List[int]
+C32 name 'Concatenate' is not defined
+C34 original child: no from_config
+C34 new child: Shape.from_config() missing 1 required positional argument: 'config'
+C38 1.0.0-alpha 1.0.0a0 1.0.0a0 None
+C38 1.0.0+build 1.0.0+build 1.0.0 build
+Ada: 007
+C48 'number' Ada: $number
+C50 unsupported operand type(s) for @: 'list' and 'list'

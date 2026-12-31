@@ -30,9 +30,9 @@ T = TypeVar("T")
 def first(items: list[T]) -> T:
     return items[0]
 这里用的是现代 Python 写法。PEP 484 时代常见的是 typing.List[T]；内置集合支持 list[T] 是后续 PEP 585 带来的写法。
-这里的 T 不是为了让签名显得高级。它表达的是：列表元素是什么类型，返回值就是什么类型。
+在静态检查里，`T` 把元素类型和返回类型联系起来。但它不保证列表非空，传入空列表会抛 `IndexError`。
 这类关系很适合交给工具维护。因为一旦调用方误解了返回值，检查器有机会提前发现。
-Optional 和 Union 表达有限分叉。
+Optional 和 Union 表达有限分叉。下面只展示签名，省略号不是函数实现。
 from typing import Optional, Union
 def parse(raw: str) -> Optional[int]:
     ...

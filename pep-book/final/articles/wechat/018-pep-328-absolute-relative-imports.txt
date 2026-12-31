@@ -1,7 +1,7 @@
 PEP 328：导入语句要把边界写清楚
 作者按：导入语句最怕“刚好能跑”。PEP 328 要求我们把顶层依赖和包内关系写清楚。
 包里的 `import foo` 曾经有歧义。
-它可能指当前包里的 `foo`，也可能指 `sys.path` 上的顶层 `foo`。项目一大，标准库和本地模块名字撞车，读代码的人很难判断导入边界。
+它曾经可能指当前包里的 `foo`，也可能指顶层 `foo`。标准库和本地模块重名时，读者尤其难判断。
 PEP 328 做了两件事：
 允许 `from module import (...)` 用括号换行。
 让导入默认走 absolute import，用点号表达 package-relative import。
@@ -15,7 +15,7 @@ Python-Version: 2.4, 2.5, 2.6
 括号换行在 Python 2.4 加入。absolute import 的迁移通过 `from __future__ import absolute_import` 在 Python 2.5、2.6 过渡。
 Python 3 使用今天熟悉的规则。
 长 import 的换行
-PEP 328 之前，长导入常见写法是反斜杠：
+用今天的 tkinter 模块演示旧式换行。以下两段都需要安装 Tk 支持。先看反斜杠：
 from tkinter import Tk, Frame, Button, Entry, Canvas, Text, \
     LEFT, DISABLED, NORMAL, RIDGE, END
 PEP 328 允许括号：
@@ -29,11 +29,11 @@ from tkinter import (
 absolute import
 在现代 Python 里：
 import foo
-表示从顶层导入 `foo`。顶层由 `sys.path` 决定。
+这里从顶层名字 `foo` 开始查找。只有走到路径查找器才用 `sys.path`；`import sys` 这样的内置模块导入就不靠目录。
 它不会因为当前文件位于某个 package 内，就偷偷优先导入同级 `foo.py`。
 这让导入边界更稳定。看到裸 `import foo`，读者知道它是绝对导入。
 relative import
-包内相对导入必须写点：
+包内相对导入必须写点。以下示意当前包有 helpers 模块，上一级包有 core 模块：
 from .helpers import normalize
 from ..core import registry
 一个点表示当前包，两个点表示上一级包。
@@ -62,8 +62,7 @@ python -m package.module
 示例
 运行：
 .venv-3.11/bin/python pep-book/examples/relative_import_example.py
-示例会把 `pep-book/examples` 加进 `sys.path`，再用 `runpy.run_module()` 以 package 模式运行 `pep_328_demo.app`。
-示例会在结束前恢复 `sys.path`。实际项目里，不要把临时路径修改当成长期导入方案。
+示例在两个子进程里跑同一个文件。两次都叫 __main__，只有 -m 入口带上了正确的包上下文。
 绝对/相对导入解决的是“名字从哪里开始找”。下一篇 namespace package 会继续追问：一个包可以有哪些搜索位置。
 参考资料
 PEP 328: https://peps.python.org/pep-0328/

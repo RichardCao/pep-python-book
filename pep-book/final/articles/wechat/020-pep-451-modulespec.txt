@@ -39,7 +39,7 @@ print(json.__spec__.origin)
 这让运行时也能追踪模块的导入信息。
 调试 import 问题时，`module.__spec__` 经常比只看 `module.__file__` 更完整。
 loader 的职责变化
-现代 loader 通常实现：
+现代 loader 通常实现这两个方法。下面只列签名：
 create_module(spec)
 exec_module(module)
 `create_module()` 决定是否自定义模块对象。
@@ -52,7 +52,7 @@ spec.submodule_search_locations
 namespace package、regular package、自定义 loader 都可以通过 spec 向 import machinery 说明后续子模块该怎么找。
 工程上怎么用
 常见用途：
-检查模块是否可导入
+检查查找器能否找到模块（找到 spec 还不能保证执行成功）
 定位模块来源
 编写自定义 import hook
 调试包路径和 namespace package
@@ -67,6 +67,7 @@ namespace package、regular package、自定义 loader 都可以通过 spec 向 
 .venv-3.11/bin/python pep-book/examples/modulespec_example.py
 示例会查看标准库模块的 spec，并用一个内存 loader 构造虚拟模块。
 下次遇到“模块到底从哪里来”的问题，优先看 `__spec__`。它通常比单看 `__file__` 更接近 import 系统的真实判断。
+脚本故意让外层模块初始化失败。看中间的 after failure False True：失败模块已移出缓存，先前导入成功的依赖仍在。后面三行打印的是这个依赖的信息。
 参考资料
 PEP 451: https://peps.python.org/pep-0451/
 Python ModuleSpec: https://docs.python.org/3/library/importlib.html#importlib.machinery.ModuleSpec

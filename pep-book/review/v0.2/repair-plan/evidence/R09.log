@@ -1,0 +1,25 @@
+(<class 'str'>,)
+<class 'list'> False
+(<class 'str'>,)
+<class 'list'> True
+origin <class 'list'>
+C31 1 int | list[int] True
+C31 [] int | list[int] isinstance() argument 2 cannot be a parameterized generic
+C31 1 list[int] | int isinstance() argument 2 cannot be a parameterized generic
+C33 runtime ok
+Version: 1.0
+Requires-Dist: packaging==26.4
+Wheel-Version: 1.0
+read-card = card:main
+  configuration error: You cannot provide a value for `project.version` and list it under `project.dynamic` at the same time
+  ValueError: invalid pyproject.toml config: `project.version`.
+  configuration error: You cannot provide a value for `project.version` and list it under `project.dynamic` at the same time
+$ /tmp/tmp7h9qavhh/edit/bin/python -S /tmp/tmp7h9qavhh/report.py
+  File "/tmp/tmp7h9qavhh/report.py", line 4, in <module>
+$ uv run --offline --no-index --find-links /tmp/pep02-K2hP0apw/minimal --python /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python /tmp/tmp7h9qavhh/report.py
+26.4
+$ uv run --offline --no-index --find-links /tmp/pep02-K2hP0apw/minimal --python /tmp/pep02-K2hP0apw/clean/.venv-3.11/bin/python /tmp/tmp7h9qavhh/report.py
+error: The script contains multiple PEP 723 metadata blocks
+33 3.11 draw(photo) Success: no issues found in 1 source file
+33 3.11 draw(stack) chapter33_error.py:12: error: Argument 1 to "draw" has incompatible type "Array[Batch, Height, Width]"; expected "Array[Height, Width]"  [arg-type]
+33 3.11 draw(Array[Width, Height]()) chapter33_swap.py:12: error: Argument 1 to "draw" has incompatible type "Array[Width, Height]"; expected "Array[Height, Width]"  [arg-type]

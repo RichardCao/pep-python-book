@@ -1,0 +1,88 @@
+C05 None True False
+not started
+ready
+retry
+release
+C08 closed before first yield
+ready None
+[]
+ready 7
+count 2
+[]
+C10 ['next', 'next', 'send', 'throw', 'close']
+C11 2 sees old binding [True, True]
+C11 3 sees old binding [False, False]
+C12 30 0 ['compute', 'format']
+C12 30 1 ['compute']
+C12 30 2 []
+C12 10 0 ['compute', 'format']
+C12 10 1 ['compute', 'format']
+C12 10 2 ['compute', 'format']
+C13 2 a a 2
+C13 2 b None 1
+C13 3 a a 1
+C13 3 b None 1
+C13 removed else: old
+6 33 33
+C15 'return' outside function
+C16 inner loop accepted; outer: 'break', 'continue' and 'return' cannot appear in an except* block
+C17 cached with no finders; None blocks import
+C18 built-in False
+C27 None List[int]
+C32 name 'Concatenate' is not defined
+Circle 2.0 4.0
+C34 Circle 2.0 4.0
+Shape
+C38 1.0.0-alpha 1.0.0a0 1.0.0a0 None
+C38 1.0.0+build 1.0.0+build 1.0.0 build
+Ada: 007
+C48 'number' Ada: $number
+C50 unsupported operand type(s) for @: 'list' and 'list'
+Circle
+3.0
+4.0
+{'scale': <class 'float'>, 'return': typing.Self}
+26 3.11     reveal_type(raw["x"])
+    return raw["x"] * 2 chapter26_bare.py:4: note: Revealed type is "Any"
+Success: no issues found in 1 source file
+26 3.11     return value * 2 chapter26_unchecked.py:5: error: Unsupported operand types for * ("object" and "int")  [operator]
+Found 1 error in 1 file (checked 1 source file)
+26 3.11     return value * 2 Success: no issues found in 1 source file
+26 3.11 double(3) Success: no issues found in 1 source file
+26 3.11 double("3") chapter26_error.py:7: error: Argument 1 to "double" has incompatible type "str"; expected "int"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+27 3.11 count = 3 Success: no issues found in 1 source file
+27 3.11 count = "3" chapter27_error.py:2: error: Incompatible types in assignment (expression has type "str", variable has type "int")  [assignment]
+Found 1 error in 1 file (checked 1 source file)
+28 3.11 release(File()) Success: no issues found in 1 source file
+28 3.11 release(Wrong()) chapter28_error.py:11: error: Argument 1 to "release" has incompatible type "Wrong"; expected "Resource"  [arg-type]
+chapter28_error.py:11: note: Following member(s) of "Wrong" have conflicts:
+chapter28_error.py:11: note:     Expected:
+chapter28_error.py:11: note:         def close(self) -> None
+chapter28_error.py:11: note:     Got:
+chapter28_error.py:11: note:         def close(self, force: bool) -> None
+Found 1 error in 1 file (checked 1 source file)
+29 3.11 names: list[str] = ["Ada"] Success: no issues found in 1 source file
+29 3.11 names: list[str] = [3] chapter29_error.py:1: error: List item 0 has incompatible type "int"; expected "str"  [list-item]
+Found 1 error in 1 file (checked 1 source file)
+30 3.11 event: Click = {"type":"click", "x":2, "y":3} Success: no issues found in 1 source file
+30 3.11 event: Click = {"type":"click", "x":2} chapter30_error.py:6: error: Missing key "y" for TypedDict "Click"  [typeddict-item]
+Found 1 error in 1 file (checked 1 source file)
+31 3.11 event: int | str = "ok" Success: no issues found in 1 source file
+31 3.11 event: int | str = None chapter31_error.py:1: error: Incompatible types in assignment (expression has type "None", variable has type "int | str")  [assignment]
+Found 1 error in 1 file (checked 1 source file)
+32 3.11 trace(format_pep)(612, "ParamSpec") Success: no issues found in 1 source file
+32 3.11 trace(format_pep)("ParamSpec", 612) chapter32_error.py:14: error: Argument 1 has incompatible type "str"; expected "int"  [arg-type]
+chapter32_error.py:14: error: Argument 2 has incompatible type "int"; expected "str"  [arg-type]
+Found 2 errors in 1 file (checked 1 source file)
+33 3.11 draw(photo) Success: no issues found in 1 source file
+33 3.11 draw(stack) chapter33_error.py:12: error: Argument 1 to "draw" has incompatible type "Array[Batch, Height, Width]"; expected "Array[Height, Width]"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+33 3.11 draw(Array[Width, Height]()) chapter33_swap.py:12: error: Argument 1 to "draw" has incompatible type "Array[Width, Height]"; expected "Array[Height, Width]"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+34 3.11         return cls() Success: no issues found in 1 source file
+34 3.11         return Shape() chapter34_error.py:5: error: Incompatible return value type (got "Shape", expected "Self")  [return-value]
+Found 1 error in 1 file (checked 1 source file)
+35 3.12 number: int = first([3]) Success: no issues found in 1 source file
+35 3.12 number: int = first(["3"]) chapter35_error.py:3: error: Incompatible types in assignment (expression has type "str", variable has type "int")  [assignment]
+Found 1 error in 1 file (checked 1 source file)

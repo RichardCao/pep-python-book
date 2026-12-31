@@ -1,0 +1,4 @@
+979324423ce2f81fcf87060e8b9c00edac40350417b680e7510f5bbd589e289a  $SNAP/before.tar.gz
+dc5192546ec9b92fee6d180926a4d6b59e10a40d1ee7791a8842e4477fdb8e7d  pep-book/final/book/full-book.md
+29318148c02702d2f7db921dd6ea67216e79c310b9454f6a9238f76586d009c6  pep-book/final/book/full-book.html
+6a68bd879d6eb7e656fb7fcf0796dd99f64dda71fd7eb9276f22c8c193afb877  pep-book/final/book/full-book.pdf

@@ -1,6 +1,6 @@
-# 第 33 节 PEP 646：可变长度泛型
+# 第 33 章 PEP 646：可变长度泛型
 
-## 1. 本节问题
+## 1. 本章问题
 
 普通 `TypeVar` 只能代表一个类型参数。数组形状、张量维度和 schema 这类问题，经常需要表达“一组数量可变的类型参数”。
 
@@ -21,46 +21,40 @@ PEP 646 的标题是 `Variadic Generics`，目标版本是 Python 3.11。
 
 它主要服务库作者和复杂类型建模。
 
-## 3. 普通 TypeVar 的限制
+## 3. 给一张照片加上批次轴
+
+先读报错：`draw(stack)` 的实参是 `Array[Batch, Height, Width]`，接口要的是 `Array[Height, Width]`。照片没变，怎么不能画了？想象画板把第一轴当作行号。批处理接口却用它选择第几张照片，哪怕只装一张也多出一层。
 
 ```python
-T = TypeVar("T")
-```
-
-普通 TypeVar 代表一个类型参数。
-
-数组形状这类场景可能需要：
-
-```python
-Array[Height, Width]
-Array[Batch, Height, Width]
-```
-
-参数数量不固定。
-
-## 4. TypeVarTuple
-
-```python
-from typing import TypeVarTuple
-
-Shape = TypeVarTuple("Shape")
-```
-
-`Shape` 代表一组类型变量。
-
-## 5. Unpack
-
-```python
-from typing import Generic, TypeVarTuple, Unpack
+from typing import Generic, TypeVarTuple
 
 Shape = TypeVarTuple("Shape")
 
+class Height: pass
+class Width: pass
+class Batch: pass
+class Array(Generic[*Shape]): pass
 
-class Array(Generic[Unpack[Shape]]):
-    ...
+def batch(image: Array[*Shape]) -> Array[Batch, *Shape]:
+    return Array()
+
+def draw(image: Array[Height, Width]) -> None: pass
+
+photo = Array[Height, Width]()
+stack = batch(photo)
+draw(photo)
+draw(stack)
 ```
 
-`Unpack[Shape]` 将类型变量元组展开。
+这是一个只模拟类型关系的库，函数没有真的装载图像。按前言运行 `type_lab.py`。mypy 2.5.0 接受第一处调用，在第二处给出 `arg-type`。解释器却能执行到结尾。把最后一行换成 `draw(Array[Width, Height]())`，仍报错。这一次数量恰好对上，错在轴的次序。
+
+## 4. 让尾部原样通过
+
+普通类型变量占一个位置。如果 `batch` 只接受照片，逐个写出轴就够了。现在让它也能接收单轴向量。输入的轴数变了，输出仍满足一个不变量：去掉第一轴，剩下的轴与输入逐个对应。`Shape` 用来记这一整串类型，`*Shape` 把它们放回参数列表。
+
+## 5. 两种拼法
+
+从 `typing` 导入 `Unpack` 后，`Unpack[Shape]` 也能表达展开。读到 `Generic[Unpack[Shape]]`，可以和上例的 `Generic[*Shape]` 对照。无论哪一种，都没有把照片的实际高度写进类型。入口还得检查数组的 `shape`，例如同时要求两轴及尺寸 `(480, 640)`。
 
 ## 6. 和 tuple 的差异
 
@@ -115,19 +109,13 @@ schema 类型建模
 
 PEP 646 是历史设计文档。TypeVarTuple 和 Unpack 的当前规则，应以 typing specs 和 Python `typing` 文档为准。
 
-## 11. 读完应能判断
+## 练习：两张正方形照片
 
-读完这一节，我们应该能判断：
+把两根轴都标成 `int`，再交换它们，检查器还能识别吗？改回有名字的轴就能验证像素数吗？
 
-```text
-普通 TypeVar 和 TypeVarTuple 分别表达什么
-Unpack[Shape] 或 *Shape 是在展开哪一层类型参数
-为什么同一类型参数列表最多只能有一个 TypeVarTuple
-哪些库作者场景真的需要 variadic generics
-业务代码什么时候只需要读懂而不需要自己编写
-```
+对照答案：两个位置都是 `int` 时，交换不改变类型。独立的轴类型能保住次序，却不会测量像素。正方形转置甚至连尺寸都不变，若还要检查方向，须有可靠的轴标签或内容约定。
 
-## 12. 参考资料
+## 参考资料
 
 - PEP 646: https://peps.python.org/pep-0646/
 - Typing generics spec: https://typing.python.org/en/latest/spec/generics.html

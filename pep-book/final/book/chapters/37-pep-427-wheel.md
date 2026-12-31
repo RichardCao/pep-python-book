@@ -1,12 +1,10 @@
-# 第 37 节 PEP 427：Wheel 安装格式
+# 第 37 章 PEP 427：Wheel 安装格式
 
-## 1. 本节问题
+## 1. 本章问题
 
 源码包回答“怎样构建”，wheel 回答“构建完成后怎样安装”。把这两件事分开，pip 才能在很多场景里跳过本地构建。
 
-PEP 427 的标题是 `The Wheel Binary Package Format 1.0`。
-
-本节讨论 Python 的安装产物。源码包回答“如何从源码构建”，wheel 回答“安装器拿到构建产物后如何安装”。
+本章用 `demo_pkg` 拆文件名，用第 39 章实际构建的 `reading_card` 查内容。两者不是同一个包。
 
 ## 2. 资料卡
 
@@ -50,7 +48,7 @@ WHEEL
 RECORD
 ```
 
-`METADATA` 保存项目元数据。`WHEEL` 保存 wheel 格式信息和标签。`RECORD` 保存文件清单、哈希和大小。
+`METADATA` 保存项目元数据。`WHEEL` 保存 wheel 格式信息和标签。`RECORD` 保存文件清单、哈希和大小。 注意它自己的那一行：`RECORD,,` 后两个字段留空，文件不为自身记录哈希。
 
 PEP 427 要求安装器校验 `RECORD` 中带哈希的文件。
 
@@ -85,7 +83,7 @@ wheel 面向安装，egg 更偏向可导入格式。虽然部分纯 Python wheel
 
 ## 8. 工程影响
 
-有 wheel 时，安装器可以跳过本地构建。纯 Python 包收益是速度和元数据一致性。带 C 扩展的包收益更大：用户机器不必具备完整编译环境。
+有满足版本要求且标签匹配的 wheel 时，安装器可以跳过本地构建。纯 Python 包收益是速度和元数据一致性。带 C 扩展的包收益更大：用户机器不必具备完整编译环境。
 
 维护项目时，应关注：
 
@@ -95,6 +93,12 @@ wheel 标签是否准确
 METADATA 是否包含正确依赖
 RECORD 是否完整
 ```
+
+### 对照一次真实产物
+
+先记下第 39 章实验打印的 `reading_card-1.0-py3-none-any.whl`。末三段是兼容标签：Python 3、不要求特定 ABI、平台不限。实验用 `parse_wheel_filename` 取出标签集合，再和当前环境的 `sys_tags()` 求交集。若文件改为只提供 `cp312-cp312-win_amd64` 那种构建，我的 Linux CPython 3.11 就不能选它。
+
+实验在退出时删掉临时目录。直接查保存的日志：搜 `Tag:` 看 `WHEEL` 的目标，搜 `card.py,` 找 `RECORD` 里收录的模块，再搜 `Requires-Dist:` 看 `METADATA` 的依赖声明。安装后测试导入时要离开源码目录，免得刚好导入手边的文件。
 
 ## 9. 示例
 
@@ -120,19 +124,13 @@ PEP 427 是历史设计文档。wheel 格式的当前规范，应以 PyPA 的 Bi
 
 例如 license 文件在 wheel 内的放置、部分签名文件的历史处理、name/version 规范化等细节，都应回到当前 PyPA 规范确认。
 
-## 11. 读完应能判断
+## 练习：把文件名改成 any 有用吗？
 
-读完这一节，我们应该能判断：
+一个带 Windows 二进制扩展的 wheel 在 Linux 被跳过，直接改名可以解决吗？
 
-```text
-wheel 为什么是安装格式而不是源码格式
-文件名标签如何表达 Python、ABI 和平台兼容性
-.dist-info、METADATA、WHEEL、RECORD 各自承担什么信息
-为什么有 wheel 时安装器常能跳过本地构建
-什么时候应回到 PyPA Binary distribution format 查当前细节
-```
+对照答案：不能。改名不会重新编译扩展，标签可能与内容不符。找适用的构建或在具备工具链的目标上从源码构建。即使标签匹配，还得核对 Python 版本约束等条件。
 
-## 12. 参考资料
+## 参考资料
 
 - PEP 427: https://peps.python.org/pep-0427/
 - PyPA Binary distribution format: https://packaging.python.org/en/latest/specifications/binary-distribution-format/

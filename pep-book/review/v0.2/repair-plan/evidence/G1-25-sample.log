@@ -1,0 +1,13 @@
+3.14.11
+Py_GIL_DISABLED 1
+gil disabled
+workers 1 seconds [0.1102, 0.1131, 0.1047]
+workers 2 seconds [0.0607, 0.0585, 0.0592]
+
+3.14.11
+Py_GIL_DISABLED 1
+gil enabled
+workers 1 seconds [0.1108, 0.1099, 0.1059]
+workers 2 seconds [0.1432, 0.1479, 0.1519]
+
+3.11.13 (main, Jun  1 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]

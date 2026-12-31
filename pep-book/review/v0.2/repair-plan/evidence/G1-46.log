@@ -1,0 +1,24 @@
+602 Annual Release Cycle for Python Active 3.9 None
+604 Allow writing union types as ``X | Y`` Final 3.10 None
+673 Self Type Final 3.11 None
+695 Type Parameter Syntax Final 3.12 None
+204 Range Literals Rejected 2.0 None
+211 Adding A New Outer Product Operator Rejected 2.1 None
+215 String Interpolation Superseded 2.1 292
+224 Attribute Docstrings Rejected 2.1 None
+292 Simpler String Substitutions Final 2.4 None
+465 A dedicated infix operator for matrix multiplication Final 3.5 None
+209 Multi-dimensional Arrays Withdrawn 2.2 None
+216 Docstring Format Withdrawn None 287
+228 Reworking Python's Numeric Model Withdrawn None None
+266 Optimizing Global Variable/Attribute Access Withdrawn 2.3 None
+historical syntax rejected 47 7
+historical syntax rejected 47 8
+historical syntax rejected 47 9
+historical syntax rejected 50 23
+W050 ((29, 31),)
+no __doc_a__
+<tag>: $number Ada: 007
+'number'
+[(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
+unsupported operand type(s) for @: 'list' and 'list'

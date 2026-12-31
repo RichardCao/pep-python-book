@@ -1,0 +1,26 @@
+R10 记录检查通过：50 章、10 批、12 个阻断单。未判定内容质量或发行资格。
+索引 13928 条；文件 108 份；摘要、编号、类别、短引和原文一致
+七部导读、50 章与练习、64 个 PEP 入口、合订 Markdown 和 HTML 与源稿一致
+题面和判据未变，68 条记录完整
+未过分项或总分门槛 {}
+两次构建摘要与当前成品相符
+I19 未逐项签核 0 {}
+pep-book/final/book/full-book.md: OK
+pep-book/final/book/full-book.html: OK
+pep-book/final/book/full-book.pdf: OK
+$SNAP/before.tar.gz: OK
+pep-book/final/book/full-book.md: OK
+pep-book/final/book/full-book.html: OK
+pep-book/final/book/full-book.pdf: OK
+issues 80 Counter({'P0': 42, 'P1': 38})
+claims 13928
+Counter({'逐项通过': 10209, '纯排版': 3103, '字段一致': 355, '成书导航校验；正文见原单元': 261})
+Counter({'C': 219, 'W': 136})
+scores 100
+C Counter({'24': 28, '23': 17, '22': 4, '21': 1})
+W Counter({'22': 26, '21': 16, '20': 8})
+changes 427
+readthrough 68
+Counter({('C', '独立完成', '案头可推导'): 50, ('M', '独立完成', '案头可推导'): 10, ('X', '独立完成', '案头可推导'): 8})
+local document targets OK
+production and strict validation: 0 errors, 0 warnings x 2
